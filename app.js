@@ -1,10 +1,10 @@
+require('dotenv').config();
 
 const express = require('express')
 const app = express()
 const usermodel = require('./models/user')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
-require('dotenv').config();
 const JWT_SECRET = process.env.JWT_SECRET 
 const JWT_MAX_AGE = 7 * 24 * 60 * 60 * 1000
 
@@ -264,6 +264,8 @@ app.get('/toolshub/image-tools',(req,res)=>{
 })
 
 
-app.listen(3000,()=>{
-    console.log('server started')
-})
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server started on port ${PORT}`);
+});
