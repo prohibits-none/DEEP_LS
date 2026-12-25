@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AETHER DRIFT — 3D Hover Runner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --neon-cyan: #00f5ff;
+      --neon-pink: #ff2a85;
+      --neon-purple: #9d4edd;
+      --neon-amber: #ffbe0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070212;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #fff;
+      touch-action: none;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Glassmorphic UI panels */
+    .glass {
+      background: rgba(12, 8, 28, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-strong {
+      background: rgba(10, 6, 26, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 245, 255, 0.28);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 245, 255, 0.12);
+    }
+
+    /* Neon text glow */
+    .glow-cyan {
+      text-shadow: 0 0 14px rgba(0, 245, 255, 0.75), 0 0 32px rgba(0, 245, 255, 0.35);
+    }
+
+    .glow-pink {
+      text-shadow: 0 0 14px rgba(255, 42, 133, 0.8), 0 0 32px rgba(255, 42, 133, 0.4);
+    }
+
+    .glow-title {
+      text-shadow:
+        0 0 20px rgba(0, 245, 255, 0.8),
+        0 0 50px rgba(255, 42, 133, 0.55),
+        0 4px 0 rgba(10, 4, 28, 0.9);
+    }
+
+    /* Arcade button styling */
+    .btn-primary {
+      background: linear-gradient(135deg, #00f5ff 0%, #00a8ff 50%, #ff2a85 100%);
+      background-size: 200% 200%;
+      color: #05020e;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-position 0.35s ease;
+    }
+
+    .btn-primary:hover {
+      background-position: 100% 50%;
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 40px rgba(255, 42, 133, 0.65), 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-icon {
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-icon:hover {
+      background: rgba(0, 245, 255, 0.18);
+      border-color: rgba(0, 245, 255, 0.55);
+      transform: scale(1.06);
+    }
+    .btn-icon:active {
+      transform: scale(0.94);
+    }
+
+    /* Boost bar shimmer */
+    .boost-fill {
+      background: linear-gradient(90deg, #00b4d8, #00f5ff, #ffffff, #00f5ff);
+      background-size: 200% 100%;
+      transition: width 0.08s linear;
+    }
+    .boost-fill.ready {
+      animation: boostPulse 1s ease-in-out infinite, boostShimmer 1.4s linear infinite;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.9);
+    }
+    .boost-fill.active {
+      background: linear-gradient(90deg, #ff2a85, #00f5ff, #ffffff);
+      background-size: 200% 100%;
+      animation: boostShimmer 0.35s linear infinite;
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.95);
+    }
+
+    @keyframes boostPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.35); }
+    }
+    @keyframes boostShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Subtle CRT scanline overlay */
+    .scanlines {
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.32;
+    }
+
+    /* Boost edge vignette */
+    #speed-vignette {
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(circle at center, transparent 48%, rgba(0, 245, 255, 0.35) 85%, rgba(255, 42, 133, 0.4) 100%);
+    }
+
+    /* Near miss floating popup */
+    @keyframes floatPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 14px) scale(0.75);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -6px) scale(1.12);
+      }
+      75% {
+        opacity: 1;
+        transform: translate(-50%, -28px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -48px) scale(0.95);
+      }
+    }
+    .popup-float {
+      animation: floatPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Touch controls */
+    .touch-btn {
+      background: rgba(12, 8, 28, 0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 245, 255, 0.3);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.92);
+      background: rgba(0, 245, 255, 0.25);
+    }
+    .touch-btn.boost-btn-ready {
+      border-color: #00f5ff;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.55);
+      background: rgba(0, 245, 255, 0.2);
+    }
+
+    .key-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 0.4rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #e0faff;
+    }
+
+    .hidden-el {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- Subtle Atmosphere Overlays -->
+  <div class="scanlines fixed inset-0 z-10"></div>
+  <div id="speed-vignette" class="fixed inset-0 z-10 opacity-0"></div>
+
+  <!-- Floating Popups Layer (Near Miss, Crystal, Boost) -->
+  <div id="popup-layer" class="fixed inset-0 z-20 pointer-events-none overflow-hidden"></div>
+
+  <!-- TOP HUD (Always accessible controls + live stats during play) -->
+  <header class="fixed top-0 left-0 right-0 z-30 p-3 sm:p-5 flex items-start justify-between gap-2 pointer-events-none">
+    <!-- Left Stats: Score & Distance -->
+    <div id="hud-left" class="flex flex-col gap-2 transition-opacity duration-300 opacity-0">
+      <div class="glass rounded-2xl px-4 py-2 sm:px-5 sm:py-2.5 flex items-baseline gap-3">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-cyan-300/80 font-semibold">Score</div>
+          <div id="hud-score" class="font-display text-2xl sm:text-3xl font-black glow-cyan leading-none">0</div>
+        </div>
+        <div id="hud-mult" class="font-display text-sm sm:text-base font-bold px-2 py-0.5 rounded-lg bg-pink-500/25 border border-pink-400/50 text-pink-200 glow-pink">
+          x1
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="glass rounded-xl px-3 py-1 flex items-center gap-2 text-xs sm:text-sm">
+          <span class="text-white/60 uppercase tracking-wider text-[10px]">Dist</span>
+          <span id="hud-dist" class="font-display font-bold text-white">0m</span>
+        </div>
+        <div class="glass rounded-xl px-3 py-1 flex items-center gap-2 text-xs sm:text-sm">
+          <span class="text-cyan-300/80 uppercase tracking-wider text-[10px]">Best</span>
+          <span id="hud-best" class="font-display font-bold text-cyan-200">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Boost Meter -->
+    <div id="hud-center" class="hidden sm:flex flex-col items-center gap-1.5 mt-1 transition-opacity duration-300 opacity-0">
+      <div class="flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] font-bold">
+        <span id="boost-label" class="text-cyan-200/80">Hyper-Boost</span>
+        <span id="boost-pct" class="font-display text-white">0%</span>
+      </div>
+      <div class="w-48 md:w-64 h-3 rounded-full glass overflow-hidden p-0.5">
+        <div id="boost-bar" class="boost-fill h-full rounded-full" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Right Controls: Mute & Pause -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-mute" class="btn-icon glass rounded-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-cyan-200" title="Toggle Sound (M)" aria-label="Toggle Sound">
+        <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+        <svg id="icon-sound-off" class="w-5 h-5 hidden text-pink-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+        </svg>
+      </button>
+
+      <button id="btn-pause" class="btn-icon glass rounded-xl w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-cyan-200 hidden" title="Pause (P / Esc)" aria-label="Pause Game">
+        <svg id="icon-pause" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 5v14M14 5v14" />
+        </svg>
+        <svg id="icon-play" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Boost Bar (compact under top HUD) -->
+  <div id="hud-boost-mobile" class="sm:hidden fixed top-[92px] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1 transition-opacity duration-300 opacity-0 pointer-events-none">
+    <div class="w-40 h-2.5 rounded-full glass overflow-hidden p-0.5">
+      <div id="boost-bar-mobile" class="boost-fill h-full rounded-full" style="width: 0%;"></div>
+    </div>
+  </div>
+
+  <!-- START SCREEN OVERLAY (Floats over live autopilot 3D scene) -->
+  <section id="screen-start" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-4 transition-all duration-500">
+    <div class="flex flex-col items-center text-center max-w-lg w-full">
+      <div class="mb-2 px-3 py-1 rounded-full glass border border-cyan-400/30 text-[10px] sm:text-xs font-display tracking-[0.3em] text-cyan-200 uppercase">
+        Synthwave Hyper-Runner
+      </div>
+      <h1 class="font-display text-5xl sm:text-7xl font-black tracking-tight glow-title leading-none mb-3">
+        AETHER<br class="sm:hidden" /> <span class="text-cyan-300">DRIFT</span>
+      </h1>
+      <p class="text-sm sm:text-base text-white/80 max-w-sm mb-7 leading-relaxed">
+        Carve the neon highway, leap laser gates, collect cyan crystals, and unleash <span class="text-cyan-300 font-semibold">Hyper-Boost</span>.
+      </p>
+
+      <button id="btn-start" class="btn-primary font-display text-lg sm:text-xl px-10 py-4 rounded-2xl mb-6 cursor-pointer">
+        PLAY
+      </button>
+
+      <!-- Keybinds Summary -->
+      <div class="glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-white/80">
+        <span class="flex items-center gap-1.5"><span class="key-cap">A</span><span class="key-cap">D</span> Steer</span>
+        <span class="flex items-center gap-1.5"><span class="key-cap">W</span> / <span class="key-cap">↑</span> Jump</span>
+        <span class="flex items-center gap-1.5"><span class="key-cap">SPACE</span> Boost</span>
+      </div>
+
+      <div id="start-best-wrap" class="mt-4 text-xs font-display tracking-[0.2em] text-cyan-300/80 uppercase hidden">
+        Best Record: <span id="start-best" class="text-white font-bold">0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSE OVERLAY -->
+  <section id="screen-pause" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm transition-all duration-200 hidden-el">
+    <div class="glass-strong rounded-3xl p-7 sm:p-8 w-full max-w-xs text-center">
+      <h2 class="font-display text-3xl font-black glow-cyan mb-2">PAUSED</h2>
+      <p class="text-xs text-white/60 uppercase tracking-[0.2em] mb-6">Flight Suspended</p>
+      <div class="flex flex-col gap-3">
+        <button id="btn-resume" class="btn-primary font-display py-3 rounded-xl text-sm cursor-pointer">
+          RESUME
+        </button>
+        <button id="btn-restart-pause" class="btn-icon glass font-display py-3 rounded-xl text-sm text-white/90 cursor-pointer">
+          RESTART
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER OVERLAY -->
+  <section id="screen-gameover" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/55 backdrop-blur-md transition-all duration-300 hidden-el">
+    <div class="glass-strong rounded-3xl p-6 sm:p-8 w-full max-w-md text-center relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-48 h-48 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div id="new-record-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 font-display text-[10px] tracking-[0.25em] uppercase mb-3">
+        ★ New Best Record
+      </div>
+
+      <h2 class="font-display text-3xl sm:text-4xl font-black glow-pink mb-1">SYSTEM CRASH</h2>
+      <p class="text-xs text-white/60 uppercase tracking-[0.22em] mb-6">Hull Integrity Lost</p>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="glass rounded-2xl p-3">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-cyan-300/80 mb-1">Final Score</div>
+          <div id="go-score" class="font-display text-2xl sm:text-3xl font-black glow-cyan">0</div>
+        </div>
+        <div class="glass rounded-2xl p-3">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-pink-300/80 mb-1">Best Score</div>
+          <div id="go-best" class="font-display text-2xl sm:text-3xl font-black text-white">0</div>
+        </div>
+        <div class="glass rounded-2xl p-3">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/60 mb-1">Distance</div>
+          <div id="go-dist" class="font-display text-xl font-bold text-white">0m</div>
+        </div>
+        <div class="glass rounded-2xl p-3">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/60 mb-1">Crystals</div>
+          <div id="go-crystals" class="font-display text-xl font-bold text-cyan-200">0</div>
+        </div>
+      </div>
+
+      <button id="btn-restart" class="btn-primary font-display w-full py-4 rounded-2xl text-base sm:text-lg cursor-pointer mb-3">
+        PLAY AGAIN
+      </button>
+      <div class="text-[11px] text-white/50">
+        Press <span class="key-cap mx-1">SPACE</span> or <span class="key-cap mx-1">ENTER</span> for instant restart
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE / TOUCH CONTROLS (Shown during gameplay on touch/small screens) -->
+  <div id="touch-controls" class="fixed bottom-4 left-0 right-0 z-30 px-4 flex items-end justify-between pointer-events-none opacity-0 transition-opacity duration-300 sm:hidden">
+    <div class="flex items-center gap-3 pointer-events-auto">
+      <button id="t-left" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-cyan-200" aria-label="Steer Left">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <button id="t-right" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-cyan-200" aria-label="Steer Right">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-3 pointer-events-auto">
+      <button id="t-boost" class="touch-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-cyan-200 text-[9px] font-display font-bold tracking-wider" aria-label="Hyper Boost">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        BST
+      </button>
+      <button id="t-jump" class="touch-btn w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-pink-200 text-[9px] font-display font-bold tracking-wider" aria-label="Jump">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+        HOP
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       AETHER DRIFT — Single-File Three.js 3D Hover-Craft Runner
+       Architecture:
+         1. Procedural Web Audio API Sound Engine (zero external assets)
+         2. Three.js Scene, Lighting, Synthwave Sun, Starfield & Neon Grid
+         3. Multi-Part Player Hovercraft with Thrusters & Banking Physics
+         4. Pooled Obstacles (Monoliths, Laser Gates, Sweepers) & Crystals
+         5. Particle System (Thruster Exhaust, Crystal Sparks, Explosion Debris)
+         6. Clamped Delta-Time Game Loop, Input/Swipe Handler & UI Controller
+       ========================================================================= */
+
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // 1. CONSTANTS & CONFIGURATION
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'aether_drift_best_score_v1';
+      const TRACK_WIDTH = 12;
+      const LANE_WIDTH = 3.5;
+      const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
+      const BASE_SPEED = 42;
+      const MAX_SPEED = 112;
+      const BOOST_EXTRA_SPEED = 46;
+      const BOOST_DURATION = 4.2;
+      const JUMP_VELOCITY = 16.5;
+      const GRAVITY = 42;
+      const SPAWN_Z = -195;
+      const DESPAWN_Z = 22;
+
+      // -----------------------------------------------------------------------
+      // 2. PROCEDURAL WEB AUDIO ENGINE
+      // -----------------------------------------------------------------------
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.engineOsc = null;
+          this.engineOsc2 = null;
+          this.engineGain = null;
+          this.muted = false;
+          this.initialized = false;
+        }
+
+        init() {
+          if (this.initialized) return;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = this.muted ? 0 : 0.45;
+            this.masterGain.connect(this.ctx.destination);
+
+            // Ambient synth engine hum tied to speed
+            this.engineGain = this.ctx.createGain();
+            this.engineGain.gain.value = 0.0;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 260;
+
+            this.engineOsc = this.ctx.createOscillator();
+            this.engineOsc.type = 'sawtooth';
+            this.engineOsc.frequency.value = 55;
+
+            this.engineOsc2 = this.ctx.createOscillator();
+            this.engineOsc2.type = 'triangle';
+            this.engineOsc2.frequency.value = 110;
+
+            this.engineOsc.connect(filter);
+            this.engineOsc2.connect(filter);
+            filter.connect(this.engineGain);
+            this.engineGain.connect(this.masterGain);
+
+            this.engineOsc.start();
+            this.engineOsc2.start();
+            this.initialized = true;
+          } catch (e) {
+            // Fail gracefully if audio is blocked
+          }
+        }
+
+        resume() {
+          if (!this.initialized) this.init();
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        setMuted(muted) {
+          this.muted = muted;
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.45, this.ctx.currentTime, 0.04);
+          }
+        }
+
+        updateEngine(speedRatio, isBoosting, active) {
+          if (!this.initialized || !this.engineGain) return;
+          const now = this.ctx.currentTime;
+          if (!active) {
+            this.engineGain.gain.setTargetAtTime(0.0, now, 0.12);
+            return;
+          }
+          const baseFreq = 52 + speedRatio * 58 + (isBoosting ? 36 : 0);
+          this.engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.08);
+          this.engineOsc2.frequency.setTargetAtTime(baseFreq * 1.995, now, 0.08);
+          this.engineGain.gain.setTargetAtTime(isBoosting ? 0.14 : 0.085, now, 0.1);
+        }
+
+        playWhoosh(pitch = 1) {
+          if (!this.initialized || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(180 * pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(420 * pitch, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(120 * pitch, now + 0.18);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+
+        playCrystal(combo = 1) {
+          if (!this.initialized || this.muted) return;
+          const now = this.ctx.currentTime;
+          const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+          const root = scale[Math.min(combo - 1, scale.length - 1)];
+          [root, root * 1.25, root * 1.5].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + idx * 0.035;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.18, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        }
+
+        playNearMiss() {
+          if (!this.initialized || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        }
+
+        playBoost() {
+          if (!this.initialized || this.muted) return;
+          const now = this.ctx.currentTime;
+          const freqs = [110, 165, 220, 330, 440];
+          freqs.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = i < 2 ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(f * 0.8, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 2.2, now + 0.55);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.8);
+          });
+        }
+
+        playSmash() {
+          if (!this.initialized || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        playCrash() {
+          if (!this.initialized || this.muted) return;
+          const now = this.ctx.currentTime;
+          // Sub bass crunch
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(135, now);
+          osc.frequency.exponentialRampToValueAtTime(24, now + 0.65);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.72);
+
+          // Filtered noise burst
+          const bufferSize = this.ctx.sampleRate * 0.5;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1400, now);
+          filter.frequency.exponentialRampToValueAtTime(120, now + 0.5);
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.4, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.masterGain);
+          noise.start(now);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // -----------------------------------------------------------------------
+      // 3. UI ELEMENT REFERENCES
+      // -----------------------------------------------------------------------
+      const container = document.getElementById('game-container');
+      const popupLayer = document.getElementById('popup-layer');
+      const speedVignette = document.getElementById('speed-vignette');
+
+      const hudLeft = document.getElementById('hud-left');
+      const hudCenter = document.getElementById('hud-center');
+      const hudBoostMobile = document.getElementById('hud-boost-mobile');
+      const hudScore = document.getElementById('hud-score');
+      const hudMult = document.getElementById('hud-mult');
+      const hudDist = document.getElementById('hud-dist');
+      const hudBest = document.getElementById('hud-best');
+      const boostBar = document.getElementById('boost-bar');
+      const boostBarMobile = document.getElementById('boost-bar-mobile');
+      const boostPct = document.getElementById('boost-pct');
+      const boostLabel = document.getElementById('boost-label');
+
+      const screenStart = document.getElementById('screen-start');
+      const screenPause = document.getElementById('screen-pause');
+      const screenGameOver = document.getElementById('screen-gameover');
+      const startBestWrap = document.getElementById('start-best-wrap');
+      const startBest = document.getElementById('start-best');
+
+      const goScore = document.getElementById('go-score');
+      const goBest = document.getElementById('go-best');
+      const goDist = document.getElementById('go-dist');
+      const goCrystals = document.getElementById('go-crystals');
+      const newRecordBadge = document.getElementById('new-record-badge');
+
+      const btnStart = document.getElementById('btn-start');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnPause = document.getElementById('btn-pause');
+      const btnResume = document.getElementById('btn-resume');
+      const btnRestartPause = document.getElementById('btn-restart-pause');
+      const btnMute = document.getElementById('btn-mute');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const iconPause = document.getElementById('icon-pause');
+      const iconPlay = document.getElementById('icon-play');
+
+      const touchControls = document.getElementById('touch-controls');
+      const tLeft = document.getElementById('t-left');
+      const tRight = document.getElementById('t-right');
+      const tJump = document.getElementById('t-jump');
+      const tBoost = document.getElementById('t-boost');
+
+      // -----------------------------------------------------------------------
+      // 4. GAME STATE
+      // -----------------------------------------------------------------------
+      let bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+      hudBest.textContent = bestScore.toLocaleString();
+      if (bestScore > 0) {
+        startBestWrap.classList.remove('hidden');
+        startBest.textContent = bestScore.toLocaleString();
+      }
+
+      const state = {
+        mode: 'menu', // 'menu' | 'playing' | 'paused' | 'gameover'
+        score: 0,
+        distance: 0,
+        crystals: 0,
+        combo: 1,
+        comboTimer: 0,
+        boostEnergy: 0, // 0..100
+        isBoosting: false,
+        boostTimer: 0,
+        speed: BASE_SPEED,
+        targetLane: 1,
+        playerX: 0,
+        playerY: 0.9,
+        playerVelY: 0,
+        isJumping: false,
+        playerTiltZ: 0,
+        playerPitchX: 0,
+        shakeTime: 0,
+        shakeIntensity: 0,
+        spawnTimer: 0,
+        crystalTimer: 0,
+        elapsed: 0,
+        autopilotTimer: 0,
+      };
+
+      // -----------------------------------------------------------------------
+      // 5. THREE.JS SCENE SETUP
+      // -----------------------------------------------------------------------
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x090218);
+      scene.fog = new THREE.FogExp2(0x16052e, 0.0082);
+
+      const camera = new THREE.PerspectiveCamera(
+        64,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        420
+      );
+      camera.position.set(0, 4.6, 9.5);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0x8855ff, 0.65);
+      scene.add(ambientLight);
+
+      const hemiLight = new THREE.HemisphereLight(0x00f5ff, 0xff2a85, 0.85);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xff88cc, 1.3);
+      dirLight.position.set(0, 28, -60);
+      scene.add(dirLight);
+
+      const playerGlowLight = new THREE.PointLight(0x00f5ff, 2.2, 16);
+      scene.add(playerGlowLight);
+
+      // -----------------------------------------------------------------------
+      // 6. SYNTHWAVE ENVIRONMENT (Sun, Starfield, Grid Chasm, Highway, Arches)
+      // -----------------------------------------------------------------------
+      // Procedural segmented synthwave sun canvas texture
+      function createSunTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0.0, '#fff3b0');
+        grad.addColorStop(0.28, '#ffbe0b');
+        grad.addColorStop(0.62, '#ff2a85');
+        grad.addColorStop(1.0, '#7209b7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Horizontal retro stripes cut out of lower half
+        ctx.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < 9; i++) {
+          const y = 265 + i * 28;
+          const h = 4 + i * 2.1;
+          ctx.fillRect(0, y, 512, h);
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      const sunGeo = new THREE.CircleGeometry(46, 64);
+      const sunMat = new THREE.MeshBasicMaterial({
+        map: createSunTexture(),
+        transparent: true,
+        fog: false,
+      });
+      const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+      sunMesh.position.set(0, 34, -290);
+      scene.add(sunMesh);
+
+      // Horizon glowing ring halo around sun
+      const haloGeo = new THREE.RingGeometry(49, 53.5, 64);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0xff2a85,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.45,
+        fog: false,
+      });
+      const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      haloMesh.position.set(0, 34, -291);
+      scene.add(haloMesh);
+
+      // Starfield
+      const starCount = 1400;
+      const starPositions = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPositions[i * 3] = (Math.random() - 0.5) * 340;
+        starPositions[i * 3 + 1] = 12 + Math.random() * 140;
+        starPositions[i * 3 + 2] = -Math.random() * 320;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+      const starMat = new THREE.PointsMaterial({
+        color: 0xe6f9ff,
+        size: 0.75,
+        transparent: true,
+        opacity: 0.85,
+        fog: false,
+      });
+      const starField = new THREE.Points(starGeo, starMat);
+      scene.add(starField);
+
+      // Moving Neon Grid Chasm below the highway
+      const gridTextureCanvas = document.createElement('canvas');
+      gridTextureCanvas.width = 256;
+      gridTextureCanvas.height = 256;
+      const gctx = gridTextureCanvas.getContext('2d');
+      gctx.fillStyle = '#090218';
+      gctx.fillRect(0, 0, 256, 256);
+      gctx.strokeStyle = '#ff2a85';
+      gctx.lineWidth = 4;
+      gctx.strokeRect(0, 0, 256, 256);
+      gctx.strokeStyle = 'rgba(0, 245, 255, 0.35)';
+      gctx.lineWidth = 2;
+      gctx.beginPath();
+      gctx.moveTo(128, 0);
+      gctx.lineTo(128, 256);
+      gctx.moveTo(0, 128);
+      gctx.lineTo(256, 128);
+      gctx.stroke();
+
+      const gridTex = new THREE.CanvasTexture(gridTextureCanvas);
+      gridTex.wrapS = THREE.RepeatWrapping;
+      gridTex.wrapT = THREE.RepeatWrapping;
+      gridTex.repeat.set(22, 26);
+
+      const chasmGeo = new THREE.PlaneGeometry(260, 320);
+      const chasmMat = new THREE.MeshBasicMaterial({
+        map: gridTex,
+        transparent: true,
+        opacity: 0.65,
+      });
+      const chasmFloor = new THREE.Mesh(chasmGeo, chasmMat);
+      chasmFloor.rotation.x = -Math.PI / 2;
+      chasmFloor.position.set(0, -14, -120);
+      scene.add(chasmFloor);
+
+      // Suspended Neon Highway Deck
+      const roadGeo = new THREE.PlaneGeometry(TRACK_WIDTH + 0.8, 300);
+      const roadMat = new THREE.MeshStandardMaterial({
+        color: 0x100724,
+        metalness: 0.78,
+        roughness: 0.28,
+        emissive: 0x120329,
+        emissiveIntensity: 0.7,
+      });
+      const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+      roadMesh.rotation.x = -Math.PI / 2;
+      roadMesh.position.set(0, 0, -120);
+      scene.add(roadMesh);
+
+      // Highway Side Rails (Glowing Neon Strips)
+      const railGeo = new THREE.BoxGeometry(0.28, 0.45, 300);
+      const leftRailMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
+      const rightRailMat = new THREE.MeshBasicMaterial({ color: 0xff2a85 });
+      const leftRail = new THREE.Mesh(railGeo, leftRailMat);
+      leftRail.position.set(-TRACK_WIDTH / 2 - 0.3, 0.22, -120);
+      const rightRail = new THREE.Mesh(railGeo, rightRailMat);
+      rightRail.position.set(TRACK_WIDTH / 2 + 0.3, 0.22, -120);
+      scene.add(leftRail, rightRail);
+
+      // Dashed scrolling lane dividers
+      const laneDashes = [];
+      const dashGeo = new THREE.PlaneGeometry(0.14, 4.6);
+      const dashMat = new THREE.MeshBasicMaterial({
+        color: 0x00f5ff,
+        transparent: true,
+        opacity: 0.55,
+      });
+      for (const x of [-LANE_WIDTH / 2, LANE_WIDTH / 2]) {
+        for (let i = 0; i < 16; i++) {
+          const d = new THREE.Mesh(dashGeo, dashMat);
+          d.rotation.x = -Math.PI / 2;
+          d.position.set(x, 0.02, 10 - i * 16);
+          scene.add(d);
+          laneDashes.push(d);
+        }
+      }
+
+      // Floating Neon Arches along track sides
+      const arches = [];
+      function createArch(z) {
+        const group = new THREE.Group();
+        const pillarGeo = new THREE.BoxGeometry(0.55, 11.5, 0.55);
+        const pillarMat = new THREE.MeshStandardMaterial({
+          color: 0x1e0b3a,
+          emissive: 0x4cc9f0,
+          emissiveIntensity: 0.45,
+          metalness: 0.8,
+          roughness: 0.2,
+        });
+        const lp = new THREE.Mesh(pillarGeo, pillarMat);
+        lp.position.set(-TRACK_WIDTH / 2 - 2.6, 5.2, 0);
+        const rp = new THREE.Mesh(pillarGeo, pillarMat);
+        rp.position.set(TRACK_WIDTH / 2 + 2.6, 5.2, 0);
+
+        const topBarGeo = new THREE.BoxGeometry(TRACK_WIDTH + 5.8, 0.45, 0.55);
+        const topBarMat = new THREE.MeshBasicMaterial({
+          color: Math.random() > 0.5 ? 0x00f5ff : 0xff2a85,
+        });
+        const topBar = new THREE.Mesh(topBarGeo, topBarMat);
+        topBar.position.set(0, 10.9, 0);
+
+        group.add(lp, rp, topBar);
+        group.position.z = z;
+        scene.add(group);
+        return group;
+      }
+
+      for (let i = 0; i < 7; i++) {
+        arches.push(createArch(-i * 36 - 10));
+      }
+
+      // Distant Floating Monoliths flanking the chasm
+      const monoliths = [];
+      const bgMonoGeo = new THREE.BoxGeometry(1, 1, 1);
+      for (let i = 0; i < 18; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const mMat = new THREE.MeshStandardMaterial({
+          color: 0x120624,
+          emissive: side === -1 ? 0x7209b7 : 0x3a0ca3,
+          emissiveIntensity: 0.45,
+          metalness: 0.6,
+          roughness: 0.4,
+        });
+        const m = new THREE.Mesh(bgMonoGeo, mMat);
+        const w = 4 + Math.random() * 7;
+        const h = 18 + Math.random() * 44;
+        m.scale.set(w, h, w);
+        m.position.set(
+          side * (22 + Math.random() * 42),
+          -8 + h * 0.35 + (Math.random() - 0.5) * 14,
+          -Math.random() * 240
+        );
+        m.userData = {
+          baseY: m.position.y,
+          phase: Math.random() * Math.PI * 2,
+        };
+        scene.add(m);
+        monoliths.push(m);
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. PLAYER HOVERCRAFT (Multi-part 3D ship)
+      // -----------------------------------------------------------------------
+      const playerGroup = new THREE.Group();
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0xe8f9ff,
+        metalness: 0.85,
+        roughness: 0.2,
+        emissive: 0x0b2545,
+        emissiveIntensity: 0.35,
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: 0x00f5ff,
+        emissive: 0x00f5ff,
+        emissiveIntensity: 1.4,
+        roughness: 0.15,
+      });
+      const cockpitMat = new THREE.MeshStandardMaterial({
+        color: 0x090418,
+        emissive: 0xff2a85,
+        emissiveIntensity: 0.55,
+        metalness: 1,
+        roughness: 0.08,
+      });
+
+      // Nose & fuselage
+      const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.68, 3.1, 4), bodyMat);
+      fuselage.rotation.x = -Math.PI / 2;
+      fuselage.rotation.y = Math.PI / 4;
+      fuselage.scale.set(1.15, 1, 0.55);
+      fuselage.position.set(0, 0.1, -0.35);
+      playerGroup.add(fuselage);
+
+      // Cockpit canopy
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.34, 1.15), cockpitMat);
+      canopy.position.set(0, 0.35, 0.05);
+      canopy.rotation.x = -0.14;
+      playerGroup.add(canopy);
+
+      // Swept wings
+      const wingGeo = new THREE.BoxGeometry(2.65, 0.12, 0.95);
+      const wings = new THREE.Mesh(wingGeo, bodyMat);
+      wings.position.set(0, 0.0, 0.48);
+      playerGroup.add(wings);
+
+      // Wingtip neon fins
+      const finGeo = new THREE.BoxGeometry(0.12, 0.55, 0.9);
+      const leftFin = new THREE.Mesh(finGeo, accentMat);
+      leftFin.position.set(-1.32, 0.22, 0.52);
+      leftFin.rotation.z = 0.25;
+      const rightFin = new THREE.Mesh(finGeo, accentMat);
+      rightFin.position.set(1.32, 0.22, 0.52);
+      rightFin.rotation.z = -0.25;
+      playerGroup.add(leftFin, rightFin);
+
+      // Twin Rear Thrusters
+      const thrusterGeo = new THREE.CylinderGeometry(0.19, 0.26, 0.55, 12);
+      const thrusterMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
+      const leftThruster = new THREE.Mesh(thrusterGeo, thrusterMat);
+      leftThruster.rotation.x = Math.PI / 2;
+      leftThruster.position.set(-0.46, 0.05, 1.05);
+      const rightThruster = new THREE.Mesh(thrusterGeo, thrusterMat);
+      rightThruster.rotation.x = Math.PI / 2;
+      rightThruster.position.set(0.46, 0.05, 1.05);
+      playerGroup.add(leftThruster, rightThruster);
+
+      // Boost shield aura (visible only during Hyper-Boost)
+      const shieldGeo = new THREE.SphereGeometry(1.75, 20, 16);
+      const shieldMat = new THREE.MeshBasicMaterial({
+        color: 0x00f5ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.0,
+      });
+      const shieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+      shieldMesh.scale.set(1.1, 0.55, 1.35);
+      playerGroup.add(shieldMesh);
+
+      playerGroup.position.set(0, state.playerY, 0);
+      scene.add(playerGroup);
+
+      // -----------------------------------------------------------------------
+      // 8. PARTICLE SYSTEM (Exhaust Trail, Crystal Sparks, Crash Debris)
+      // -----------------------------------------------------------------------
+      const particles = [];
+      const particleGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+
+      function spawnParticle(pos, vel, colorHex, life, scale = 1) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 1,
+        });
+        const mesh = new THREE.Mesh(particleGeo, mat);
+        mesh.position.copy(pos);
+        mesh.scale.setScalar(scale);
+        scene.add(mesh);
+        particles.push({ mesh, vel, life, maxLife: life, scale });
+      }
+
+      function spawnBurst(pos, colorHex, count = 16, speed = 10, scale = 1.2) {
+        for (let i = 0; i < count; i++) {
+          const vel = new THREE.Vector3(
+            (Math.random() - 0.5) * speed * 1.4,
+            Math.random() * speed + 2,
+            (Math.random() - 0.5) * speed * 1.4
+          );
+          spawnParticle(pos, vel, colorHex, 0.35 + Math.random() * 0.45, scale * (0.6 + Math.random() * 0.9));
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. OBSTACLES & COLLECTIBLES
+      // -----------------------------------------------------------------------
+      const obstacles = [];
+      const crystals = [];
+
+      const monolithGeo = new THREE.BoxGeometry(2.55, 4.4, 2.1);
+      const monolithMat = new THREE.MeshStandardMaterial({
+        color: 0x1c0733,
+        emissive: 0xff2a85,
+        emissiveIntensity: 0.72,
+        metalness: 0.7,
+        roughness: 0.25,
+      });
+
+      const gateBarGeo = new THREE.BoxGeometry(TRACK_WIDTH - 0.4, 0.55, 0.65);
+      const gateBarMat = new THREE.MeshBasicMaterial({ color: 0xffbe0b });
+      const gatePostGeo = new THREE.BoxGeometry(0.45, 2.2, 0.65);
+      const gatePostMat = new THREE.MeshStandardMaterial({
+        color: 0x200a3c,
+        emissive: 0xffbe0b,
+        emissiveIntensity: 0.55,
+      });
+
+      const sweeperGeo = new THREE.BoxGeometry(3.2, 3.0, 1.5);
+      const sweeperMat = new THREE.MeshStandardMaterial({
+        color: 0x16052c,
+        emissive: 0x9d4edd,
+        emissiveIntensity: 0.9,
+        metalness: 0.85,
+        roughness: 0.2,
+      });
+
+      const crystalGeo = new THREE.OctahedronGeometry(0.68, 0);
+      const crystalMat = new THREE.MeshStandardMaterial({
+        color: 0x80ffdb,
+        emissive: 0x00f5ff,
+        emissiveIntensity: 1.5,
+        metalness: 0.9,
+        roughness: 0.1,
+      });
+
+      function spawnObstacleWave() {
+        const difficulty = Math.min(1, state.distance / 1800);
+        const roll = Math.random();
+
+        if (roll < 0.25 && state.distance > 60) {
+          // Low Laser Gate (jump over or boost through)
+          const g = new THREE.Group();
+          const bar = new THREE.Mesh(gateBarGeo, gateBarMat);
+          bar.position.y = 0.85;
+          const lp = new THREE.Mesh(gatePostGeo, gatePostMat);
+          lp.position.set(-TRACK_WIDTH / 2 + 0.1, 1.0, 0);
+          const rp = new THREE.Mesh(gatePostGeo, gatePostMat);
+          rp.position.set(TRACK_WIDTH / 2 - 0.1, 1.0, 0);
+          g.add(bar, lp, rp);
+          g.position.set(0, 0, SPAWN_Z);
+          scene.add(g);
+          obstacles.push({
+            mesh: g,
+            type: 'gate',
+            nearMissed: false,
+            halfW: TRACK_WIDTH / 2,
+            height: 1.25,
+          });
+          return;
+        }
+
+        if (roll < 0.45 && state.distance > 220) {
+          // Moving Sweeper Barrier
+          const m = new THREE.Mesh(sweeperGeo, sweeperMat);
+          m.position.set(0, 1.5, SPAWN_Z);
+          scene.add(m);
+          obstacles.push({
+            mesh: m,
+            type: 'sweeper',
+            nearMissed: false,
+            halfW: 1.6,
+            height: 3.0,
+            phase: Math.random() * Math.PI * 2,
+            moveSpeed: 1.8 + difficulty * 1.4,
+          });
+          return;
+        }
+
+        // Standard Monolith Blocks (1 or 2 lanes blocked)
+        const blockTwo = Math.random() < 0.35 + difficulty * 0.38;
+        const laneIndices = [0, 1, 2];
+        // Shuffle
+        for (let i = laneIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [laneIndices[i], laneIndices[j]] = [laneIndices[j], laneIndices[i]];
+        }
+        const count = blockTwo ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          const laneX = LANES[laneIndices[i]];
+          const m = new THREE.Mesh(monolithGeo, monolithMat);
+          m.position.set(laneX, 2.2, SPAWN_Z);
+          scene.add(m);
+          obstacles.push({
+            mesh: m,
+            type: 'monolith',
+            nearMissed: false,
+            halfW: 1.25,
+            height: 4.4,
+          });
+        }
+      }
+
+      function spawnCrystalLine() {
+        const laneX = LANES[Math.floor(Math.random() * 3)];
+        const count = 2 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < count; i++) {
+          const mesh = new THREE.Mesh(crystalGeo, crystalMat);
+          mesh.position.set(laneX, 1.25, SPAWN_Z - i * 4.2);
+          scene.add(mesh);
+          crystals.push({ mesh, phase: i * 0.5 });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. FLOATING HUD POPUPS & CAMERA SHAKE
+      // -----------------------------------------------------------------------
+      function showPopup(text, colorClass = 'text-cyan-300 glow-cyan') {
+        const el = document.createElement('div');
+        el.className = `popup-float absolute left-1/2 top-[38%] font-display text-lg sm:text-2xl font-black tracking-wider whitespace-nowrap ${colorClass}`;
+        el.textContent = text;
+        popupLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }
+
+      function triggerShake(intensity = 0.45, duration = 0.25) {
+        state.shakeIntensity = Math.max(state.shakeIntensity, intensity);
+        state.shakeTime = Math.max(state.shakeTime, duration);
+      }
+
+      // -----------------------------------------------------------------------
+      // 11. INPUT HANDLING (Keyboard + Touch Swipes + On-screen Buttons)
+      // -----------------------------------------------------------------------
+      function steer(dir) {
+        if (state.mode !== 'playing') return;
+        const next = Math.max(0, Math.min(2, state.targetLane + dir));
+        if (next !== state.targetLane) {
+          state.targetLane = next;
+          sound.playWhoosh(dir < 0 ? 0.95 : 1.08);
+        }
+      }
+
+      function jump() {
+        if (state.mode !== 'playing') return;
+        if (!state.isJumping) {
+          state.isJumping = true;
+          state.playerVelY = JUMP_VELOCITY;
+          sound.playWhoosh(1.35);
+          spawnBurst(new THREE.Vector3(state.playerX, 0.2, 0.4), 0x00f5ff, 6, 5, 0.7);
+        }
+      }
+
+      function activateBoost() {
+        if (state.mode !== 'playing') return;
+        if (!state.isBoosting && state.boostEnergy >= 100) {
+          state.isBoosting = true;
+          state.boostTimer = BOOST_DURATION;
+          sound.playBoost();
+          triggerShake(0.32, 0.3);
+          showPopup('HYPER-BOOST!', 'text-white glow-cyan');
+        }
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        sound.resume();
+
+        if (e.code === 'KeyM') {
+          toggleMute();
+          return;
+        }
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+          if (state.mode === 'playing' || state.mode === 'paused') togglePause();
+          return;
+        }
+
+        if (state.mode === 'gameover' || state.mode === 'menu') {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            startGame();
+          }
+          return;
+        }
+
+        if (state.mode === 'playing') {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') steer(1);
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') jump();
+          if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+            activateBoost();
+          }
+        }
+      });
+
+      // Touch swipe support on canvas
+      let touchStartX = 0;
+      let touchStartY = 0;
+      renderer.domElement.addEventListener('touchstart', (e) => {
+        sound.resume();
+        if (e.touches.length > 0) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      renderer.domElement.addEventListener('touchend', (e) => {
+        if (state.mode !== 'playing' || e.changedTouches.length === 0) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (Math.max(absX, absY) < 28) {
+          // Quick tap jumps
+          jump();
+          return;
+        }
+        if (absX > absY) {
+          steer(dx < 0 ? -1 : 1);
+        } else if (dy < -28) {
+          jump();
+        }
+      }, { passive: true });
+
+      // On-screen buttons
+      tLeft.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); steer(-1); });
+      tRight.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); steer(1); });
+      tJump.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); jump(); });
+      tBoost.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); activateBoost(); });
+
+      // -----------------------------------------------------------------------
+      // 12. GAME LIFECYCLE (Start, Pause, Game Over, Reset)
+      // -----------------------------------------------------------------------
+      function clearEntities() {
+        for (const o of obstacles) scene.remove(o.mesh);
+        obstacles.length = 0;
+        for (const c of crystals) scene.remove(c.mesh);
+        crystals.length = 0;
+      }
+
+      function updateHUD() {
+        hudScore.textContent = Math.floor(state.score).toLocaleString();
+        hudMult.textContent = `x${state.combo}`;
+        hudDist.textContent = `${Math.floor(state.distance)}m`;
+        hudBest.textContent = bestScore.toLocaleString();
+
+        const pct = Math.max(0, Math.min(100, Math.round(state.boostEnergy)));
+        boostBar.style.width = `${pct}%`;
+        boostBarMobile.style.width = `${pct}%`;
+        boostPct.textContent = state.isBoosting ? 'ACTIVE' : `${pct}%`;
+
+        const isReady = !state.isBoosting && pct >= 100;
+        boostBar.classList.toggle('ready', isReady);
+        boostBar.classList.toggle('active', state.isBoosting);
+        boostBarMobile.classList.toggle('ready', isReady);
+        boostBarMobile.classList.toggle('active', state.isBoosting);
+        tBoost.classList.toggle('boost-btn-ready', isReady || state.isBoosting);
+        boostLabel.textContent = isReady ? 'READY [SPACE]' : (state.isBoosting ? 'HYPER-BOOST' : 'Hyper-Boost');
+      }
+
+      function startGame() {
+        sound.resume();
+        clearEntities();
+
+        state.mode = 'playing';
+        state.score = 0;
+        state.distance = 0;
+        state.crystals = 0;
+        state.combo = 1;
+        state.comboTimer = 0;
+        state.boostEnergy = 0;
+        state.isBoosting = false;
+        state.boostTimer = 0;
+        state.speed = BASE_SPEED;
+        state.targetLane = 1;
+        state.playerX = 0;
+        state.playerY = 0.9;
+        state.playerVelY = 0;
+        state.isJumping = false;
+        state.playerTiltZ = 0;
+        state.playerPitchX = 0;
+        state.shakeTime = 0;
+        state.spawnTimer = 0.9;
+        state.crystalTimer = 0.6;
+
+        playerGroup.visible = true;
+        playerGroup.position.set(0, state.playerY, 0);
+        playerGroup.rotation.set(0, 0, 0);
+
+        screenStart.classList.add('hidden-el');
+        screenPause.classList.add('hidden-el');
+        screenGameOver.classList.add('hidden-el');
+
+        hudLeft.classList.remove('opacity-0');
+        hudCenter.classList.remove('opacity-0');
+        hudBoostMobile.classList.remove('opacity-0');
+        touchControls.classList.remove('opacity-0');
+        btnPause.classList.remove('hidden');
+        iconPause.classList.remove('hidden');
+        iconPlay.classList.add('hidden');
+
+        updateHUD();
+      }
+
+      function togglePause() {
+        if (state.mode === 'playing') {
+          state.mode = 'paused';
+          screenPause.classList.remove('hidden-el');
+          iconPause.classList.add('hidden');
+          iconPlay.classList.remove('hidden');
+          sound.updateEngine(0, false, false);
+        } else if (state.mode === 'paused') {
+          state.mode = 'playing';
+          screenPause.classList.add('hidden-el');
+          iconPause.classList.remove('hidden');
+          iconPlay.classList.add('hidden');
+          lastTime = performance.now();
+        }
+      }
+
+      function toggleMute() {
+        sound.resume();
+        sound.setMuted(!sound.muted);
+        iconSoundOn.classList.toggle('hidden', sound.muted);
+        iconSoundOff.classList.toggle('hidden', !sound.muted);
+      }
+
+      function gameOver() {
+        state.mode = 'gameover';
+        sound.playCrash();
+        sound.updateEngine(0, false, false);
+        triggerShake(1.1, 0.55);
+
+        // Dramatic ship explosion burst
+        spawnBurst(playerGroup.position, 0x00f5ff, 28, 16, 1.5);
+        spawnBurst(playerGroup.position, 0xff2a85, 24, 14, 1.3);
+        playerGroup.visible = false;
+
+        const finalScore = Math.floor(state.score);
+        let isNewRecord = false;
+        if (finalScore > bestScore) {
+          bestScore = finalScore;
+          localStorage.setItem(STORAGE_KEY, String(bestScore));
+          isNewRecord = true;
+        }
+
+        goScore.textContent = finalScore.toLocaleString();
+        goBest.textContent = bestScore.toLocaleString();
+        goDist.textContent = `${Math.floor(state.distance)}m`;
+        goCrystals.textContent = String(state.crystals);
+        newRecordBadge.classList.toggle('hidden', !isNewRecord);
+
+        screenGameOver.classList.remove('hidden-el');
+        touchControls.classList.add('opacity-0');
+        btnPause.classList.add('hidden');
+        speedVignette.style.opacity = '0';
+      }
+
+      btnStart.addEventListener('click', startGame);
+      btnRestart.addEventListener('click', startGame);
+      btnRestartPause.addEventListener('click', startGame);
+      btnResume.addEventListener('click', togglePause);
+      btnPause.addEventListener('click', togglePause);
+      btnMute.addEventListener('click', toggleMute);
+
+      // -----------------------------------------------------------------------
+      // 13. MAIN ANIMATION & GAME LOOP (Clamped Delta Time)
+      // -----------------------------------------------------------------------
+      let lastTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        if (state.mode === 'paused') {
+          renderer.render(scene, camera);
+          return;
+        }
+
+        state.elapsed += dt;
+        const isPlaying = state.mode === 'playing';
+        const isMenu = state.mode === 'menu';
+
+        // Speed calculation
+        if (isPlaying) {
+          const targetBase = Math.min(MAX_SPEED, BASE_SPEED + state.distance * 0.036);
+          const targetSpeed = state.isBoosting ? targetBase + BOOST_EXTRA_SPEED : targetBase;
+          state.speed += (targetSpeed - state.speed) * Math.min(1, dt * 4.5);
+
+          state.distance += state.speed * dt;
+          state.score += state.speed * dt * 0.5 * state.combo * (state.isBoosting ? 2 : 1);
+
+          // Combo decay
+          if (state.combo > 1) {
+            state.comboTimer -= dt;
+            if (state.comboTimer <= 0) {
+              state.combo = 1;
+            }
+          }
+
+          // Boost timer
+          if (state.isBoosting) {
+            state.boostTimer -= dt;
+            state.boostEnergy = Math.max(0, (state.boostTimer / BOOST_DURATION) * 100);
+            if (state.boostTimer <= 0) {
+              state.isBoosting = false;
+              state.boostEnergy = 0;
+            }
+          }
+
+          sound.updateEngine(
+            (state.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED),
+            state.isBoosting,
+            true
+          );
+        } else if (isMenu) {
+          // Autopilot cruise for live start screen
+          state.speed = 32;
+          state.autopilotTimer += dt;
+          if (state.autopilotTimer > 2.2) {
+            state.autopilotTimer = 0;
+            state.targetLane = Math.floor(Math.random() * 3);
+          }
+          sound.updateEngine(0, false, false);
+        } else {
+          // Game over slow drift
+          state.speed *= Math.max(0, 1 - dt * 2.5);
+        }
+
+        const worldScroll = state.speed * dt;
+
+        // Scroll grid texture & lane dashes
+        gridTex.offset.y -= worldScroll * 0.042;
+        for (const d of laneDashes) {
+          d.position.z += worldScroll;
+          if (d.position.z > 20) d.position.z -= 16 * 16;
+        }
+
+        // Scroll floating arches
+        for (const a of arches) {
+          a.position.z += worldScroll;
+          if (a.position.z > 20) a.position.z -= 7 * 36;
+        }
+
+        // Gently float distant monoliths
+        for (const m of monoliths) {
+          m.position.z += worldScroll * 0.25;
+          m.position.y = m.userData.baseY + Math.sin(state.elapsed * 0.8 + m.userData.phase) * 1.4;
+          if (m.position.z > 25) m.position.z -= 260;
+        }
+
+        // Player lateral steering, jump physics & hover bob
+        const desiredX = LANES[state.targetLane];
+        const dx = desiredX - state.playerX;
+        state.playerX += dx * Math.min(1, dt * 13.5);
+
+        if (state.isJumping) {
+          state.playerVelY -= GRAVITY * dt;
+          state.playerY += state.playerVelY * dt;
+          if (state.playerY <= 0.9) {
+            state.playerY = 0.9;
+            state.playerVelY = 0;
+            state.isJumping = false;
+          }
+        } else {
+          state.playerY = 0.9 + Math.sin(state.elapsed * 6.5) * 0.09;
+        }
+
+        // Banking/tilt physics
+        const targetTilt = Math.max(-0.52, Math.min(0.52, -dx * 0.22));
+        state.playerTiltZ += (targetTilt - state.playerTiltZ) * Math.min(1, dt * 12);
+        const targetPitch = state.isJumping ? state.playerVelY * 0.022 : 0;
+        state.playerPitchX += (targetPitch - state.playerPitchX) * Math.min(1, dt * 10);
+
+        playerGroup.position.set(state.playerX, state.playerY, 0);
+        playerGroup.rotation.set(state.playerPitchX, 0, state.playerTiltZ);
+        playerGlowLight.position.set(state.playerX, state.playerY + 0.6, 1.2);
+        playerGlowLight.color.setHex(state.isBoosting ? 0xffffff : 0x00f5ff);
+
+        // Shield visual during boost
+        shieldMat.opacity = state.isBoosting ? 0.35 + Math.sin(state.elapsed * 26) * 0.12 : 0;
+        shieldMesh.rotation.y += dt * 4;
+        speedVignette.style.opacity = state.isBoosting ? '1' : '0';
+
+        // Thruster exhaust particles
+        if ((isPlaying || isMenu) && Math.random() < (state.isBoosting ? 0.98 : 0.65)) {
+          const exhaustColor = state.isBoosting ? 0xffffff : (Math.random() > 0.3 ? 0x00f5ff : 0xff2a85);
+          spawnParticle(
+            new THREE.Vector3(state.playerX - 0.45, state.playerY, 1.25),
+            new THREE.Vector3((Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 0.8, 12),
+            exhaustColor,
+            0.18,
+            state.isBoosting ? 1.1 : 0.65
+          );
+          spawnParticle(
+            new THREE.Vector3(state.playerX + 0.45, state.playerY, 1.25),
+            new THREE.Vector3((Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 0.8, 12),
+            exhaustColor,
+            0.18,
+            state.isBoosting ? 1.1 : 0.65
+          );
+        }
+
+        // Spawning obstacles & crystals during gameplay
+        if (isPlaying) {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0) {
+            spawnObstacleWave();
+            const density = Math.max(0.58, 1.38 - state.distance * 0.00038);
+            state.spawnTimer = density;
+          }
+          state.crystalTimer -= dt;
+          if (state.crystalTimer <= 0) {
+            spawnCrystalLine();
+            state.crystalTimer = 1.9 + Math.random() * 1.2;
+          }
+        }
+
+        // Update Obstacles & Collisions
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.mesh.position.z += worldScroll;
+
+          if (o.type === 'sweeper') {
+            o.mesh.position.x = Math.sin(state.elapsed * o.moveSpeed + o.phase) * 4.2;
+          }
+
+          if (isPlaying) {
+            const dz = Math.abs(o.mesh.position.z);
+            const dxObs = Math.abs(o.mesh.position.x - state.playerX);
+
+            // Check collision window
+            if (dz < 1.55) {
+              const hitHoriz = o.type === 'gate' ? true : dxObs < o.halfW + 0.72;
+              const hitVert = state.playerY - 0.35 < o.height;
+
+              if (hitHoriz && hitVert) {
+                if (state.isBoosting) {
+                  // Smash right through!
+                  sound.playSmash();
+                  triggerShake(0.35, 0.2);
+                  spawnBurst(o.mesh.position, 0x00f5ff, 18, 16, 1.3);
+                  state.score += 200 * state.combo;
+                  showPopup(`SMASH +${200 * state.combo}`, 'text-cyan-300 glow-cyan');
+                  scene.remove(o.mesh);
+                  obstacles.splice(i, 1);
+                  continue;
+                } else {
+                  gameOver();
+                  break;
+                }
+              }
+            }
+
+            // Near-miss detection (passing closely without hitting)
+            if (
+              !o.nearMissed &&
+              o.type !== 'gate' &&
+              o.mesh.position.z > 0.6 &&
+              o.mesh.position.z < 3.4
+            ) {
+              if (dxObs > o.halfW + 0.72 && dxObs < o.halfW + 2.35) {
+                o.nearMissed = true;
+                state.score += 150;
+                sound.playNearMiss();
+                triggerShake(0.18, 0.14);
+                showPopup('NEAR MISS +150', 'text-pink-300 glow-pink');
+              }
+            }
+          }
+
+          if (o.mesh.position.z > DESPAWN_Z) {
+            scene.remove(o.mesh);
+            obstacles.splice(i, 1);
+          }
+        }
+
+        // Update Crystals & Pickup
+        for (let i = crystals.length - 1; i >= 0; i--) {
+          const c = crystals[i];
+          c.mesh.position.z += worldScroll;
+          c.mesh.rotation.y += dt * 3.2;
+          c.mesh.position.y = 1.25 + Math.sin(state.elapsed * 4 + c.phase) * 0.22;
+
+          if (isPlaying) {
+            const d = c.mesh.position.distanceTo(playerGroup.position);
+            if (d < 1.95) {
+              state.crystals += 1;
+              state.combo = Math.min(8, state.combo + 1);
+              state.comboTimer = 3.2;
+              state.score += 100 * state.combo;
+              if (!state.isBoosting) {
+                state.boostEnergy = Math.min(100, state.boostEnergy + 12.5);
+              }
+              sound.playCrystal(state.combo);
+              spawnBurst(c.mesh.position, 0x00f5ff, 10, 9, 0.85);
+              scene.remove(c.mesh);
+              crystals.splice(i, 1);
+              continue;
+            }
+          }
+
+          if (c.mesh.position.z > DESPAWN_Z) {
+            scene.remove(c.mesh);
+            crystals.splice(i, 1);
+          }
+        }
+
+        // Update Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            scene.remove(p.mesh);
+            p.mesh.material.dispose();
+            particles.splice(i, 1);
+            continue;
+          }
+          p.mesh.position.addScaledVector(p.vel, dt);
+          const ratio = p.life / p.maxLife;
+          p.mesh.material.opacity = ratio;
+          p.mesh.scale.setScalar(p.scale * ratio);
+        }
+
+        // Dynamic Follow Camera (banking + FOV boost warp + micro shake)
+        const targetFov = state.isBoosting ? 82 : (isPlaying ? 64 + ((state.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED)) * 8 : 62);
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 6);
+        camera.updateProjectionMatrix();
+
+        let shakeX = 0;
+        let shakeY = 0;
+        if (state.shakeTime > 0) {
+          state.shakeTime -= dt;
+          const s = state.shakeIntensity * (state.shakeTime > 0 ? 1 : 0);
+          shakeX = (Math.random() - 0.5) * s * 2;
+          shakeY = (Math.random() - 0.5) * s * 2;
+        }
+
+        camera.position.x += (state.playerX * 0.58 - camera.position.x) * Math.min(1, dt * 7) + shakeX;
+        camera.position.y += (4.5 + (state.playerY - 0.9) * 0.35 - camera.position.y) * Math.min(1, dt * 6) + shakeY;
+        camera.position.z = isMenu ? 10.6 : 9.4;
+        camera.lookAt(state.playerX * 0.25, 1.4, -24);
+        camera.rotation.z = state.playerTiltZ * 0.12;
+
+        if (isPlaying) {
+          updateHUD();
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      // Responsive Resize Handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Boot animation loop on window load
+      window.onload = () => {
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

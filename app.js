@@ -266,6 +266,10 @@ app.get('/toolshub/image-tools',(req,res)=>{
     res.render('tools/image-tools')
 })
 
+app.get('/gamehub/drift-racing-3d',(req,res)=>{
+    res.render('games/drift')
+})
+
 
 const PORT = process.env.PORT || 3000;
 
