@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect Four | DeepLS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --gold: #d4af37;
+    --cream: #f4e7c5;
+    --muted: #cbc7bd;
+    --red: #ed5555;
+    --yellow: #f3c94e;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--cream);
+    background:
+        radial-gradient(circle at 50% 15%, rgba(77,91,128,.35), transparent 35%),
+        linear-gradient(135deg,#090b12,#171827 55%,#090b12);
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size: 32px 32px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px clamp(20px,6vw,80px);
+    border-bottom: 1px solid rgba(212,175,55,.35);
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 1.5rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+nav {
+    display: flex;
+    gap: 12px;
+}
+
+.button {
+    padding: 10px 17px;
+    border: 1px solid var(--gold);
+    color: var(--cream);
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: .06em;
+    transition: .2s;
+}
+
+.button:hover {
+    background: var(--gold);
+    color: #11131d;
+}
+
+.button.primary {
+    background: var(--gold);
+    color: #11131d;
+    font-weight: bold;
+}
+
+main {
+    flex: 1;
+    width: min(850px,100%);
+    margin: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: .75rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+h1 {
+    font-size: clamp(2.1rem,5vw,3.5rem);
+    letter-spacing: .05em;
+}
+
+.hero p {
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.score-card {
+    background: rgba(9,11,18,.8);
+    border: 1px solid rgba(212,175,55,.35);
+    text-align: center;
+    padding: 12px;
+}
+
+.score-card span {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.score-card strong {
+    font-size: 1.5rem;
+}
+
+.red-text { color: var(--red); }
+.yellow-text { color: var(--yellow); }
+.gold-text { color: var(--gold); }
+
+.turn-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    font-size: .95rem;
+    color: var(--muted);
+}
+
+.turn-disc {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px currentColor;
+}
+
+.board-wrapper {
+    width: min(100%,510px);
+    margin: auto;
+    padding: 12px;
+    background: linear-gradient(145deg,#34364d,#141725);
+    border: 1px solid var(--gold);
+    box-shadow: 0 15px 40px rgba(0,0,0,.4);
+}
+
+.column-hints {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    gap: 7px;
+    margin-bottom: 8px;
+}
+
+.hint {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1rem;
+    opacity: .7;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    gap: 7px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    background: #0b0e19;
+    border: 1px solid rgba(212,175,55,.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .2s;
+    overflow: hidden;
+}
+
+.cell:hover:not(.filled) {
+    background: #282c40;
+}
+
+.disc {
+    width: 86%;
+    height: 86%;
+    border-radius: 50%;
+    transform: translateY(-160%);
+    transition: transform .35s cubic-bezier(.2,.8,.3,1);
+}
+
+.cell.filled .disc {
+    transform: translateY(0);
+}
+
+.disc.red {
+    background: radial-gradient(circle at 35% 30%,#ff9999,#ed5555 50%,#8e2222);
+    box-shadow: inset -4px -5px 8px rgba(0,0,0,.3),0 0 10px rgba(237,85,85,.2);
+}
+
+.disc.yellow {
+    background: radial-gradient(circle at 35% 30%,#fff0a0,#f3c94e 50%,#a77b14);
+    box-shadow: inset -4px -5px 8px rgba(0,0,0,.3),0 0 10px rgba(243,201,78,.2);
+}
+
+.cell.winning {
+    background: rgba(212,175,55,.35);
+    border: 2px solid var(--gold);
+    animation: glow .8s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 4px var(--gold); }
+    to { box-shadow: 0 0 18px var(--gold); }
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.status {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 13px;
+    min-height: 20px;
+}
+
+footer {
+    padding: 12px;
+    border-top: 1px solid rgba(212,175,55,.25);
+    text-align: center;
+    color: #8f8b83;
+    font-size: .8rem;
+}
+
+/* Winner modal */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 10;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: #141725;
+    border: 1px solid var(--gold);
+    padding: 35px 25px;
+    text-align: center;
+    width: min(380px,100%);
+    box-shadow: 0 20px 70px #000;
+    animation: appear .3s ease;
+}
+
+.modal-box h2 {
+    color: var(--gold);
+    font-size: 2rem;
+    margin-bottom: 12px;
+}
+
+.modal-box p {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+@keyframes appear {
+    from { transform: scale(.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@media(max-width:550px) {
+    header {
+        padding: 13px 14px;
+    }
+
+    .brand { font-size: 1.15rem; }
+
+    .button {
+        padding: 8px 10px;
+        font-size: .78rem;
+    }
+
+    main {
+        padding: 16px 12px;
+    }
+
+    .board-wrapper {
+        padding: 7px;
+    }
+
+    .grid,.column-hints {
+        gap: 4px;
+    }
+
+    .score-card {
+        padding: 9px 3px;
+    }
+
+    .score-card strong {
+        font-size: 1.2rem;
+    }
+}
+
+@media(max-height:720px) {
+    main {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .hero {
+        margin-bottom: 10px;
+    }
+
+    .scoreboard {
+        margin-bottom: 9px;
+    }
+
+    .board-wrapper {
+        width: min(100%,420px);
+    }
+
+    .controls {
+        margin-top: 10px;
+    }
+
+    .status {
+        margin-top: 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<header>
+    <a href="/" class="brand">DeepLS</a>
+
+    <nav>
+        <a href="/gamehub" class="button primary">Game Hub</a>
+        <a href="/profile" class="button">Profile</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <p class="eyebrow">Strategy · Precision · Victory</p>
+        <h1>Connect Four</h1>
+        <p>Connect four discs in a row before your opponent does.</p>
+    </section>
+
+    <section class="scoreboard">
+
+        <div class="score-card">
+            <span class="red-text">Player Red</span>
+            <strong class="red-text" id="redScore">0</strong>
+        </div>
+
+        <div class="score-card">
+            <span>Draws</span>
+            <strong class="gold-text" id="drawScore">0</strong>
+        </div>
+
+        <div class="score-card">
+            <span class="yellow-text">Player Yellow</span>
+            <strong class="yellow-text" id="yellowScore">0</strong>
+        </div>
+
+    </section>
+
+    <div class="turn-indicator">
+        <div class="turn-disc" id="turnDisc"></div>
+        <span id="turnText">Red's Turn</span>
+    </div>
+
+    <div class="board-wrapper">
+
+        <div class="column-hints" id="hints"></div>
+
+        <div class="grid" id="board"></div>
+
+    </div>
+
+    <div class="controls">
+        <button class="button primary" id="restart">↻ Restart Round</button>
+        <button class="button" id="resetScores">Reset Scores</button>
+    </div>
+
+    <p class="status" id="status">
+        Select any column to drop your disc.
+    </p>
+
+</main>
+
+<footer>
+    © 2026 DeepLS · Play Beyond Limits
+</footer>
+
+</div>
+
+<div class="modal" id="modal">
+
+    <div class="modal-box">
+
+        <h2 id="winnerTitle">Victory!</h2>
+
+        <p id="winnerMessage"></p>
+
+        <button class="button primary" id="nextRound">
+            Next Round →
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const ROWS = 6;
+const COLS = 7;
+
+const boardElement = document.getElementById("board");
+const hintsElement = document.getElementById("hints");
+
+const turnText = document.getElementById("turnText");
+const turnDisc = document.getElementById("turnDisc");
+const statusElement = document.getElementById("status");
+
+const modal = document.getElementById("modal");
+
+let board = [];
+let currentPlayer = 1;
+let gameOver = false;
+
+let scores = {
+    red: 0,
+    yellow: 0,
+    draw: 0
+};
+
+function createGame() {
+
+    board = Array.from(
+        {length: ROWS},
+        () => Array(COLS).fill(0)
+    );
+
+    currentPlayer = 1;
+    gameOver = false;
+
+    modal.classList.remove("show");
+
+    statusElement.textContent =
+        "Select any column to drop your disc.";
+
+    updateTurn();
+
+    renderBoard();
+
+}
+
+function renderBoard() {
+
+    boardElement.innerHTML = "";
+    hintsElement.innerHTML = "";
+
+    for(let col = 0; col < COLS; col++) {
+
+        const hint = document.createElement("div");
+
+        hint.className = "hint";
+        hint.textContent = "▼";
+
+        hintsElement.appendChild(hint);
+
+    }
+
+    for(let row = 0; row < ROWS; row++) {
+
+        for(let col = 0; col < COLS; col++) {
+
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+            cell.dataset.row = row;
+            cell.dataset.col = col;
+
+            const disc = document.createElement("div");
+
+            disc.className = "disc";
+
+            if(board[row][col] === 1) {
+
+                cell.classList.add("filled");
+                disc.classList.add("red");
+
+            }
+
+            else if(board[row][col] === 2) {
+
+                cell.classList.add("filled");
+                disc.classList.add("yellow");
+
+            }
+
+            cell.appendChild(disc);
+
+            cell.addEventListener("click",() => {
+
+                dropDisc(col);
+
+            });
+
+            boardElement.appendChild(cell);
+
+        }
+
+    }
+
+}
+
+function updateTurn() {
+
+    if(currentPlayer === 1) {
+
+        turnText.textContent = "Red's Turn";
+        turnDisc.style.background = "#ed5555";
+
+    } else {
+
+        turnText.textContent = "Yellow's Turn";
+        turnDisc.style.background = "#f3c94e";
+
+    }
+
+}
+
+function dropDisc(col) {
+
+    if(gameOver) return;
+
+    let targetRow = -1;
+
+    // Find the lowest empty position.
+
+    for(let row = ROWS - 1; row >= 0; row--) {
+
+        if(board[row][col] === 0) {
+
+            targetRow = row;
+            break;
+
+        }
+
+    }
+
+    // Column is full.
+
+    if(targetRow === -1) {
+
+        statusElement.textContent = "This column is full! Choose another.";
+
+        return;
+
+    }
+
+    // Place the disc.
+
+    board[targetRow][col] = currentPlayer;
+
+    renderBoard();
+
+    // Check for a winner.
+
+    const winningCells = checkWinner(
+        targetRow,
+        col,
+        currentPlayer
+    );
+
+    if(winningCells) {
+
+        gameOver = true;
+
+        highlightWinningCells(winningCells);
+
+        finishGame(currentPlayer);
+
+        return;
+
+    }
+
+    // Check draw.
+
+    if(board.every(row => row.every(cell => cell !== 0))) {
+
+        gameOver = true;
+
+        finishGame(0);
+
+        return;
+
+    }
+
+    // Change player.
+
+    currentPlayer = currentPlayer === 1 ? 2 : 1;
+
+    updateTurn();
+
+    statusElement.textContent =
+        "Select a column to drop your disc.";
+
+}
+
+// All four possible directions.
+
+const directions = [
+    [0,1],   // Horizontal
+    [1,0],   // Vertical
+    [1,1],   // Diagonal \
+    [1,-1]   // Diagonal /
+];
+
+function checkWinner(row,col,player) {
+
+    for(const [dr,dc] of directions) {
+
+        let connected = [
+            [row,col]
+        ];
+
+        // Check positive direction.
+
+        let r = row + dr;
+        let c = col + dc;
+
+        while(
+            r >= 0 && r < ROWS &&
+            c >= 0 && c < COLS &&
+            board[r][c] === player
+        ) {
+
+            connected.push([r,c]);
+
+            r += dr;
+            c += dc;
+
+        }
+
+        // Check negative direction.
+
+        r = row - dr;
+        c = col - dc;
+
+        while(
+            r >= 0 && r < ROWS &&
+            c >= 0 && c < COLS &&
+            board[r][c] === player
+        ) {
+
+            connected.push([r,c]);
+
+            r -= dr;
+            c -= dc;
+
+        }
+
+        if(connected.length >= 4) {
+
+            return connected;
+
+        }
+
+    }
+
+    return null;
+
+}
+
+function highlightWinningCells(cells) {
+
+    cells.forEach(([row,col]) => {
+
+        const index = row * COLS + col;
+
+        const cell = boardElement.children[index];
+
+        cell.classList.add("winning");
+
+    });
+
+}
+
+function finishGame(winner) {
+
+    gameOver = true;
+
+    if(winner === 1) {
+
+        scores.red++;
+
+        document.getElementById("redScore").textContent =
+            scores.red;
+
+        document.getElementById("winnerTitle").textContent =
+            "Red Wins!";
+
+        document.getElementById("winnerMessage").textContent =
+            "Outstanding! Player Red connected four discs and claimed victory.";
+
+        statusElement.textContent = "Player Red wins!";
+
+    }
+
+    else if(winner === 2) {
+
+        scores.yellow++;
+
+        document.getElementById("yellowScore").textContent =
+            scores.yellow;
+
+        document.getElementById("winnerTitle").textContent =
+            "Yellow Wins!";
+
+        document.getElementById("winnerMessage").textContent =
+            "Brilliant! Player Yellow connected four discs and claimed victory.";
+
+        statusElement.textContent = "Player Yellow wins!";
+
+    }
+
+    else {
+
+        scores.draw++;
+
+        document.getElementById("drawScore").textContent =
+            scores.draw;
+
+        document.getElementById("winnerTitle").textContent =
+            "It's a Draw!";
+
+        document.getElementById("winnerMessage").textContent =
+            "Both players fought well. The board is full. Try another round!";
+
+        statusElement.textContent = "The game ended in a draw.";
+
+    }
+
+    setTimeout(() => {
+
+        modal.classList.add("show");
+
+    },450);
+
+}
+
+document.getElementById("restart").addEventListener(
+    "click",
+    createGame
+);
+
+document.getElementById("nextRound").addEventListener(
+    "click",
+    createGame
+);
+
+document.getElementById("resetScores").addEventListener(
+    "click",
+    () => {
+
+        scores.red = 0;
+        scores.yellow = 0;
+        scores.draw = 0;
+
+        document.getElementById("redScore").textContent = 0;
+        document.getElementById("yellowScore").textContent = 0;
+        document.getElementById("drawScore").textContent = 0;
+
+        createGame();
+
+    }
+);
+
+createGame();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Calculator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --gold: #d4af37;
+            --cream: #f4e7c5;
+            --muted: #cbc7bd;
+            --dark: #090b12;
+            --panel: rgba(9, 11, 18, .78);
+            --line: rgba(212, 175, 55, .45);
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--cream);
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212,175,55,.35);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            color: var(--gold);
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav { display: flex; gap: 12px; }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid var(--gold);
+            color: var(--cream);
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease, transform .2s ease;
+        }
+
+        .button:hover, .button:focus-visible { background: var(--gold); color: #11131d; }
+        .button.primary { background: var(--gold); color: #11131d; font-weight: bold; }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(42px, 7vw, 82px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 5vw, 48px);
+            border: 1px solid var(--line);
+            background: var(--panel);
+            box-shadow: 0 24px 70px rgba(0,0,0,.45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: var(--gold);
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.5rem, 7vw, 4.7rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero-copy { max-width: 720px; color: var(--muted); line-height: 1.65; }
+
+        .calculator {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        .panel {
+            padding: clamp(24px, 4vw, 38px);
+            border: 1px solid var(--line);
+            background: var(--panel);
+            box-shadow: 0 18px 55px rgba(0,0,0,.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(212,175,55,.22);
+        }
+
+        .tab {
+            padding: 9px 14px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #9d9a92;
+            font: inherit;
+            letter-spacing: .08em;
+            cursor: pointer;
+            transition: color .2s, border-color .2s, background .2s;
+        }
+
+        .tab:hover { color: var(--cream); }
+        .tab.active { color: var(--gold); border-color: rgba(212,175,55,.5); background: rgba(212,175,55,.07); }
+
+        .tab-content { display: none; animation: reveal .35s ease; }
+        .tab-content.active { display: block; }
+        @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        .field { display: flex; flex-direction: column; gap: 9px; }
+        label { color: var(--gold); letter-spacing: .12em; text-transform: uppercase; font-size: .72rem; }
+
+        input, select {
+            width: 100%;
+            height: 54px;
+            padding: 0 15px;
+            border: 1px solid rgba(212,175,55,.38);
+            outline: none;
+            background: rgba(3,4,8,.72);
+            color: var(--cream);
+            font: inherit;
+            color-scheme: dark;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.1); }
+
+        .mode-row { display: flex; gap: 10px; margin: 20px 0; }
+        .mode-row button {
+            flex: 1;
+            padding: 11px;
+            border: 1px solid rgba(212,175,55,.32);
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            cursor: pointer;
+        }
+        .mode-row button.active { background: var(--gold); color: #11131d; border-color: var(--gold); }
+
+        .calculate {
+            width: 100%;
+            margin-top: 22px;
+            padding: 15px;
+            border: 1px solid var(--gold);
+            background: var(--gold);
+            color: #11131d;
+            font: bold inherit;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: filter .2s, transform .2s;
+        }
+        .calculate:hover { filter: brightness(1.12); transform: translateY(-2px); }
+        .calculate:active { transform: translateY(0); }
+
+        .result-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 330px;
+            text-align: center;
+            background:
+                radial-gradient(circle at 50% 30%, rgba(212,175,55,.13), transparent 55%),
+                var(--panel);
+        }
+
+        .result-label { color: #9d9a92; letter-spacing: .15em; text-transform: uppercase; font-size: .73rem; }
+        .result-value { margin: 18px 0 10px; color: var(--gold); font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1; }
+        .result-unit { color: var(--cream); letter-spacing: .12em; text-transform: uppercase; }
+        .result-detail { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(212,175,55,.22); color: var(--muted); line-height: 1.7; }
+
+        .quick-note {
+            margin-top: 22px;
+            padding: 15px 18px;
+            border-left: 2px solid var(--gold);
+            background: rgba(212,175,55,.06);
+            color: #9d9a92;
+            line-height: 1.5;
+            font-size: .9rem;
+        }
+
+        footer { padding: 18px 20px; border-top: 1px solid rgba(212,175,55,.25); color: #8f8b83; text-align: center; font-size: .85rem; }
+
+        @media (max-width: 800px) {
+            .calculator { grid-template-columns: 1fr; }
+            .result-panel { min-height: 270px; }
+        }
+
+        @media (max-width: 700px) {
+            header { flex-direction: column; gap: 18px; }
+            nav { width: 100%; }
+            nav .button { flex: 1; text-align: center; }
+            .field-grid { grid-template-columns: 1fr; }
+            .tabs { overflow-x: auto; }
+            .tab { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <a class="brand" href="/">Space Shoot</a>
+        <nav>
+            <a class="button" href="/">Home</a>
+            <a class="button primary" href="/tools/date-calculator">Date Calculator</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="eyebrow">Precision, beautifully simple</p>
+            <h1>Date Calculator</h1>
+            <p class="hero-copy">Measure the distance between two moments, or project a precise date forward and backward. Every calculation uses calendar days and handles leap years automatically.</p>
+        </section>
+
+        <section class="calculator">
+            <div class="panel">
+                <div class="tabs" role="tablist" aria-label="Calculation type">
+                    <button class="tab active" data-tab="difference" role="tab" aria-selected="true">Date difference</button>
+                    <button class="tab" data-tab="add" role="tab" aria-selected="false">Add / subtract</button>
+                </div>
+
+                <div id="difference" class="tab-content active">
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="start-date">Starting date</label>
+                            <input id="start-date" type="date">
+                        </div>
+                        <div class="field">
+                            <label for="end-date">Ending date</label>
+                            <input id="end-date" type="date">
+                        </div>
+                    </div>
+                    <button class="calculate" id="calculate-difference">Calculate difference</button>
+                </div>
+
+                <div id="add" class="tab-content">
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="base-date">Starting date</label>
+                            <input id="base-date" type="date">
+                        </div>
+                        <div class="field">
+                            <label for="amount">Number of days</label>
+                            <input id="amount" type="number" min="0" value="30">
+                        </div>
+                    </div>
+                    <div class="mode-row">
+                        <button class="active" data-direction="add">Add days</button>
+                        <button data-direction="subtract">Subtract days</button>
+                    </div>
+                    <button class="calculate" id="calculate-add">Calculate date</button>
+                </div>
+
+                <p class="quick-note">Tip: Use the date fields to select a day, or type a date directly. Results are calculated in your local time zone.</p>
+            </div>
+
+            <aside class="panel result-panel" aria-live="polite">
+                <p class="result-label">Your result</p>
+                <p class="result-value" id="result-value">—</p>
+                <p class="result-unit" id="result-unit">Select a date</p>
+                <p class="result-detail" id="result-detail">Choose two dates to discover the exact number of days between them.</p>
+            </aside>
+        </section>
+    </main>
+
+    <footer>Built for clear plans and precise moments.</footer>
+</div>
+
+<script>
+    (() => {
+        const $ = (selector) => document.querySelector(selector);
+        const $$ = (selector) => [...document.querySelectorAll(selector)];
+        const DAY = 86400000;
+        let direction = 'add';
+
+        const toISO = (date) => {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        };
+
+        const parseDate = (value) => {
+            if (!value) return null;
+            const [year, month, day] = value.split('-').map(Number);
+            return new Date(year, month - 1, day);
+        };
+
+        const formatDate = (date) => date.toLocaleDateString(undefined, {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        const setResult = (value, unit, detail) => {
+            $('#result-value').textContent = value;
+            $('#result-unit').textContent = unit;
+            $('#result-detail').textContent = detail;
+        };
+
+        const today = new Date();
+        const todayISO = toISO(today);
+        $('#start-date').value = todayISO;
+        $('#end-date').value = toISO(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30));
+        $('#base-date').value = todayISO;
+
+        $$('.tab').forEach(tab => tab.addEventListener('click', () => {
+            $$('.tab').forEach(item => {
+                item.classList.toggle('active', item === tab);
+                item.setAttribute('aria-selected', item === tab ? 'true' : 'false');
+            });
+            $$('.tab-content').forEach(content => content.classList.toggle('active', content.id === tab.dataset.tab));
+            setResult('—', 'Select a date', tab.dataset.tab === 'difference'
+                ? 'Choose two dates to discover the exact number of days between them.'
+                : 'Choose a date and a number of days to project a new date.');
+        }));
+
+        $$('.mode-row button').forEach(button => button.addEventListener('click', () => {
+            direction = button.dataset.direction;
+            $$('.mode-row button').forEach(item => item.classList.toggle('active', item === button));
+        }));
+
+        $('#calculate-difference').addEventListener('click', () => {
+            const start = parseDate($('#start-date').value);
+            const end = parseDate($('#end-date').value);
+            if (!start || !end) {
+                setResult('!', 'Missing date', 'Please choose both a starting date and an ending date.');
+                return;
+            }
+
+            const startUTC = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+            const endUTC = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+            const difference = Math.round((endUTC - startUTC) / DAY);
+            const absolute = Math.abs(difference);
+            const relation = difference === 0 ? 'The two dates are the same.' : difference > 0 ? 'The ending date is later.' : 'The ending date is earlier.';
+            setResult(absolute.toLocaleString(), absolute === 1 ? 'calendar day' : 'calendar days', `${formatDate(start)} → ${formatDate(end)}. ${relation}`);
+        });
+
+        $('#calculate-add').addEventListener('click', () => {
+            const base = parseDate($('#base-date').value);
+            const amount = Number($('#amount').value);
+            if (!base || !Number.isFinite(amount) || amount < 0) {
+                setResult('!', 'Check input', 'Please choose a valid date and a non-negative number of days.');
+                return;
+            }
+
+            const result = new Date(base);
+            result.setDate(result.getDate() + (direction === 'add' ? amount : -amount));
+            const verb = direction === 'add' ? 'after' : 'before';
+            setResult(toISO(result), 'Calendar date', `${amount.toLocaleString()} ${amount === 1 ? 'day' : 'days'} ${verb} ${formatDate(base)}.`);
+        });
+    })();
+</script>
+</body>
+</html>

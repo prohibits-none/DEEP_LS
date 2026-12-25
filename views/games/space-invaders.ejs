@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Invaders | DeepLS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(rgba(212,175,55,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,.025) 1px, transparent 1px),
+        radial-gradient(circle at top, #171827, #090b12 75%);
+    background-size: 35px 35px, 35px 35px, auto;
+    color: #f4e7c5;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+header {
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(212,175,55,.3);
+    background: rgba(9,11,18,.85);
+}
+
+.logo {
+    color: #d4af37;
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: #f4e7c5;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+nav a:hover {
+    color: #d4af37;
+}
+
+main {
+    width: min(950px, 94%);
+    margin: 35px auto;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.heading h1 {
+    color: #d4af37;
+    font-size: clamp(30px, 5vw, 43px);
+    letter-spacing: 3px;
+}
+
+.heading p {
+    color: #aaa18a;
+    margin-top: 9px;
+}
+
+.game-panel {
+    border: 1px solid rgba(212,175,55,.35);
+    background: rgba(15,17,29,.9);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 0 35px rgba(0,0,0,.5);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.stat {
+    text-align: center;
+    padding: 12px 5px;
+    background: rgba(212,175,55,.06);
+    border: 1px solid rgba(212,175,55,.2);
+    border-radius: 7px;
+}
+
+.stat span {
+    display: block;
+    color: #a99c79;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.stat strong {
+    color: #d4af37;
+    font-size: 21px;
+}
+
+.canvas-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(212,175,55,.45);
+    border-radius: 7px;
+    background: #050711;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5,7,17,.86);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay-content h2 {
+    color: #d4af37;
+    font-size: clamp(25px, 5vw, 38px);
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+}
+
+.overlay-content p {
+    color: #c5b997;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+button {
+    border: 1px solid #d4af37;
+    background: #d4af37;
+    color: #090b12;
+    padding: 11px 25px;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: transparent;
+    color: #d4af37;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.controls button {
+    min-width: 110px;
+}
+
+.mobile-controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.mobile-controls button {
+    flex: 1;
+    font-size: 20px;
+    user-select: none;
+    touch-action: none;
+}
+
+.instructions {
+    margin-top: 22px;
+    text-align: center;
+    color: #aaa18a;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.instructions strong {
+    color: #d4af37;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 10px;
+    margin-top: 30px;
+    color: #827b68;
+    border-top: 1px solid rgba(212,175,55,.2);
+    font-size: 13px;
+}
+
+@media(max-width:550px) {
+    header {
+        padding: 15px 5%;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .game-panel {
+        padding: 9px;
+    }
+
+    .stats {
+        gap: 5px;
+    }
+
+    .stat {
+        padding: 9px 3px;
+    }
+
+    .stat strong {
+        font-size: 17px;
+    }
+
+    .stat span {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DeepLS</div>
+
+    <nav>
+        <a href="/gamehub">Game Hub</a>
+        <a href="/profile">Profile</a>
+    </nav>
+</header>
+
+<main>
+
+    <div class="heading">
+        <h1>SPACE INVADERS</h1>
+        <p>Defend Earth. Destroy the invasion. Protect humanity.</p>
+    </div>
+
+    <section class="game-panel">
+
+        <div class="stats">
+            <div class="stat">
+                <span>SCORE</span>
+                <strong id="score">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>HIGH SCORE</span>
+                <strong id="highScore">0</strong>
+            </div>
+
+            <div class="stat">
+                <span>LIVES</span>
+                <strong id="lives">3</strong>
+            </div>
+
+            <div class="stat">
+                <span>WAVE</span>
+                <strong id="wave">1</strong>
+            </div>
+        </div>
+
+        <div class="canvas-wrap">
+
+            <canvas id="game" width="800" height="600"></canvas>
+
+            <div class="overlay" id="overlay">
+                <div class="overlay-content">
+                    <h2 id="overlayTitle">EARTH IS UNDER ATTACK</h2>
+
+                    <p id="overlayText">
+                        Alien forces are approaching.<br>
+                        Take control of your spaceship and defend Earth!
+                    </p>
+
+                    <button id="startBtn">START MISSION</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="controls">
+            <button id="pauseBtn">PAUSE</button>
+            <button id="restartBtn">RESTART</button>
+        </div>
+
+        <div class="mobile-controls">
+            <button id="leftBtn">◀</button>
+            <button id="fireBtn">FIRE</button>
+            <button id="rightBtn">▶</button>
+        </div>
+
+        <div class="instructions">
+            <strong>MOVE:</strong> A / D or ← / → 
+            &nbsp; | &nbsp;
+            <strong>SHOOT:</strong> SPACE
+            <br>
+            Destroy every alien before they reach Earth.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Game Hub · Play beyond limits
+</footer>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const scoreElement = document.getElementById("score");
+const highScoreElement = document.getElementById("highScore");
+const livesElement = document.getElementById("lives");
+const waveElement = document.getElementById("wave");
+
+const overlay = document.getElementById("overlay");
+const overlayTitle = document.getElementById("overlayTitle");
+const overlayText = document.getElementById("overlayText");
+const startBtn = document.getElementById("startBtn");
+
+const pauseBtn = document.getElementById("pauseBtn");
+
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
+
+let score = 0;
+let lives = 3;
+let wave = 1;
+
+let highScore = Number(localStorage.getItem("spaceInvadersHighScore")) || 0;
+
+let running = false;
+let paused = false;
+let gameOver = false;
+
+let keys = {};
+let bullets = [];
+let enemyBullets = [];
+let particles = [];
+let stars = [];
+
+let aliens = [];
+
+let enemyDirection = 1;
+let enemySpeed = 0.7;
+let enemyShootTimer = 0;
+let fireCooldown = 0;
+
+let lastTime = 0;
+
+highScoreElement.textContent = highScore;
+
+// PLAYER
+
+const player = {
+    x: WIDTH / 2,
+    y: HEIGHT - 65,
+    width: 48,
+    height: 35,
+    speed: 6
+};
+
+// BACKGROUND STARS
+
+for (let i = 0; i < 90; i++) {
+    stars.push({
+        x: Math.random() * WIDTH,
+        y: Math.random() * HEIGHT,
+        size: Math.random() * 2 + 0.5,
+        speed: Math.random() * 0.7 + 0.2
+    });
+}
+
+// CREATE ALIENS
+
+function createAliens() {
+    aliens = [];
+
+    const rows = Math.min(3 + wave, 6);
+    const columns = 9;
+
+    const alienWidth = 36;
+    const alienHeight = 27;
+    const gapX = 42;
+    const gapY = 43;
+
+    const totalWidth = columns * gapX;
+    const startX = (WIDTH - totalWidth) / 2;
+
+    for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+
+            aliens.push({
+                x: startX + col * gapX,
+                y: 65 + row * gapY,
+                width: alienWidth,
+                height: alienHeight,
+                row: row,
+                alive: true
+            });
+
+        }
+    }
+
+    enemyDirection = 1;
+    enemySpeed = 0.7 + wave * 0.15;
+}
+
+// DRAW PLAYER
+
+function drawPlayer() {
+
+    ctx.save();
+
+    ctx.translate(player.x, player.y);
+
+    ctx.fillStyle = "#d4af37";
+    ctx.shadowColor = "#d4af37";
+    ctx.shadowBlur = 15;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -player.height / 2);
+    ctx.lineTo(player.width / 2, player.height / 2);
+    ctx.lineTo(0, player.height / 4);
+    ctx.lineTo(-player.width / 2, player.height / 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.beginPath();
+    ctx.arc(0, 2, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e67e22";
+
+    ctx.beginPath();
+    ctx.moveTo(-7, player.height / 2);
+    ctx.lineTo(0, player.height / 2 + 12 + Math.random() * 5);
+    ctx.lineTo(7, player.height / 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+// DRAW ALIEN
+
+function drawAlien(alien) {
+
+    const colors = ["#f05b65", "#5bc0eb", "#b78cff"];
+    const color = colors[alien.row % colors.length];
+
+    const x = alien.x;
+    const y = alien.y;
+
+    ctx.save();
+
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 9;
+
+    ctx.fillRect(x + 8, y, 20, 5);
+    ctx.fillRect(x + 3, y + 5, 30, 6);
+    ctx.fillRect(x, y + 11, 36, 9);
+    ctx.fillRect(x + 5, y + 20, 7, 5);
+    ctx.fillRect(x + 24, y + 20, 7, 5);
+
+    ctx.fillStyle = "#090b12";
+
+    ctx.fillRect(x + 9, y + 9, 5, 6);
+    ctx.fillRect(x + 23, y + 9, 5, 6);
+
+    ctx.restore();
+}
+
+// DRAW BACKGROUND
+
+function drawBackground(delta) {
+
+    ctx.fillStyle = "#050711";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    for (const star of stars) {
+
+        ctx.fillStyle = "rgba(212,175,55,0.65)";
+
+        ctx.fillRect(
+            star.x,
+            star.y,
+            star.size,
+            star.size
+        );
+
+        if (running && !paused) {
+            star.y += star.speed * delta / 16.67;
+
+            if (star.y > HEIGHT) {
+                star.y = 0;
+                star.x = Math.random() * WIDTH;
+            }
+        }
+    }
+
+    ctx.strokeStyle = "rgba(212,175,55,0.12)";
+    ctx.beginPath();
+    ctx.moveTo(0, HEIGHT - 35);
+    ctx.lineTo(WIDTH, HEIGHT - 35);
+    ctx.stroke();
+}
+
+// SHOOT
+
+function shoot() {
+
+    if (!running || paused || gameOver) return;
+    if (fireCooldown > 0) return;
+
+    bullets.push({
+        x: player.x,
+        y: player.y - 20,
+        width: 5,
+        height: 15,
+        speed: 9
+    });
+
+    fireCooldown = 220;
+}
+
+// ENEMY SHOOTING
+
+function enemyShoot() {
+
+    const livingAliens = aliens.filter(alien => alien.alive);
+
+    if (!livingAliens.length) return;
+
+    const shooter = livingAliens[
+        Math.floor(Math.random() * livingAliens.length)
+    ];
+
+    enemyBullets.push({
+        x: shooter.x + shooter.width / 2,
+        y: shooter.y + shooter.height,
+        width: 5,
+        height: 13,
+        speed: 3 + wave * 0.2
+    });
+}
+
+// UPDATE PLAYER
+
+function movePlayer(delta) {
+
+    const movement = player.speed * delta / 16.67;
+
+    if (keys["a"] || keys["arrowleft"] || keys.left) {
+        player.x -= movement;
+    }
+
+    if (keys["d"] || keys["arrowright"] || keys.right) {
+        player.x += movement;
+    }
+
+    player.x = Math.max(
+        player.width / 2,
+        Math.min(WIDTH - player.width / 2, player.x)
+    );
+
+    if (keys[" "] || keys.fire) {
+        shoot();
+    }
+}
+
+// UPDATE ALIENS
+
+function moveAliens(delta) {
+
+    const aliveAliens = aliens.filter(alien => alien.alive);
+
+    if (!aliveAliens.length) {
+        nextWave();
+        return;
+    }
+
+    let hitEdge = false;
+
+    for (const alien of aliveAliens) {
+
+        alien.x += enemyDirection * enemySpeed * delta / 16.67;
+
+        if (
+            alien.x + alien.width >= WIDTH - 15 ||
+            alien.x <= 15
+        ) {
+            hitEdge = true;
+        }
+    }
+
+    if (hitEdge) {
+
+        enemyDirection *= -1;
+
+        for (const alien of aliveAliens) {
+            alien.y += 18;
+        }
+    }
+
+    for (const alien of aliveAliens) {
+
+        if (alien.y + alien.height >= player.y - 10) {
+            endGame();
+            return;
+        }
+    }
+
+    enemyShootTimer += delta;
+
+    if (enemyShootTimer > Math.max(350, 1100 - wave * 70)) {
+        enemyShoot();
+        enemyShootTimer = 0;
+    }
+}
+
+// COLLISION
+
+function checkCollision(a, b) {
+
+    return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+    );
+}
+
+// PARTICLES
+
+function createExplosion(x, y, color) {
+
+    for (let i = 0; i < 12; i++) {
+
+        particles.push({
+            x: x,
+            y: y,
+            dx: (Math.random() - 0.5) * 6,
+            dy: (Math.random() - 0.5) * 6,
+            life: 1,
+            color: color
+        });
+    }
+}
+
+function updateParticles(delta) {
+
+    const step = delta / 16.67;
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+
+        const p = particles[i];
+
+        p.x += p.dx * step;
+        p.y += p.dy * step;
+        p.life -= 0.025 * step;
+
+        if (p.life <= 0) {
+            particles.splice(i, 1);
+        }
+    }
+}
+
+function drawParticles() {
+
+    for (const p of particles) {
+
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+
+        ctx.fillRect(p.x, p.y, 4, 4);
+    }
+
+    ctx.globalAlpha = 1;
+}
+
+// UPDATE BULLETS
+
+function updateBullets(delta) {
+
+    const step = delta / 16.67;
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+
+        const bullet = bullets[i];
+
+        bullet.y -= bullet.speed * step;
+
+        if (bullet.y < -20) {
+            bullets.splice(i, 1);
+            continue;
+        }
+
+        let destroyed = false;
+
+        for (const alien of aliens) {
+
+            if (!alien.alive) continue;
+
+            if (checkCollision(bullet, alien)) {
+
+                alien.alive = false;
+                destroyed = true;
+
+                const points = (6 - Math.min(alien.row, 5)) * 10;
+
+                score += points;
+
+                createExplosion(
+                    alien.x + alien.width / 2,
+                    alien.y + alien.height / 2,
+                    "#d4af37"
+                );
+
+                updateStats();
+                break;
+            }
+        }
+
+        if (destroyed) {
+            bullets.splice(i, 1);
+        }
+    }
+}
+
+// UPDATE ENEMY BULLETS
+
+function updateEnemyBullets(delta) {
+
+    const step = delta / 16.67;
+
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
+
+        const bullet = enemyBullets[i];
+
+        bullet.y += bullet.speed * step;
+
+        if (bullet.y > HEIGHT) {
+            enemyBullets.splice(i, 1);
+            continue;
+        }
+
+        const playerBox = {
+            x: player.x - player.width / 2,
+            y: player.y - player.height / 2,
+            width: player.width,
+            height: player.height
+        };
+
+        if (checkCollision(bullet, playerBox)) {
+
+            enemyBullets.splice(i, 1);
+            loseLife();
+        }
+    }
+}
+
+// DRAW BULLETS
+
+function drawBullets() {
+
+    ctx.save();
+
+    ctx.fillStyle = "#d4af37";
+    ctx.shadowColor = "#d4af37";
+    ctx.shadowBlur = 12;
+
+    for (const bullet of bullets) {
+        ctx.fillRect(
+            bullet.x - bullet.width / 2,
+            bullet.y,
+            bullet.width,
+            bullet.height
+        );
+    }
+
+    ctx.fillStyle = "#f05b65";
+    ctx.shadowColor = "#f05b65";
+
+    for (const bullet of enemyBullets) {
+        ctx.fillRect(
+            bullet.x - bullet.width / 2,
+            bullet.y,
+            bullet.width,
+            bullet.height
+        );
+    }
+
+    ctx.restore();
+}
+
+// LOSE LIFE
+
+function loseLife() {
+
+    lives--;
+
+    createExplosion(player.x, player.y, "#d4af37");
+
+    updateStats();
+
+    player.x = WIDTH / 2;
+
+    enemyBullets = [];
+
+    if (lives <= 0) {
+        endGame();
+    }
+}
+
+// NEXT WAVE
+
+function nextWave() {
+
+    wave++;
+
+    bullets = [];
+    enemyBullets = [];
+
+    createAliens();
+    updateStats();
+}
+
+// UPDATE STATS
+
+function updateStats() {
+
+    scoreElement.textContent = score;
+    livesElement.textContent = lives;
+    waveElement.textContent = wave;
+
+    if (score > highScore) {
+
+        highScore = score;
+
+        localStorage.setItem(
+            "spaceInvadersHighScore",
+            highScore
+        );
+
+        highScoreElement.textContent = highScore;
+    }
+}
+
+// GAME OVER
+
+function endGame() {
+
+    running = false;
+    paused = false;
+    gameOver = true;
+
+    overlay.classList.remove("hidden");
+
+    overlayTitle.textContent = "EARTH HAS FALLEN";
+
+    overlayText.innerHTML =
+        "Mission over!<br>" +
+        "Final Score: " + score +
+        "<br>Wave Reached: " + wave;
+
+    startBtn.textContent = "TRY AGAIN";
+    pauseBtn.textContent = "PAUSE";
+}
+
+// START GAME
+
+function startGame() {
+
+    score = 0;
+    lives = 3;
+    wave = 1;
+
+    bullets = [];
+    enemyBullets = [];
+    particles = [];
+
+    player.x = WIDTH / 2;
+
+    enemyShootTimer = 0;
+    fireCooldown = 0;
+
+    gameOver = false;
+    paused = false;
+    running = true;
+
+    createAliens();
+    updateStats();
+
+    overlay.classList.add("hidden");
+    pauseBtn.textContent = "PAUSE";
+
+    lastTime = 0;
+}
+
+// PAUSE GAME
+
+function togglePause() {
+
+    if (gameOver || !running && !paused) return;
+
+    paused = !paused;
+
+    if (paused) {
+
+        overlay.classList.remove("hidden");
+        overlayTitle.textContent = "MISSION PAUSED";
+        overlayText.textContent = "Your mission is waiting.";
+        startBtn.textContent = "RESUME";
+        pauseBtn.textContent = "RESUME";
+
+    } else {
+
+        overlay.classList.add("hidden");
+        pauseBtn.textContent = "PAUSE";
+        lastTime = 0;
+    }
+}
+
+// MAIN UPDATE
+
+function update(delta) {
+
+    if (!running || paused) return;
+
+    movePlayer(delta);
+    moveAliens(delta);
+    updateBullets(delta);
+    updateEnemyBullets(delta);
+    updateParticles(delta);
+
+    fireCooldown = Math.max(0, fireCooldown - delta);
+}
+
+// DRAW GAME
+
+function draw() {
+
+    drawBackground(0);
+
+    for (const alien of aliens) {
+        if (alien.alive) {
+            drawAlien(alien);
+        }
+    }
+
+    drawPlayer();
+    drawBullets();
+    drawParticles();
+}
+
+// GAME LOOP
+
+function gameLoop(timestamp) {
+
+    const delta = lastTime
+        ? Math.min(timestamp - lastTime, 40)
+        : 16.67;
+
+    lastTime = timestamp;
+
+    update(delta);
+    draw();
+
+    requestAnimationFrame(gameLoop);
+}
+
+// KEYBOARD CONTROLS
+
+document.addEventListener("keydown", function(event) {
+
+    const key = event.key.toLowerCase();
+
+    if (
+        key === " " ||
+        key === "arrowleft" ||
+        key === "arrowright"
+    ) {
+        event.preventDefault();
+    }
+
+    if (key === "escape" || key === "p") {
+        togglePause();
+        return;
+    }
+
+    keys[key] = true;
+});
+
+document.addEventListener("keyup", function(event) {
+    keys[event.key.toLowerCase()] = false;
+});
+
+// MOBILE CONTROLS
+
+function holdButton(buttonId, key) {
+
+    const button = document.getElementById(buttonId);
+
+    button.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        keys[key] = true;
+    });
+
+    button.addEventListener("pointerup", function() {
+        keys[key] = false;
+    });
+
+    button.addEventListener("pointerleave", function() {
+        keys[key] = false;
+    });
+
+    button.addEventListener("pointercancel", function() {
+        keys[key] = false;
+    });
+}
+
+holdButton("leftBtn", "left");
+holdButton("rightBtn", "right");
+holdButton("fireBtn", "fire");
+
+// BUTTON EVENTS
+
+startBtn.addEventListener("click", function() {
+
+    if (paused && !gameOver) {
+        togglePause();
+    } else {
+        startGame();
+    }
+});
+
+pauseBtn.addEventListener("click", togglePause);
+
+document.getElementById("restartBtn").addEventListener(
+    "click",
+    startGame
+);
+
+// INITIAL SCREEN
+
+draw();
+requestAnimationFrame(gameLoop);
+
+</script>
+
+</body>
+</html>

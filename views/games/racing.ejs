@@ -1,0 +1,926 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACING | The Golden Circuit</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #f4e7c5;
+    background:
+        radial-gradient(circle at 50% 15%, rgba(77,91,128,.35), transparent 35%),
+        linear-gradient(135deg,#090b12,#171827 55%,#090b12);
+    overflow: hidden;
+}
+
+.page {
+    min-height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size: 32px 32px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px clamp(15px,5vw,65px);
+    border-bottom: 1px solid rgba(212,175,55,.35);
+}
+
+.brand {
+    color: #d4af37;
+    font-size: clamp(1rem,3vw,1.5rem);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.button {
+    padding: 9px 16px;
+    border: 1px solid #d4af37;
+    color: #f4e7c5;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: .08em;
+    text-decoration: none;
+}
+
+.button:hover {
+    background: #d4af37;
+    color: #11131d;
+}
+
+.button.primary {
+    background: #d4af37;
+    color: #11131d;
+    font-weight: bold;
+}
+
+main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.eyebrow {
+    color: #d4af37;
+    font-size: .7rem;
+    letter-spacing: .3em;
+    margin-bottom: 5px;
+}
+
+h1 {
+    font-size: clamp(1.8rem,4vw,3rem);
+    letter-spacing: .05em;
+}
+
+.subtitle {
+    color: #aaa69c;
+    font-size: .85rem;
+    margin-top: 5px;
+}
+
+.game-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 18px;
+}
+
+.sidebar {
+    width: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stat {
+    border: 1px solid rgba(212,175,55,.4);
+    background: rgba(9,11,18,.8);
+    padding: 15px;
+}
+
+.stat-label {
+    color: #d4af37;
+    font-size: .7rem;
+    letter-spacing: .16em;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+}
+
+.stat small {
+    color: #aaa69c;
+}
+
+.game-container {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    width: min(100%,420px);
+    border: 2px solid rgba(212,175,55,.7);
+    background: #11131d;
+    overflow: hidden;
+    box-shadow: 0 15px 55px #0009;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9,11,18,.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+    z-index: 5;
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay h2 {
+    color: #d4af37;
+    font-size: clamp(1.8rem,5vw,2.6rem);
+    margin-bottom: 12px;
+}
+
+.overlay p {
+    color: #cbc7bd;
+    line-height: 1.6;
+    max-width: 280px;
+    margin-bottom: 22px;
+}
+
+.controls-info {
+    color: #aaa69c;
+    font-size: .8rem;
+    line-height: 1.8;
+    margin-top: auto;
+}
+
+.controls-info strong {
+    color: #d4af37;
+}
+
+.mobile-controls {
+    display: none;
+    justify-content: center;
+    gap: 25px;
+    padding: 9px;
+}
+
+.mobile-controls button {
+    width: 65px;
+    height: 42px;
+    border: 1px solid #d4af37;
+    background: #171827;
+    color: #d4af37;
+    font-size: 1.3rem;
+    touch-action: none;
+}
+
+footer {
+    text-align: center;
+    padding: 10px;
+    color: #77736b;
+    font-size: .75rem;
+    border-top: 1px solid rgba(212,175,55,.2);
+}
+
+@media(max-width:700px) {
+    header {
+        padding: 10px 14px;
+    }
+
+    main {
+        padding: 8px 10px;
+    }
+
+    .heading {
+        margin-bottom: 8px;
+    }
+
+    .game-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        gap: 7px;
+    }
+
+    .stat {
+        flex: 1;
+        padding: 7px;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 1.2rem;
+    }
+
+    .stat-label {
+        font-size: .58rem;
+        margin-bottom: 3px;
+    }
+
+    .game-container {
+        width: min(100%, 310px);
+        flex: 1;
+        min-height: 0;
+    }
+
+    .mobile-controls {
+        display: flex;
+    }
+
+    .controls-info {
+        display: none;
+    }
+
+    footer {
+        padding: 6px;
+    }
+}
+
+@media(max-height:650px) and (min-width:701px) {
+    .heading { margin-bottom: 5px; }
+    .eyebrow { display: none; }
+    h1 { font-size: 1.7rem; }
+    main { padding-top: 5px; padding-bottom: 5px; }
+    .stat { padding: 9px; }
+    .stat-value { font-size: 1.4rem; }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+    <div class="brand">✦ THE GOLDEN CIRCUIT</div>
+    <a href="/" class="button">EXIT</a>
+</header>
+
+<main>
+
+    <div class="heading">
+        <div class="eyebrow">THE ULTIMATE CHALLENGE</div>
+        <h1>RACING</h1>
+        <p class="subtitle">Race the clock. Dodge traffic. Chase the finish line.</p>
+    </div>
+
+    <div class="game-layout">
+
+        <div class="sidebar">
+
+            <div class="stat">
+                <div class="stat-label">SCORE</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">DISTANCE</div>
+                <div class="stat-value" id="distance">0</div>
+                <small>METRES</small>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">TIME LEFT</div>
+                <div class="stat-value" id="timer">60</div>
+                <small>SECONDS</small>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">BEST SCORE</div>
+                <div class="stat-value" id="best">0</div>
+            </div>
+
+            <div class="controls-info">
+                <strong>CONTROLS</strong><br>
+                ← / A : MOVE LEFT<br>
+                → / D : MOVE RIGHT<br>
+                SPACE : PAUSE
+            </div>
+
+        </div>
+
+        <div class="game-container">
+
+            <canvas id="game"></canvas>
+
+            <div class="overlay" id="startScreen">
+                <div class="eyebrow">WELCOME RACER</div>
+                <h2>READY?</h2>
+                <p>Survive the traffic, collect points and reach the finish line before time runs out.</p>
+                <button class="button primary" id="startBtn">START RACE</button>
+            </div>
+
+            <div class="overlay hidden" id="gameOver">
+                <div class="eyebrow">RACE COMPLETED</div>
+                <h2 id="resultTitle">GAME OVER</h2>
+                <p id="resultText">Your journey ends here.</p>
+                <button class="button primary" id="restartBtn">RACE AGAIN</button>
+            </div>
+
+            <div class="overlay hidden" id="pauseScreen">
+                <div class="eyebrow">TAKE A BREATHER</div>
+                <h2>PAUSED</h2>
+                <p>Your race is waiting.</p>
+                <button class="button primary" id="resumeBtn">RESUME</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mobile-controls">
+        <button id="leftBtn">◀</button>
+        <button id="rightBtn">▶</button>
+    </div>
+
+</main>
+
+<footer>✦ THE GOLDEN CIRCUIT — DRIVE BEYOND LIMITS ✦</footer>
+
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const scoreElement = document.getElementById("score");
+const distanceElement = document.getElementById("distance");
+const timerElement = document.getElementById("timer");
+const bestElement = document.getElementById("best");
+
+const startScreen = document.getElementById("startScreen");
+const gameOverScreen = document.getElementById("gameOver");
+const pauseScreen = document.getElementById("pauseScreen");
+
+const resultTitle = document.getElementById("resultTitle");
+const resultText = document.getElementById("resultText");
+
+const LANES = 3;
+
+let W = 0;
+let H = 0;
+
+let roadWidth = 0;
+let laneWidth = 0;
+let roadX = 0;
+
+let player;
+let enemies = [];
+
+let score = 0;
+let distance = 0;
+let timeLeft = 60;
+
+let best = Number(localStorage.getItem("goldenRaceBest")) || 0;
+
+let running = false;
+let paused = false;
+let gameEnded = false;
+
+let roadOffset = 0;
+let spawnTimer = 0;
+let lastTime = 0;
+let animationId = null;
+
+let keys = {
+    left: false,
+    right: false
+};
+
+bestElement.textContent = best;
+
+function resizeCanvas() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const oldW = W;
+    const oldH = H;
+
+    W = rect.width;
+    H = rect.height;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    roadWidth = W * 0.78;
+    roadX = (W - roadWidth) / 2;
+    laneWidth = roadWidth / LANES;
+
+    if (player) {
+        player.x = oldW ? player.x / oldW * W : W / 2;
+        player.y = H * 0.82;
+        player.width = laneWidth * 0.48;
+        player.height = player.width * 1.65;
+    }
+
+    enemies.forEach(enemy => {
+        enemy.width = laneWidth * 0.48;
+        enemy.height = enemy.width * 1.65;
+    });
+
+    if (!running) draw();
+}
+
+function createPlayer() {
+    return {
+        x: W / 2,
+        y: H * 0.82,
+        width: laneWidth * 0.48,
+        height: laneWidth * 0.48 * 1.65,
+        speed: laneWidth * 4
+    };
+}
+
+function roundedRect(x, y, w, h, radius) {
+
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fill();
+}
+
+function drawCar(car, color, isPlayer = false) {
+
+    const x = car.x - car.width / 2;
+    const y = car.y - car.height / 2;
+    const w = car.width;
+    const h = car.height;
+
+    // Shadow
+    ctx.fillStyle = "#0008";
+    roundedRect(x + 3, y + 5, w, h, 7);
+
+    // Car body
+    ctx.fillStyle = color;
+    roundedRect(x, y, w, h, 7);
+
+    // Roof
+    ctx.fillStyle = isPlayer ? "#c8a43c" : "#252a35";
+
+    roundedRect(
+        x + w * 0.17,
+        y + h * 0.22,
+        w * 0.66,
+        h * 0.45,
+        5
+    );
+
+    // Windows
+    ctx.fillStyle = "#a7bdc6";
+
+    roundedRect(
+        x + w * 0.22,
+        y + h * 0.28,
+        w * 0.56,
+        h * 0.15,
+        3
+    );
+
+    ctx.fillStyle = "#536577";
+
+    roundedRect(
+        x + w * 0.22,
+        y + h * 0.48,
+        w * 0.56,
+        h * 0.12,
+        3
+    );
+
+    // Headlights / Tail lights
+    ctx.fillStyle = isPlayer ? "#fff0a0" : "#e94b4b";
+
+    ctx.fillRect(x + w * 0.12, y + h * 0.05, w * 0.22, 4);
+    ctx.fillRect(x + w * 0.66, y + h * 0.05, w * 0.22, 4);
+
+    ctx.fillStyle = "#171827";
+    ctx.fillRect(x - 2, y + h * 0.2, 4, h * 0.22);
+    ctx.fillRect(x + w - 2, y + h * 0.2, 4, h * 0.22);
+    ctx.fillRect(x - 2, y + h * 0.7, 4, h * 0.2);
+    ctx.fillRect(x + w - 2, y + h * 0.7, 4, h * 0.2);
+}
+
+function drawRoad() {
+
+    ctx.fillStyle = "#171c22";
+    ctx.fillRect(0, 0, W, H);
+
+    // Grass / roadside
+    ctx.fillStyle = "#101a18";
+    ctx.fillRect(0, 0, roadX, H);
+    ctx.fillRect(roadX + roadWidth, 0, W, H);
+
+    // Road
+    ctx.fillStyle = "#30343b";
+    ctx.fillRect(roadX, 0, roadWidth, H);
+
+    // Road borders
+    ctx.fillStyle = "#d4af37";
+    ctx.fillRect(roadX, 0, 3, H);
+    ctx.fillRect(roadX + roadWidth - 3, 0, 3, H);
+
+    // Lane markings
+    ctx.strokeStyle = "#b4a77f";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([30, 25]);
+
+    ctx.lineDashOffset = -roadOffset;
+
+    for (let i = 1; i < LANES; i++) {
+
+        const x = roadX + laneWidth * i;
+
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+    }
+
+    ctx.setLineDash([]);
+
+    // Roadside decorations
+    for (let i = 0; i < 8; i++) {
+
+        const y = (i * 100 + roadOffset * 1.5) % (H + 80) - 40;
+
+        ctx.fillStyle = "#d4af37";
+
+        ctx.fillRect(roadX - 10, y, 4, 22);
+        ctx.fillRect(roadX + roadWidth + 6, y, 4, 22);
+    }
+}
+
+function draw() {
+
+    ctx.clearRect(0, 0, W, H);
+
+    drawRoad();
+
+    enemies.forEach(enemy => {
+        drawCar(enemy, enemy.color);
+    });
+
+    if (player) {
+        drawCar(player, "#d4af37", true);
+    }
+}
+
+function spawnEnemy() {
+
+    const availableLanes = [0, 1, 2].filter(lane => {
+
+        return !enemies.some(enemy =>
+            enemy.lane === lane && enemy.y < 130
+        );
+
+    });
+
+    if (availableLanes.length === 0) return;
+
+    const lane = availableLanes[
+        Math.floor(Math.random() * availableLanes.length)
+    ];
+
+    const colors = [
+        "#9e4545",
+        "#526b91",
+        "#858585",
+        "#55765a",
+        "#9b7145"
+    ];
+
+    enemies.push({
+        lane,
+        x: roadX + laneWidth * (lane + 0.5),
+        y: -90,
+        width: laneWidth * 0.48,
+        height: laneWidth * 0.48 * 1.65,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: 180 + Math.random() * 65
+    });
+}
+
+function collision(a, b) {
+
+    const padding = 5;
+
+    return (
+        a.x - a.width / 2 + padding <
+        b.x + b.width / 2 - padding &&
+
+        a.x + a.width / 2 - padding >
+        b.x - b.width / 2 + padding &&
+
+        a.y - a.height / 2 + padding <
+        b.y + b.height / 2 - padding &&
+
+        a.y + a.height / 2 - padding >
+        b.y - b.height / 2 + padding
+    );
+}
+
+function update(dt) {
+
+    const moveSpeed = player.speed;
+
+    if (keys.left) {
+        player.x -= moveSpeed * dt;
+    }
+
+    if (keys.right) {
+        player.x += moveSpeed * dt;
+    }
+
+    const minX = roadX + player.width / 2 + 5;
+    const maxX = roadX + roadWidth - player.width / 2 - 5;
+
+    player.x = Math.max(minX, Math.min(maxX, player.x));
+
+    // Road movement
+    const currentSpeed = 280 + score * 0.5;
+
+    roadOffset = (roadOffset + currentSpeed * dt) % 55;
+
+    // Traffic spawning
+    spawnTimer += dt;
+
+    const spawnInterval = Math.max(
+        0.48,
+        1.1 - score / 4000
+    );
+
+    if (spawnTimer >= spawnInterval) {
+        spawnEnemy();
+        spawnTimer = 0;
+    }
+
+    // Update enemies
+    enemies.forEach(enemy => {
+
+        enemy.y += (currentSpeed + enemy.speed) * dt;
+
+        if (collision(player, enemy)) {
+            endGame(false);
+        }
+
+        if (!enemy.passed && enemy.y > player.y + player.height) {
+
+            enemy.passed = true;
+            score += 10;
+
+        }
+    });
+
+    enemies = enemies.filter(enemy => enemy.y < H + 100);
+
+    distance += currentSpeed * dt / 10;
+
+    score += dt * 2;
+
+    timeLeft -= dt;
+
+    if (timeLeft <= 0) {
+        timeLeft = 0;
+        endGame(true);
+    }
+
+    updateUI();
+}
+
+function updateUI() {
+
+    scoreElement.textContent = Math.floor(score);
+    distanceElement.textContent = Math.floor(distance);
+    timerElement.textContent = Math.ceil(timeLeft);
+
+}
+
+function gameLoop(timestamp) {
+
+    if (!running || paused) return;
+
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.04);
+
+    lastTime = timestamp;
+
+    update(dt);
+
+    draw();
+
+    if (running && !paused) {
+        animationId = requestAnimationFrame(gameLoop);
+    }
+}
+
+function startGame() {
+
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+    }
+
+    score = 0;
+    distance = 0;
+    timeLeft = 60;
+
+    enemies = [];
+    spawnTimer = 0;
+    roadOffset = 0;
+
+    keys.left = false;
+    keys.right = false;
+
+    player = createPlayer();
+
+    running = true;
+    paused = false;
+    gameEnded = false;
+
+    startScreen.classList.add("hidden");
+    gameOverScreen.classList.add("hidden");
+    pauseScreen.classList.add("hidden");
+
+    updateUI();
+
+    lastTime = performance.now();
+
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+function endGame(won) {
+
+    if (gameEnded) return;
+
+    gameEnded = true;
+    running = false;
+
+    cancelAnimationFrame(animationId);
+
+    if (score > best) {
+
+        best = Math.floor(score);
+
+        localStorage.setItem("goldenRaceBest", best);
+
+        bestElement.textContent = best;
+    }
+
+    resultTitle.textContent = won ? "VICTORY!" : "GAME OVER";
+
+    resultText.textContent = won
+        ? `Incredible driving! You scored ${Math.floor(score)} points and travelled ${Math.floor(distance)} metres.`
+        : `Your race has ended! Final score: ${Math.floor(score)}. Distance: ${Math.floor(distance)} metres.`;
+
+    gameOverScreen.classList.remove("hidden");
+
+    draw();
+}
+
+function togglePause() {
+
+    if (!running || gameEnded) return;
+
+    paused = !paused;
+
+    if (paused) {
+
+        cancelAnimationFrame(animationId);
+        pauseScreen.classList.remove("hidden");
+
+    } else {
+
+        pauseScreen.classList.add("hidden");
+
+        lastTime = performance.now();
+
+        animationId = requestAnimationFrame(gameLoop);
+    }
+}
+
+// Keyboard controls
+document.addEventListener("keydown", e => {
+
+    const key = e.key.toLowerCase();
+
+    if (["arrowleft", "arrowright", " "].includes(key)) {
+        e.preventDefault();
+    }
+
+    if (key === "arrowleft" || key === "a") {
+        keys.left = true;
+    }
+
+    if (key === "arrowright" || key === "d") {
+        keys.right = true;
+    }
+
+    if (key === " " && !e.repeat) {
+        togglePause();
+    }
+
+});
+
+document.addEventListener("keyup", e => {
+
+    const key = e.key.toLowerCase();
+
+    if (key === "arrowleft" || key === "a") {
+        keys.left = false;
+    }
+
+    if (key === "arrowright" || key === "d") {
+        keys.right = false;
+    }
+
+});
+
+window.addEventListener("blur", () => {
+
+    keys.left = false;
+    keys.right = false;
+
+});
+
+// Mobile controls
+function setupTouch(button, direction) {
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        keys[direction] = true;
+    });
+
+    ["pointerup", "pointerleave", "pointercancel"].forEach(event => {
+
+        button.addEventListener(event, () => {
+            keys[direction] = false;
+        });
+
+    });
+}
+
+setupTouch(document.getElementById("leftBtn"), "left");
+setupTouch(document.getElementById("rightBtn"), "right");
+
+// Buttons
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("restartBtn").addEventListener("click", startGame);
+document.getElementById("resumeBtn").addEventListener("click", togglePause);
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+
+player = createPlayer();
+draw();
+
+</script>
+</body>
+</html>

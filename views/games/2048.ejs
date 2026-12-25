@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2048 | DeepLS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    color: #f4e7c5;
+    font-family: Georgia, "Times New Roman", serif;
+
+    background:
+        linear-gradient(rgba(212,175,55,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,.025) 1px, transparent 1px),
+        radial-gradient(circle at top, #171827, #090b12 75%);
+
+    background-size: 35px 35px, 35px 35px, auto;
+}
+
+header {
+    flex-shrink: 0;
+    height: 65px;
+    padding: 0 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(212,175,55,.3);
+    background: rgba(9,11,18,.85);
+}
+
+.logo {
+    color: #d4af37;
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: #f4e7c5;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+nav a:hover {
+    color: #d4af37;
+}
+
+main {
+    flex: 1;
+    min-height: 0;
+    width: min(600px, 94%);
+    margin: auto;
+    padding: 10px 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+}
+
+.heading {
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.heading h1 {
+    color: #d4af37;
+    font-size: clamp(25px, 4vh, 38px);
+    letter-spacing: 3px;
+}
+
+.heading p {
+    color: #aaa18a;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+.game-panel {
+    min-height: 0;
+    padding: 12px;
+    border: 1px solid rgba(212,175,55,.35);
+    background: rgba(15,17,29,.9);
+    border-radius: 12px;
+    box-shadow: 0 0 35px rgba(0,0,0,.4);
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.stats {
+    display: flex;
+    gap: 8px;
+}
+
+.stat {
+    min-width: 90px;
+    text-align: center;
+    padding: 7px 10px;
+    background: rgba(212,175,55,.06);
+    border: 1px solid rgba(212,175,55,.2);
+    border-radius: 7px;
+}
+
+.stat span {
+    display: block;
+    color: #a99c79;
+    font-size: 10px;
+    margin-bottom: 3px;
+}
+
+.stat strong {
+    color: #d4af37;
+    font-size: 19px;
+}
+
+button {
+    border: 1px solid #d4af37;
+    background: #d4af37;
+    color: #090b12;
+    padding: 9px 15px;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 13px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: transparent;
+    color: #d4af37;
+}
+
+.buttons {
+    display: flex;
+    gap: 7px;
+}
+
+.board-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.board {
+    width: 100%;
+    height: 100%;
+    padding: 9px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 9px;
+
+    background: #111525;
+    border: 1px solid rgba(212,175,55,.4);
+    border-radius: 10px;
+    box-shadow: 0 0 25px rgba(212,175,55,.08);
+
+    touch-action: none;
+    user-select: none;
+}
+
+.cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 6px;
+    background: rgba(212,175,55,.055);
+    border: 1px solid rgba(212,175,55,.09);
+
+    font-weight: bold;
+    font-size: clamp(19px, 4vw, 32px);
+    transition: background .12s;
+}
+
+.cell[data-value="2"] {
+    background: #343343;
+    color: #f4e7c5;
+}
+
+.cell[data-value="4"] {
+    background: #51452e;
+    color: #f4e7c5;
+}
+
+.cell[data-value="8"] {
+    background: #8b6328;
+    color: white;
+}
+
+.cell[data-value="16"] {
+    background: #a4772c;
+    color: white;
+}
+
+.cell[data-value="32"] {
+    background: #b18a38;
+    color: white;
+}
+
+.cell[data-value="64"] {
+    background: #d4af37;
+    color: #090b12;
+}
+
+.cell[data-value="128"] {
+    background: #b7a14b;
+    color: #090b12;
+    font-size: clamp(16px, 3.5vw, 27px);
+}
+
+.cell[data-value="256"] {
+    background: #c3b36c;
+    color: #090b12;
+    font-size: clamp(16px, 3.5vw, 27px);
+}
+
+.cell[data-value="512"] {
+    background: #d4af37;
+    color: #090b12;
+    font-size: clamp(16px, 3.5vw, 27px);
+}
+
+.cell[data-value="1024"],
+.cell[data-value="2048"],
+.cell[data-value="4096"],
+.cell[data-value="8192"] {
+    background: linear-gradient(135deg, #f4e7c5, #d4af37);
+    color: #090b12;
+    box-shadow: 0 0 15px rgba(212,175,55,.5);
+    font-size: clamp(13px, 3vw, 23px);
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 10px;
+    background: rgba(5,7,17,.87);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 15px;
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay-content h2 {
+    color: #d4af37;
+    font-size: clamp(22px, 4vh, 34px);
+    margin-bottom: 10px;
+}
+
+.overlay-content p {
+    color: #c5b997;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.instructions {
+    text-align: center;
+    color: #aaa18a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.instructions strong {
+    color: #d4af37;
+}
+
+.mobile-controls {
+    display: none;
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(2, 38px);
+    gap: 5px;
+    justify-content: center;
+}
+
+.mobile-controls button {
+    padding: 5px;
+    font-size: 17px;
+    touch-action: manipulation;
+}
+
+#upBtn {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#leftBtn {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#downBtn {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#rightBtn {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+footer {
+    flex-shrink: 0;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #827b68;
+    border-top: 1px solid rgba(212,175,55,.2);
+    font-size: 11px;
+}
+
+@media(max-height: 650px) {
+    header {
+        height: 45px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    main {
+        gap: 5px;
+        padding: 5px 0;
+    }
+
+    .game-panel {
+        padding: 7px;
+        gap: 5px;
+    }
+
+    .board {
+        padding: 6px;
+        gap: 6px;
+    }
+
+    footer {
+        height: 24px;
+    }
+}
+
+@media(max-width: 550px) {
+    header {
+        padding: 0 5%;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    main {
+        width: 96%;
+    }
+
+    .game-panel {
+        padding: 7px;
+    }
+
+    .top-bar {
+        flex-wrap: wrap;
+    }
+
+    .stat {
+        min-width: 75px;
+        padding: 6px;
+    }
+
+    .stat strong {
+        font-size: 16px;
+    }
+
+    .buttons button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .board {
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .mobile-controls {
+        display: grid;
+    }
+
+    .instructions {
+        font-size: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DeepLS</div>
+
+    <nav>
+        <a href="/gamehub">Game Hub</a>
+        <a href="/profile">Profile</a>
+    </nav>
+</header>
+
+<main>
+
+    <div class="heading">
+        <h1>2048 : DEEP VOID</h1>
+        <p>Merge the numbers. Unlock the ultimate energy core.</p>
+    </div>
+
+    <section class="game-panel">
+
+        <div class="top-bar">
+
+            <div class="stats">
+                <div class="stat">
+                    <span>SCORE</span>
+                    <strong id="score">0</strong>
+                </div>
+
+                <div class="stat">
+                    <span>BEST</span>
+                    <strong id="best">0</strong>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button id="undoBtn">UNDO</button>
+                <button id="newBtn">NEW GAME</button>
+            </div>
+
+        </div>
+
+        <div class="board-wrap">
+
+            <div class="board" id="board"></div>
+
+            <div class="overlay hidden" id="overlay">
+                <div class="overlay-content">
+                    <h2 id="overlayTitle">2048 UNLOCKED!</h2>
+
+                    <p id="overlayText">
+                        You have reached the ultimate energy core!
+                    </p>
+
+                    <button id="continueBtn">CONTINUE</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mobile-controls">
+            <button id="upBtn">▲</button>
+            <button id="leftBtn">◀</button>
+            <button id="downBtn">▼</button>
+            <button id="rightBtn">▶</button>
+        </div>
+
+        <div class="instructions">
+            <strong>MOVE:</strong> Arrow Keys / WASD / Swipe
+            <br>
+            Combine matching tiles to reach <strong>2048</strong>.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Game Hub · Play beyond limits
+</footer>
+
+<script>
+
+const boardElement = document.getElementById("board");
+
+const scoreElement = document.getElementById("score");
+const bestElement = document.getElementById("best");
+
+const overlay = document.getElementById("overlay");
+const overlayTitle = document.getElementById("overlayTitle");
+const overlayText = document.getElementById("overlayText");
+const continueBtn = document.getElementById("continueBtn");
+
+const SIZE = 4;
+
+let board = [];
+let score = 0;
+
+let best =
+    Number(localStorage.getItem("deepVoid2048Best")) || 0;
+
+let previousBoard = null;
+let previousScore = 0;
+
+let won = false;
+let keepPlaying = false;
+let gameEnded = false;
+
+bestElement.textContent = best;
+
+// CREATE EMPTY BOARD
+
+function createEmptyBoard() {
+
+    return Array.from(
+        { length: SIZE },
+        () => Array(SIZE).fill(0)
+    );
+}
+
+// START GAME
+
+function startGame() {
+
+    board = createEmptyBoard();
+
+    score = 0;
+
+    previousBoard = null;
+    previousScore = 0;
+
+    won = false;
+    keepPlaying = false;
+    gameEnded = false;
+
+    overlay.classList.add("hidden");
+
+    addRandomTile();
+    addRandomTile();
+
+    updateDisplay();
+}
+
+// ADD RANDOM TILE
+
+function addRandomTile() {
+
+    const emptyCells = [];
+
+    for (let row = 0; row < SIZE; row++) {
+
+        for (let col = 0; col < SIZE; col++) {
+
+            if (board[row][col] === 0) {
+
+                emptyCells.push({
+                    row,
+                    col
+                });
+            }
+        }
+    }
+
+    if (emptyCells.length === 0) return;
+
+    const randomCell = emptyCells[
+        Math.floor(Math.random() * emptyCells.length)
+    ];
+
+    board[randomCell.row][randomCell.col] =
+        Math.random() < 0.9 ? 2 : 4;
+}
+
+// RENDER BOARD
+
+function renderBoard() {
+
+    boardElement.innerHTML = "";
+
+    for (let row = 0; row < SIZE; row++) {
+
+        for (let col = 0; col < SIZE; col++) {
+
+            const value = board[row][col];
+
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+
+            cell.dataset.value = value;
+
+            cell.textContent = value === 0 ? "" : value;
+
+            boardElement.appendChild(cell);
+        }
+    }
+}
+
+// UPDATE DISPLAY
+
+function updateDisplay() {
+
+    scoreElement.textContent = score;
+    bestElement.textContent = best;
+
+    renderBoard();
+}
+
+// SAVE PREVIOUS STATE
+
+function savePreviousState() {
+
+    previousBoard = board.map(row => [...row]);
+
+    previousScore = score;
+}
+
+// MOVE ONE ROW LEFT
+
+function slideRow(row) {
+
+    let newRow = row.filter(value => value !== 0);
+
+    let gainedScore = 0;
+
+    for (let i = 0; i < newRow.length - 1; i++) {
+
+        if (newRow[i] === newRow[i + 1]) {
+
+            newRow[i] *= 2;
+
+            gainedScore += newRow[i];
+
+            newRow.splice(i + 1, 1);
+        }
+    }
+
+    while (newRow.length < SIZE) {
+
+        newRow.push(0);
+    }
+
+    return {
+        row: newRow,
+        gainedScore
+    };
+}
+
+// ROTATE BOARD CLOCKWISE
+
+function rotateBoard() {
+
+    const rotated = createEmptyBoard();
+
+    for (let row = 0; row < SIZE; row++) {
+
+        for (let col = 0; col < SIZE; col++) {
+
+            rotated[col][SIZE - 1 - row] =
+                board[row][col];
+        }
+    }
+
+    board = rotated;
+}
+
+// CHECK BOARD CHANGE
+
+function hasBoardChanged(oldBoard) {
+
+    for (let row = 0; row < SIZE; row++) {
+
+        for (let col = 0; col < SIZE; col++) {
+
+            if (oldBoard[row][col] !== board[row][col]) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+// CHECK WIN
+
+function checkWin() {
+
+    if (won || keepPlaying) return false;
+
+    for (let row of board) {
+
+        if (row.includes(2048)) {
+
+            won = true;
+
+            showOverlay(
+                "2048 UNLOCKED!",
+                "You have reached the ultimate energy core!",
+                "CONTINUE"
+            );
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// CHECK GAME OVER
+
+function canMove() {
+
+    for (let row = 0; row < SIZE; row++) {
+
+        for (let col = 0; col < SIZE; col++) {
+
+            if (board[row][col] === 0) return true;
+
+            if (
+                col < SIZE - 1 &&
+                board[row][col] === board[row][col + 1]
+            ) return true;
+
+            if (
+                row < SIZE - 1 &&
+                board[row][col] === board[row + 1][col]
+            ) return true;
+        }
+    }
+
+    return false;
+}
+
+// SHOW OVERLAY
+
+function showOverlay(title, message, buttonText) {
+
+    overlayTitle.textContent = title;
+    overlayText.textContent = message;
+    continueBtn.textContent = buttonText;
+
+    overlay.classList.remove("hidden");
+}
+
+// MAIN MOVEMENT
+
+function move(direction) {
+
+    if (gameEnded || !overlay.classList.contains("hidden")) {
+        return;
+    }
+
+    const oldBoard = board.map(row => [...row]);
+
+    let rotations = 0;
+
+    if (direction === "up") rotations = 1;
+    if (direction === "right") rotations = 2;
+    if (direction === "down") rotations = 3;
+
+    // Convert every direction into left movement
+
+    for (let i = 0; i < rotations; i++) {
+        rotateBoard();
+    }
+
+    let totalGained = 0;
+
+    for (let row = 0; row < SIZE; row++) {
+
+        const result = slideRow(board[row]);
+
+        board[row] = result.row;
+
+        totalGained += result.gainedScore;
+    }
+
+    // Restore original direction
+
+    for (let i = 0; i < (4 - rotations) % 4; i++) {
+        rotateBoard();
+    }
+
+    // Check whether anything moved
+
+    if (!hasBoardChanged(oldBoard)) {
+        return;
+    }
+
+    savePreviousState();
+
+    // Correct undo state: save the board before the move
+
+    previousBoard = oldBoard;
+
+    score += totalGained;
+
+    if (score > best) {
+
+        best = score;
+
+        localStorage.setItem(
+            "deepVoid2048Best",
+            best
+        );
+    }
+
+    addRandomTile();
+
+    updateDisplay();
+
+    if (checkWin()) return;
+
+    if (!canMove()) {
+
+        gameEnded = true;
+
+        showOverlay(
+            "GAME OVER",
+            "No more moves available. Final score: " + score,
+            "NEW GAME"
+        );
+    }
+}
+
+// UNDO
+
+function undoMove() {
+
+    if (!previousBoard) return;
+
+    if (gameEnded) return;
+
+    board = previousBoard.map(row => [...row]);
+
+    score = previousScore;
+
+    previousBoard = null;
+
+    updateDisplay();
+}
+
+// KEYBOARD
+
+document.addEventListener("keydown", function(event) {
+
+    const key = event.key.toLowerCase();
+
+    const directions = {
+        arrowup: "up",
+        w: "up",
+        arrowdown: "down",
+        s: "down",
+        arrowleft: "left",
+        a: "left",
+        arrowright: "right",
+        d: "right"
+    };
+
+    if (directions[key]) {
+
+        event.preventDefault();
+
+        move(directions[key]);
+    }
+});
+
+// MOBILE BUTTONS
+
+document.getElementById("upBtn").onclick =
+    () => move("up");
+
+document.getElementById("downBtn").onclick =
+    () => move("down");
+
+document.getElementById("leftBtn").onclick =
+    () => move("left");
+
+document.getElementById("rightBtn").onclick =
+    () => move("right");
+
+// SWIPE CONTROLS
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+boardElement.addEventListener("pointerdown", function(event) {
+
+    touchStartX = event.clientX;
+    touchStartY = event.clientY;
+});
+
+boardElement.addEventListener("pointerup", function(event) {
+
+    const dx = event.clientX - touchStartX;
+    const dy = event.clientY - touchStartY;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) {
+        return;
+    }
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+
+        move(dx > 0 ? "right" : "left");
+
+    } else {
+
+        move(dy > 0 ? "down" : "up");
+    }
+});
+
+// NEW GAME
+
+document.getElementById("newBtn").addEventListener(
+    "click",
+    startGame
+);
+
+// UNDO BUTTON
+
+document.getElementById("undoBtn").addEventListener(
+    "click",
+    undoMove
+);
+
+// OVERLAY BUTTON
+
+continueBtn.addEventListener("click", function() {
+
+    if (won && !keepPlaying) {
+
+        keepPlaying = true;
+
+        overlay.classList.add("hidden");
+
+    } else {
+
+        startGame();
+    }
+});
+
+// INITIALIZE
+
+startGame();
+
+</script>
+
+</body>
+</html>

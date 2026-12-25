@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+        .notification {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            z-index: 1000;
+            max-width: min(360px, calc(100% - 40px));
+            padding: 14px 18px;
+            border: 1px solid rgba(212, 175, 55, .25);
+            background: #11131d;
+            color: #f4e7c5;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            white-space: pre-line;
+            transition: opacity .2s ease, transform .2s ease;
+        }
+
+        .notification.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .hero {
+            max-width: 760px;
+        }
+
+        .eyebrow {
+            margin-bottom: 18px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 22px;
+            font-size: clamp(3rem, 9vw, 6.5rem);
+            line-height: .95;
+            letter-spacing: .04em;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, .8);
+        }
+
+        .intro {
+            max-width: 600px;
+            margin: 0 auto 34px;
+            color: #cbc7bd;
+            font-size: clamp(1rem, 2vw, 1.18rem);
+            line-height: 1.7;
+        }
+
+        .start {
+            padding: 14px 30px;
+            font-size: 1.05rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 560px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+
+            main {
+                padding-top: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="brand">DeepLS</div>
+            <nav aria-label="Account navigation">
+                <a class="button" href="/login">Log In</a>
+                <a class="button primary" href="/signup">Sign Up</a>
+            </nav>
+        </header>
+
+        <!-- Game collection -->
+        <main>
+            <section class="hero">
+                <p class="eyebrow">Every game awaits</p>
+                <h1>Welcome,<br>Game Player</h1>
+                <p class="intro">Discover a world of exciting games. Explore new challenges, master your skills, and become a legend in every arena.</p>
+                <a class="button primary start" href="/signup">Begin Your Journey</a>
+            </section>
+        </main>
+
+        <footer>© 2026 Game Hub · Play beyond limits</footer>
+    </div>
+    <script>
+        let notificationTimer;
+        let notificationAnimationFrame;
+
+        function showNotification(message) {
+            let notification = document.querySelector('.notification');
+
+            if (!notification) {
+                notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.setAttribute('role', 'status');
+                notification.setAttribute('aria-live', 'polite');
+                document.body.appendChild(notification);
+            }
+
+            clearTimeout(notificationTimer);
+            cancelAnimationFrame(notificationAnimationFrame);
+            notification.textContent = message;
+            notification.classList.add('visible');
+            notification.style.setProperty('--timer-angle', '360deg');
+
+            const duration = 5000;
+            const startTime = performance.now();
+
+            function updateBorder(timestamp) {
+                const elapsed = timestamp - startTime;
+                const remaining = Math.max(0, 1 - elapsed / duration);
+                notification.style.setProperty('--timer-angle', `${remaining * 360}deg`);
+
+                if (remaining > 0) {
+                    notificationAnimationFrame = requestAnimationFrame(updateBorder);
+                }
+            }
+
+            notificationAnimationFrame = requestAnimationFrame(updateBorder);
+            notificationTimer = setTimeout(() => {
+                notification.classList.remove('visible');
+            }, duration);
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('logout') == 'on') {
+            showNotification("You logout successfully!")
+        }
+    </script>
+</body>
+</html>

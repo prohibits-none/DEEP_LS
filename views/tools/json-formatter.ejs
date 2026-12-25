@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav { display: flex; gap: 12px; }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            background: transparent;
+            font: inherit;
+            text-decoration: none;
+            letter-spacing: .08em;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero > p {
+            max-width: 720px;
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0 18px;
+        }
+
+        .toolbar label {
+            color: #cbc7bd;
+            letter-spacing: .08em;
+        }
+
+        select {
+            padding: 9px 12px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            color: #f4e7c5;
+            background: #11131d;
+            font: inherit;
+        }
+
+        .status {
+            min-height: 24px;
+            margin-left: auto;
+            color: #cbc7bd;
+            letter-spacing: .05em;
+        }
+
+        .status.valid { color: #7ed6a5; }
+        .status.invalid { color: #e69a99; }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .panel {
+            min-width: 0;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .82);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(212, 175, 55, .25);
+            color: #d4af37;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        textarea,
+        pre {
+            display: block;
+            width: 100%;
+            min-height: 420px;
+            padding: 20px;
+            border: 0;
+            color: #f4e7c5;
+            background: transparent;
+            font: .92rem/1.65 Consolas, Monaco, "Courier New", monospace;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        textarea {
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus { box-shadow: inset 0 0 0 1px #d4af37; }
+        pre { margin: 0; overflow: auto; }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 700px) {
+            header { flex-direction: column; gap: 18px; }
+            nav { width: 100%; }
+            nav .button { flex: 1; text-align: center; }
+            .editor-grid { grid-template-columns: 1fr; }
+            .status { width: 100%; margin-left: 0; }
+            textarea, pre { min-height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a class="brand" href="#">Space Shoot</a>
+            <nav aria-label="Main navigation">
+                <a class="button" href="#">Home</a>
+                <a class="button primary" href="#">Tools</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <p class="eyebrow">Developer Utility</p>
+                <h1>JSON Formatter</h1>
+                <p>Paste raw JSON below to validate, beautify, and compact it. Everything is processed locally in your browser.</p>
+
+                <div class="toolbar">
+                    <label for="indent">Indent</label>
+                    <select id="indent" aria-label="Indentation size">
+                        <option value="2">2 spaces</option>
+                        <option value="4">4 spaces</option>
+                        <option value="tab">Tab</option>
+                    </select>
+                    <button class="button primary" id="format" type="button">Format JSON</button>
+                    <button class="button" id="compact" type="button">Compact</button>
+                    <button class="button" id="copy" type="button">Copy Output</button>
+                    <button class="button" id="clear" type="button">Clear</button>
+                    <span class="status" id="status" aria-live="polite">Ready</span>
+                </div>
+
+                <div class="editor-grid">
+                    <section class="panel">
+                        <div class="panel-header"><span>Input</span><span>Raw JSON</span></div>
+                        <textarea id="input" spellcheck="false" aria-label="JSON input" placeholder='{"name":"Space Shoot","version":1}'></textarea>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-header"><span>Output</span><span>Formatted</span></div>
+                        <pre id="output" aria-label="Formatted JSON output"></pre>
+                    </section>
+                </div>
+            </section>
+        </main>
+
+        <footer>JSON Formatter · Private, local, and fast</footer>
+    </div>
+
+    <script>
+        const input = document.getElementById('input');
+        const output = document.getElementById('output');
+        const status = document.getElementById('status');
+        const indent = document.getElementById('indent');
+
+        function setStatus(message, type = '') {
+            status.textContent = message;
+            status.className = 'status ' + type;
+        }
+
+        function parseInput() {
+            if (!input.value.trim()) {
+                throw new Error('Enter JSON to format.');
+            }
+            return JSON.parse(input.value);
+        }
+
+        function format(compact = false) {
+            try {
+                const value = parseInput();
+                const spacing = compact ? 0 : (indent.value === 'tab' ? '\t' : Number(indent.value));
+                output.textContent = JSON.stringify(value, null, spacing);
+                setStatus('Valid JSON', 'valid');
+            } catch (error) {
+                output.textContent = '';
+                setStatus(error.message, 'invalid');
+            }
+        }
+
+        document.getElementById('format').addEventListener('click', () => format(false));
+        document.getElementById('compact').addEventListener('click', () => format(true));
+
+        document.getElementById('copy').addEventListener('click', async () => {
+            if (!output.textContent) {
+                setStatus('Nothing to copy.', 'invalid');
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(output.textContent);
+                setStatus('Copied to clipboard.', 'valid');
+            } catch (_) {
+                setStatus('Copy failed.', 'invalid');
+            }
+        });
+
+        document.getElementById('clear').addEventListener('click', () => {
+            input.value = '';
+            output.textContent = '';
+            setStatus('Ready');
+            input.focus();
+        });
+
+        input.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                format(false);
+            }
+        });
+    </script>
+</body>
+</html>

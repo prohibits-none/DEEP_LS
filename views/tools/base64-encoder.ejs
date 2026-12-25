@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A private, browser-based Base64 encoder and decoder for text and files.">
+    <title>Base64 Encoder & Decoder</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            color-scheme: dark;
+            --gold: #d4af37;
+            --cream: #f4e7c5;
+            --muted: #cbc7bd;
+            --dark: #090b12;
+            --panel: rgba(9, 11, 18, .78);
+            --border: rgba(212, 175, 55, .45);
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--cream);
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        button,
+        .button {
+            cursor: pointer;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: var(--gold);
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 18px;
+            border: 1px solid var(--gold);
+            color: var(--cream);
+            background: transparent;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease, transform .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: var(--gold);
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: var(--gold);
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        .button.small {
+            min-height: 36px;
+            padding: 8px 14px;
+            font-size: .82rem;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid var(--border);
+            background: var(--panel);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: var(--gold);
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .privacy-note {
+            display: inline-block;
+            margin-top: 18px;
+            color: #8f8b83;
+            font-size: .82rem;
+            letter-spacing: .05em;
+        }
+
+        .tool-panel {
+            margin-top: 32px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .32);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 16px 20px;
+            border: 0;
+            border-right: 1px solid var(--border);
+            color: var(--muted);
+            background: transparent;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        .tab:last-child {
+            border-right: 0;
+        }
+
+        .tab.active {
+            color: #11131d;
+            background: var(--gold);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            padding: clamp(24px, 5vw, 42px);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .mode-switch {
+            display: flex;
+            width: fit-content;
+            margin-bottom: 26px;
+            border: 1px solid var(--border);
+        }
+
+        .mode-switch button {
+            padding: 10px 18px;
+            border: 0;
+            border-right: 1px solid var(--border);
+            color: var(--muted);
+            background: transparent;
+            letter-spacing: .08em;
+        }
+
+        .mode-switch button:last-child {
+            border-right: 0;
+        }
+
+        .mode-switch button.active {
+            color: #11131d;
+            background: var(--gold);
+            font-weight: bold;
+        }
+
+        .io-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label,
+        .field-title {
+            color: var(--gold);
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 270px;
+            resize: vertical;
+            padding: 18px;
+            border: 1px solid rgba(212, 175, 55, .35);
+            outline: none;
+            color: var(--cream);
+            background: rgba(4, 5, 9, .72);
+            line-height: 1.55;
+        }
+
+        textarea:focus,
+        input:focus,
+        select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, .12);
+        }
+
+        textarea::placeholder {
+            color: #77736c;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .status {
+            min-height: 20px;
+            margin-top: 14px;
+            color: #8f8b83;
+            font-size: .82rem;
+        }
+
+        .status.error {
+            color: #ff9d91;
+        }
+
+        .status.success {
+            color: #b7d7a7;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin: 0 0 22px;
+            padding: 16px;
+            border: 1px solid rgba(212, 175, 55, .22);
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            letter-spacing: normal;
+            text-transform: none;
+            font-size: .92rem;
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--gold);
+        }
+
+        select,
+        input[type="text"] {
+            padding: 8px 10px;
+            border: 1px solid rgba(212, 175, 55, .35);
+            color: var(--cream);
+            background: #0c0e16;
+        }
+
+        .drop-zone {
+            display: grid;
+            place-items: center;
+            min-height: 220px;
+            padding: 30px;
+            border: 1px dashed rgba(212, 175, 55, .65);
+            background: rgba(4, 5, 9, .55);
+            text-align: center;
+            transition: background .2s ease, border-color .2s ease;
+        }
+
+        .drop-zone.dragging {
+            border-color: var(--cream);
+            background: rgba(212, 175, 55, .12);
+        }
+
+        .drop-zone p {
+            margin: 12px 0 18px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            margin-top: 16px;
+            padding: 14px;
+            border: 1px solid rgba(212, 175, 55, .25);
+            color: var(--muted);
+        }
+
+        .file-info.visible {
+            display: block;
+        }
+
+        .file-info strong {
+            color: var(--cream);
+        }
+
+        .output-box {
+            min-height: 210px;
+            padding: 18px;
+            border: 1px solid rgba(212, 175, 55, .35);
+            overflow-wrap: anywhere;
+            color: var(--cream);
+            background: rgba(4, 5, 9, .72);
+            line-height: 1.55;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+
+            .io-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .tab:last-child {
+                border-bottom: 0;
+            }
+        }
+
+        @media (max-width: 450px) {
+            main {
+                padding-inline: 12px;
+            }
+
+            .hero,
+            .tab-content {
+                padding: 22px 16px;
+            }
+
+            .mode-switch {
+                width: 100%;
+            }
+
+            .mode-switch button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a class="brand" href="/">Space Shoot</a>
+            <nav aria-label="Primary navigation">
+                <a class="button" href="/">Home</a>
+                <a class="button primary" href="#tool">Tool</a>
+            </nav>
+        </header>
+
+        <main id="tool">
+            <section class="hero">
+                <div class="eyebrow">Utility · Offline Ready</div>
+                <h1>Base64 Encoder</h1>
+                <p>Encode or decode UTF-8 text, convert files to Base64, or turn Base64 back into a downloadable file. Everything happens locally in your browser.</p>
+                <span class="privacy-note">No uploads. No tracking. Your data stays on this device.</span>
+            </section>
+
+            <section class="tool-panel" aria-label="Base64 tools">
+                <div class="tabs" role="tablist" aria-label="Base64 tool type">
+                    <button class="tab active" id="text-tab" role="tab" aria-selected="true" aria-controls="text-panel" data-tab="text">Text</button>
+                    <button class="tab" id="file-tab" role="tab" aria-selected="false" aria-controls="file-panel" data-tab="file">File</button>
+                    <button class="tab" id="data-tab" role="tab" aria-selected="false" aria-controls="data-panel" data-tab="data">Data URI</button>
+                </div>
+
+                <div class="tab-content active" id="text-panel" role="tabpanel" aria-labelledby="text-tab">
+                    <div class="mode-switch" aria-label="Text operation">
+                        <button class="active" data-text-mode="encode">Encode</button>
+                        <button data-text-mode="decode">Decode</button>
+                    </div>
+
+                    <div class="options">
+                        <label><input type="checkbox" id="url-safe"> URL-safe Base64</label>
+                        <label><input type="checkbox" id="line-breaks"> Insert line breaks</label>
+                        <label for="encoding">Text encoding:</label>
+                        <select id="encoding">
+                            <option value="utf-8">UTF-8</option>
+                            <option value="utf-16le">UTF-16LE</option>
+                        </select>
+                    </div>
+
+                    <div class="io-grid">
+                        <div class="field">
+                            <label for="input-text">Input</label>
+                            <textarea id="input-text" spellcheck="false" placeholder="Enter text to encode or Base64 to decode..."></textarea>
+                            <div class="actions">
+                                <button class="button primary small" id="convert-text">Encode</button>
+                                <button class="button small" id="clear-text">Clear</button>
+                                <button class="button small" id="swap-text">Swap</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="output-text">Output</label>
+                            <textarea id="output-text" readonly spellcheck="false" placeholder="Your result appears here..."></textarea>
+                            <div class="actions">
+                                <button class="button small" id="copy-text">Copy output</button>
+                                <button class="button small" id="download-text">Download .txt</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="status" id="text-status" aria-live="polite"></div>
+                </div>
+
+                <div class="tab-content" id="file-panel" role="tabpanel" aria-labelledby="file-tab">
+                    <div class="mode-switch" aria-label="File operation">
+                        <button class="active" data-file-mode="encode">File → Base64</button>
+                        <button data-file-mode="decode">Base64 → File</button>
+                    </div>
+
+                    <div id="file-encode-section">
+                        <div class="drop-zone" id="drop-zone">
+                            <div>
+                                <div class="eyebrow">Choose a file</div>
+                                <p>Drag and drop a file here, or select one from your device.</p>
+                                <button class="button primary" id="browse-file" type="button">Browse files</button>
+                                <input class="file-input" id="file-input" type="file">
+                            </div>
+                        </div>
+                        <div class="file-info" id="file-info"></div>
+                        <div class="actions">
+                            <button class="button primary" id="encode-file" disabled>Encode file</button>
+                            <button class="button" id="copy-file-output" disabled>Copy Base64</button>
+                            <button class="button" id="download-file-base64" disabled>Download .txt</button>
+                        </div>
+                        <div class="output-box" id="file-output" aria-label="File Base64 output">Encoded Base64 will appear here.</div>
+                    </div>
+
+                    <div id="file-decode-section" hidden>
+                        <div class="field">
+                            <label for="decode-file-input">Base64 input</label>
+                            <textarea id="decode-file-input" spellcheck="false" placeholder="Paste Base64 here. A data URI is also accepted."></textarea>
+                        </div>
+                        <div class="options">
+                            <label for="output-file-name">File name:</label>
+                            <input type="text" id="output-file-name" value="decoded-file.bin">
+                            <label for="output-mime">MIME type:</label>
+                            <input type="text" id="output-mime" value="application/octet-stream" placeholder="application/octet-stream">
+                        </div>
+                        <div class="actions">
+                            <button class="button primary" id="decode-file">Decode & download</button>
+                        </div>
+                    </div>
+                    <div class="status" id="file-status" aria-live="polite"></div>
+                </div>
+
+                <div class="tab-content" id="data-panel" role="tabpanel" aria-labelledby="data-tab">
+                    <div class="mode-switch" aria-label="Data URI operation">
+                        <button class="active" data-data-mode="create">Create data URI</button>
+                        <button data-data-mode="parse">Parse data URI</button>
+                    </div>
+
+                    <div id="data-create-section">
+                        <div class="field">
+                            <label for="data-text">Text</label>
+                            <textarea id="data-text" spellcheck="false" placeholder="Enter text for a data URI..."></textarea>
+                        </div>
+                        <div class="options">
+                            <label for="data-mime">MIME type:</label>
+                            <select id="data-mime">
+                                <option value="text/plain;charset=UTF-8">text/plain</option>
+                                <option value="application/json">application/json</option>
+                                <option value="text/html">text/html</option>
+                                <option value="text/css">text/css</option>
+                                <option value="image/svg+xml">image/svg+xml</option>
+                            </select>
+                        </div>
+                        <div class="actions">
+                            <button class="button primary" id="create-data-uri">Create URI</button>
+                            <button class="button" id="copy-data-uri">Copy URI</button>
+                        </div>
+                        <div class="output-box" id="data-output">data:text/plain;charset=UTF-8;base64,...</div>
+                    </div>
+
+                    <div id="data-parse-section" hidden>
+                        <div class="field">
+                            <label for="data-uri-input">Data URI</label>
+                            <textarea id="data-uri-input" spellcheck="false" placeholder="Paste a data URI, such as data:text/plain;base64,..."></textarea>
+                        </div>
+                        <div class="actions">
+                            <button class="button primary" id="parse-data-uri">Parse URI</button>
+                        </div>
+                        <div class="output-box" id="data-parse-output">Parsed text or Base64 details appear here.</div>
+                    </div>
+                    <div class="status" id="data-status" aria-live="polite"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer>Base64 Encoder · Private browser-based processing</footer>
+    </div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const $ = (selector) => document.querySelector(selector);
+            const $$ = (selector) => [...document.querySelectorAll(selector)];
+            const textInput = $('#input-text');
+            const textOutput = $('#output-text');
+            const textStatus = $('#text-status');
+            const fileStatus = $('#file-status');
+            const dataStatus = $('#data-status');
+            let textMode = 'encode';
+            let fileMode = 'encode';
+            let dataMode = 'create';
+            let selectedFile = null;
+            let fileBase64 = '';
+
+            function setStatus(element, message, type = '') {
+                element.textContent = message;
+                element.className = 'status' + (type ? ' ' + type : '');
+            }
+
+            function bytesToBase64(bytes) {
+                let binary = '';
+                const chunk = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunk) {
+                    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+                }
+                return btoa(binary);
+            }
+
+            function base64ToBytes(base64) {
+                const normalized = base64.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');
+                if (!normalized || normalized.length % 4 === 1 || !/^[-A-Za-z0-9+/]*={0,2}$/.test(normalized)) {
+                    throw new Error('Invalid Base64 input.');
+                }
+                const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+                const binary = atob(padded);
+                return Uint8Array.from(binary, character => character.charCodeAt(0));
+            }
+
+            function encodeUtf8(text) {
+                return bytesToBase64(new TextEncoder().encode(text));
+            }
+
+            function decodeUtf8(base64) {
+                return new TextDecoder('utf-8', { fatal: true }).decode(base64ToBytes(base64));
+            }
+
+            function encodeUtf16(text) {
+                const bytes = new Uint8Array(text.length * 2);
+                for (let i = 0; i < text.length; i++) {
+                    const code = text.charCodeAt(i);
+                    bytes[i * 2] = code & 255;
+                    bytes[i * 2 + 1] = code >> 8;
+                }
+                return bytesToBase64(bytes);
+            }
+
+            function decodeUtf16(base64) {
+                const bytes = base64ToBytes(base64);
+                if (bytes.length % 2 !== 0) throw new Error('UTF-16LE data must contain complete 2-byte characters.');
+                let text = '';
+                for (let i = 0; i < bytes.length; i += 2) {
+                    text += String.fromCharCode(bytes[i] | (bytes[i + 1] << 8));
+                }
+                return text;
+            }
+
+            function formatBase64(value) {
+                if ($('#url-safe').checked) value = value.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+                if ($('#line-breaks').checked) value = value.replace(/(.{76})/g, '$1\n');
+                return value;
+            }
+
+            function convertText() {
+                try {
+                    const encoding = $('#encoding').value;
+                    const input = textInput.value;
+                    let result;
+                    if (textMode === 'encode') {
+                        result = encoding === 'utf-16le' ? encodeUtf16(input) : encodeUtf8(input);
+                        result = formatBase64(result);
+                    } else {
+                        result = encoding === 'utf-16le' ? decodeUtf16(input) : decodeUtf8(input);
+                    }
+                    textOutput.value = result;
+                    setStatus(textStatus, `${textMode === 'encode' ? 'Encoded' : 'Decoded'} ${input.length.toLocaleString()} characters.`, 'success');
+                } catch (error) {
+                    setStatus(textStatus, error.message || 'Unable to convert this input.', 'error');
+                }
+            }
+
+            async function copyText(text, statusElement, successMessage) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    setStatus(statusElement, successMessage, 'success');
+                } catch (_) {
+                    const temporary = document.createElement('textarea');
+                    temporary.value = text;
+                    temporary.style.position = 'fixed';
+                    temporary.style.opacity = '0';
+                    document.body.appendChild(temporary);
+                    temporary.select();
+                    document.execCommand('copy');
+                    temporary.remove();
+                    setStatus(statusElement, successMessage, 'success');
+                }
+            }
+
+            function downloadBlob(blob, fileName) {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            function switchTab(tabName) {
+                $$('.tab').forEach(tab => {
+                    const active = tab.dataset.tab === tabName;
+                    tab.classList.toggle('active', active);
+                    tab.setAttribute('aria-selected', active);
+                });
+                $$('.tab-content').forEach(panel => panel.classList.toggle('active', panel.id === tabName + '-panel'));
+            }
+
+            $$('.tab').forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
+
+            $$('.mode-switch button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const textModeChoice = button.dataset.textMode;
+                    const fileModeChoice = button.dataset.fileMode;
+                    const dataModeChoice = button.dataset.dataMode;
+                    if (textModeChoice) {
+                        textMode = textModeChoice;
+                        $$('[data-text-mode]').forEach(item => item.classList.toggle('active', item === button));
+                        $('#convert-text').textContent = textMode === 'encode' ? 'Encode' : 'Decode';
+                        textInput.placeholder = textMode === 'encode' ? 'Enter text to encode...' : 'Paste Base64 to decode...';
+                        textOutput.value = '';
+                        setStatus(textStatus, '');
+                    }
+                    if (fileModeChoice) {
+                        fileMode = fileModeChoice;
+                        $$('[data-file-mode]').forEach(item => item.classList.toggle('active', item === button));
+                        $('#file-encode-section').hidden = fileMode !== 'encode';
+                        $('#file-decode-section').hidden = fileMode !== 'decode';
+                        setStatus(fileStatus, '');
+                    }
+                    if (dataModeChoice) {
+                        dataMode = dataModeChoice;
+                        $$('[data-data-mode]').forEach(item => item.classList.toggle('active', item === button));
+                        $('#data-create-section').hidden = dataMode !== 'create';
+                        $('#data-parse-section').hidden = dataMode !== 'parse';
+                        setStatus(dataStatus, '');
+                    }
+                });
+            });
+
+            $('#convert-text').addEventListener('click', convertText);
+            textInput.addEventListener('keydown', event => {
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') convertText();
+            });
+            $('#clear-text').addEventListener('click', () => {
+                textInput.value = '';
+                textOutput.value = '';
+                setStatus(textStatus, '');
+                textInput.focus();
+            });
+            $('#swap-text').addEventListener('click', () => {
+                const oldOutput = textOutput.value;
+                textOutput.value = textInput.value;
+                textInput.value = oldOutput;
+                textMode = textMode === 'encode' ? 'decode' : 'encode';
+                $$('[data-text-mode]').forEach(item => item.classList.toggle('active', item.dataset.textMode === textMode));
+                $('#convert-text').textContent = textMode === 'encode' ? 'Encode' : 'Decode';
+                setStatus(textStatus, 'Input and output swapped.');
+            });
+            $('#copy-text').addEventListener('click', () => copyText(textOutput.value, textStatus, 'Output copied to clipboard.'));
+            $('#download-text').addEventListener('click', () => {
+                if (!textOutput.value) return setStatus(textStatus, 'Nothing to download.', 'error');
+                downloadBlob(new Blob([textOutput.value], { type: 'text/plain;charset=utf-8' }), 'base64-output.txt');
+                setStatus(textStatus, 'Download started.', 'success');
+            });
+
+            const fileInput = $('#file-input');
+            const dropZone = $('#drop-zone');
+
+            function updateSelectedFile(file) {
+                selectedFile = file;
+                fileBase64 = '';
+                $('#file-output').textContent = 'Encoded Base64 will appear here.';
+                $('#encode-file').disabled = !file;
+                $('#copy-file-output').disabled = true;
+                $('#download-file-base64').disabled = true;
+                if (!file) {
+                    $('#file-info').classList.remove('visible');
+                    $('#file-info').textContent = '';
+                    return;
+                }
+                $('#file-info').classList.add('visible');
+                $('#file-info').innerHTML = `<strong>${escapeHtml(file.name)}</strong><br>${file.type || 'Unknown MIME type'} · ${formatBytes(file.size)}`;
+                setStatus(fileStatus, 'File selected. Ready to encode.', 'success');
+            }
+
+            function escapeHtml(text) {
+                const element = document.createElement('div');
+                element.textContent = text;
+                return element.innerHTML;
+            }
+
+            function formatBytes(bytes) {
+                if (!bytes) return '0 bytes';
+                const units = ['bytes', 'KB', 'MB', 'GB'];
+                const unit = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+                return `${(bytes / Math.pow(1024, unit)).toFixed(unit ? 2 : 0)} ${units[unit]}`;
+            }
+
+            $('#browse-file').addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', () => updateSelectedFile(fileInput.files[0]));
+            ['dragenter', 'dragover'].forEach(eventName => dropZone.addEventListener(eventName, event => {
+                event.preventDefault();
+                dropZone.classList.add('dragging');
+            }));
+            ['dragleave', 'drop'].forEach(eventName => dropZone.addEventListener(eventName, event => {
+                event.preventEventDefault;
+                event.preventDefault();
+                dropZone.classList.remove('dragging');
+            }));
+            dropZone.addEventListener('drop', event => updateSelectedFile(event.dataTransfer.files[0]));
+
+            $('#encode-file').addEventListener('click', async () => {
+                if (!selectedFile) return;
+                try {
+                    setStatus(fileStatus, 'Encoding file...');
+                    const bytes = new Uint8Array(await selectedFile.arrayBuffer());
+                    fileBase64 = bytesToBase64(bytes);
+                    const dataUri = `data:${selectedFile.type || 'application/octet-stream'};base64,${fileBase64}`;
+                    $('#file-output').textContent = dataUri;
+                    $('#copy-file-output').disabled = false;
+                    $('#download-file-base64').disabled = false;
+                    setStatus(fileStatus, `Encoded ${formatBytes(selectedFile.size)} to Base64.`, 'success');
+                } catch (error) {
+                    setStatus(fileStatus, error.message || 'Unable to encode the file.', 'error');
+                }
+            });
+            $('#copy-file-output').addEventListener('click', () => copyText($('#file-output').textContent, fileStatus, 'Data URI copied.'));
+            $('#download-file-base64').addEventListener('click', () => {
+                if (!fileBase64) return;
+                downloadBlob(new Blob([`data:${selectedFile.type || 'application/octet-stream'};base64,${fileBase64}`], { type: 'text/plain' }), selectedFile.name + '.txt');
+                setStatus(fileStatus, 'Data URI download started.', 'success');
+            });
+
+            $('#decode-file').addEventListener('click', () => {
+                try {
+                    let input = $('#decode-file-input').value.trim();
+                    let mime = $('#output-mime').value.trim() || 'application/octet-stream';
+                    const uriMatch = input.match(/^data:([^;,]+)?(?:[^,]*),(.*)$/s);
+                    if (uriMatch) {
+                        mime = uriMatch[1] || mime;
+                        input = uriMatch[2];
+                    }
+                    const bytes = base64ToBytes(input);
+                    const name = $('#output-file-name').value.trim() || 'decoded-file.bin';
+                    downloadBlob(new Blob([bytes], { type: mime }), name);
+                    setStatus(fileStatus, `Decoded ${formatBytes(bytes.length)} and started download.`, 'success');
+                } catch (error) {
+                    setStatus(fileStatus, error.message || 'Unable to decode this file.', 'error');
+                }
+            });
+
+            $('#create-data-uri').addEventListener('click', () => {
+                try {
+                    const mime = $('#data-mime').value;
+                    const base64 = encodeUtf8($('#data-text').value);
+                    $('#data-output').textContent = `data:${mime};base64,${base64}`;
+                    setStatus(dataStatus, 'Data URI created.', 'success');
+                } catch (error) {
+                    setStatus(dataStatus, error.message || 'Unable to create the data URI.', 'error');
+                }
+            });
+            $('#copy-data-uri').addEventListener('click', () => copyText($('#data-output').textContent, dataStatus, 'Data URI copied.'));
+            $('#parse-data-uri').addEventListener('click', () => {
+                try {
+                    const input = $('#data-uri-input').value.trim();
+                    const match = input.match(/^data:([^;,]*)(;[^,]*)?,(.*)$/s);
+                    if (!match) throw new Error('Invalid data URI.');
+                    const mime = match[1] || 'text/plain';
+                    const metadata = match[2] || '';
+                    const payload = match[3];
+                    const isBase64 = metadata.toLowerCase().includes(';base64');
+                    let content;
+                    if (isBase64) {
+                        content = decodeUtf8(payload);
+                    } else {
+                        content = decodeURIComponent(payload);
+                    }
+                    $('#data-parse-output').textContent = `MIME: ${mime}\nEncoding: ${isBase64 ? 'Base64' : 'URL-encoded'}\n\n${content}`;
+                    setStatus(dataStatus, 'Data URI parsed.', 'success');
+                } catch (error) {
+                    setStatus(dataStatus, error.message || 'Unable to parse this data URI.', 'error');
+                }
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    document.activeElement?.blur();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

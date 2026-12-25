@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Match | DeepLS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --gold: #d4af37;
+    --cream: #f4e7c5;
+    --muted: #cbc7bd;
+    --dark: #090b12;
+    --panel: rgba(9,11,18,.85);
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--cream);
+    background:
+        radial-gradient(circle at 50% 15%, rgba(77,91,128,.35), transparent 35%),
+        linear-gradient(135deg,#090b12,#171827 55%,#090b12);
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size: 32px 32px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px clamp(20px,6vw,80px);
+    border-bottom: 1px solid rgba(212,175,55,.35);
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 1.5rem;
+    letter-spacing: .16em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+nav {
+    display: flex;
+    gap: 12px;
+}
+
+.button {
+    padding: 9px 17px;
+    border: 1px solid var(--gold);
+    color: var(--cream);
+    text-decoration: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: .06em;
+    transition: .2s;
+}
+
+.button:hover {
+    background: var(--gold);
+    color: #11131d;
+}
+
+.button.primary {
+    background: var(--gold);
+    color: #11131d;
+    font-weight: bold;
+}
+
+main {
+    flex: 1;
+    width: min(1000px,100%);
+    margin: auto;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    font-size: .75rem;
+    margin-bottom: 7px;
+}
+
+h1 {
+    font-size: clamp(2rem,5vw,3.4rem);
+    letter-spacing: .05em;
+}
+
+.hero p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: .95rem;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    text-align: center;
+    padding: 12px 5px;
+    border: 1px solid rgba(212,175,55,.35);
+    background: var(--panel);
+}
+
+.stat span {
+    display: block;
+    color: var(--gold);
+    font-size: .7rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.stat strong {
+    font-size: 1.4rem;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+select {
+    background: #111522;
+    color: var(--cream);
+    border: 1px solid var(--gold);
+    padding: 10px 14px;
+    font-family: inherit;
+    outline: none;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px;
+    width: min(100%,510px);
+    margin: auto;
+    perspective: 1000px;
+}
+
+.card {
+    aspect-ratio: 1;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .45s ease;
+    min-width: 0;
+}
+
+.card.flipped,
+.card.matched {
+    transform: rotateY(180deg);
+}
+
+.card.matched {
+    cursor: default;
+}
+
+.card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 1px solid rgba(212,175,55,.55);
+}
+
+.card-front {
+    background:
+        linear-gradient(145deg,#202338,#101321);
+    font-size: clamp(1.3rem,4vw,2.1rem);
+    color: var(--gold);
+    box-shadow: inset 0 0 20px rgba(212,175,55,.06);
+}
+
+.card-front::after {
+    content: "✦";
+    position: absolute;
+    font-size: 2rem;
+    opacity: .8;
+}
+
+.card-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg,#333044,#171827);
+    font-size: clamp(1.5rem,5vw,2.8rem);
+    box-shadow: inset 0 0 22px rgba(212,175,55,.12);
+}
+
+.card.matched .card-back {
+    border: 2px solid var(--gold);
+    background: linear-gradient(145deg,#34301e,#191a20);
+}
+
+.card:not(.matched):hover .card-front {
+    border-color: var(--gold);
+    background: #282b40;
+}
+
+.message {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 16px;
+    font-size: .9rem;
+}
+
+footer {
+    padding: 12px;
+    border-top: 1px solid rgba(212,175,55,.25);
+    text-align: center;
+    color: #8f8b83;
+    font-size: .8rem;
+}
+
+/* Win modal */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 10;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    width: min(400px,100%);
+    text-align: center;
+    padding: 35px 25px;
+    background: #141725;
+    border: 1px solid var(--gold);
+    box-shadow: 0 20px 70px #000;
+    animation: appear .35s ease;
+}
+
+.modal-box h2 {
+    color: var(--gold);
+    font-size: 2rem;
+    margin-bottom: 12px;
+}
+
+.modal-box p {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+@keyframes appear {
+    from { transform: scale(.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 14px 16px;
+    }
+
+    .brand {
+        font-size: 1.15rem;
+    }
+
+    .button {
+        padding: 8px 10px;
+        font-size: .8rem;
+    }
+
+    main {
+        padding: 20px 14px;
+    }
+
+    .board {
+        gap: 8px;
+    }
+
+    .stats {
+        gap: 7px;
+    }
+
+    .stat {
+        padding: 10px 3px;
+    }
+
+    .stat strong {
+        font-size: 1.15rem;
+    }
+}
+
+@media(max-height:700px) and (min-width:601px) {
+    main {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .hero {
+        margin-bottom: 10px;
+    }
+
+    .stats {
+        margin-bottom: 10px;
+    }
+
+    .controls {
+        margin-bottom: 10px;
+    }
+
+    .board {
+        width: min(100%,400px);
+        gap: 8px;
+    }
+
+    .message {
+        margin-top: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<header>
+    <a href="/" class="brand">DeepLS</a>
+
+    <nav>
+        <a href="/gamehub" class="button primary">Game Hub</a>
+        <a href="/profile" class="button">Profile</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <p class="eyebrow">Challenge Your Mind</p>
+        <h1>Memory Match</h1>
+        <p>Reveal the cards, remember their positions and find every matching pair.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat">
+            <span>Moves</span>
+            <strong id="moves">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>Matched</span>
+            <strong id="matched">0/8</strong>
+        </div>
+
+        <div class="stat">
+            <span>Time</span>
+            <strong id="timer">00:00</strong>
+        </div>
+
+        <div class="stat">
+            <span>Best</span>
+            <strong id="best">--</strong>
+        </div>
+
+    </section>
+
+    <div class="controls">
+
+        <select id="difficulty">
+            <option value="easy">Easy · 8 Pairs</option>
+            <option value="medium">Medium · 10 Pairs</option>
+            <option value="hard">Hard · 12 Pairs</option>
+        </select>
+
+        <button class="button primary" id="restart">↻ Restart</button>
+
+    </div>
+
+    <section class="board" id="board"></section>
+
+    <p class="message" id="message">
+        Find all matching pairs to win the challenge.
+    </p>
+
+</main>
+
+<footer>
+    © 2026 DeepLS · Play Beyond Limits
+</footer>
+
+</div>
+
+<div class="modal" id="winModal">
+
+    <div class="modal-box">
+
+        <h2>✦ Victory! ✦</h2>
+
+        <p id="winStats">
+            You completed the challenge!
+        </p>
+
+        <button class="button primary" id="playAgain">
+            Play Again ↻
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const board = document.getElementById("board");
+const movesElement = document.getElementById("moves");
+const matchedElement = document.getElementById("matched");
+const timerElement = document.getElementById("timer");
+const bestElement = document.getElementById("best");
+const difficulty = document.getElementById("difficulty");
+const message = document.getElementById("message");
+const winModal = document.getElementById("winModal");
+
+const symbols = [
+    "🚀","🌙","⭐","🪐",
+    "☄️","👾","🛸","🌌",
+    "💎","🔥","⚡","🎯"
+];
+
+let cards = [];
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+
+let moves = 0;
+let matchedPairs = 0;
+let totalPairs = 8;
+
+let seconds = 0;
+let timerInterval = null;
+let started = false;
+
+function shuffle(array) {
+
+    for(let i = array.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [array[i],array[j]] = [array[j],array[i]];
+
+    }
+
+    return array;
+}
+
+function formatTime(time) {
+
+    const minutes = Math.floor(time / 60);
+    const remainingSeconds = time % 60;
+
+    return (
+        String(minutes).padStart(2,"0") +
+        ":" +
+        String(remainingSeconds).padStart(2,"0")
+    );
+
+}
+
+function startTimer() {
+
+    if(started) return;
+
+    started = true;
+
+    timerInterval = setInterval(() => {
+
+        seconds++;
+
+        timerElement.textContent = formatTime(seconds);
+
+    },1000);
+
+}
+
+function stopTimer() {
+
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+}
+
+function getBestScore() {
+
+    const best = localStorage.getItem(
+        "memoryBest_" + difficulty.value
+    );
+
+    bestElement.textContent = best ? best : "--";
+
+}
+
+function createBoard() {
+
+    stopTimer();
+
+    totalPairs =
+        difficulty.value === "easy" ? 8 :
+        difficulty.value === "medium" ? 10 : 12;
+
+    moves = 0;
+    matchedPairs = 0;
+    seconds = 0;
+
+    started = false;
+
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+
+    movesElement.textContent = "0";
+    matchedElement.textContent = "0/" + totalPairs;
+    timerElement.textContent = "00:00";
+
+    getBestScore();
+
+    board.innerHTML = "";
+
+    message.textContent =
+        "Find all matching pairs to win the challenge.";
+
+    winModal.classList.remove("show");
+
+    const selectedSymbols = symbols.slice(0,totalPairs);
+
+    cards = shuffle([
+        ...selectedSymbols,
+        ...selectedSymbols
+    ]);
+
+    cards.forEach((symbol,index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        card.dataset.symbol = symbol;
+
+        card.innerHTML = `
+            <div class="card-face card-front"></div>
+            <div class="card-face card-back">${symbol}</div>
+        `;
+
+        card.addEventListener("click",() => {
+
+            flipCard(card);
+
+        });
+
+        board.appendChild(card);
+
+    });
+
+    board.style.gridTemplateColumns =
+        totalPairs === 8 ? "repeat(4,minmax(0,1fr))" :
+        totalPairs === 10 ? "repeat(5,minmax(0,1fr))" :
+        "repeat(4,minmax(0,1fr))";
+
+}
+
+function flipCard(card) {
+
+    if(
+        lockBoard ||
+        card === firstCard ||
+        card.classList.contains("flipped") ||
+        card.classList.contains("matched")
+    ) {
+        return;
+    }
+
+    startTimer();
+
+    card.classList.add("flipped");
+
+    if(!firstCard) {
+
+        firstCard = card;
+
+        return;
+
+    }
+
+    secondCard = card;
+
+    moves++;
+
+    movesElement.textContent = moves;
+
+    checkMatch();
+
+}
+
+function checkMatch() {
+
+    const isMatch =
+        firstCard.dataset.symbol === secondCard.dataset.symbol;
+
+    if(isMatch) {
+
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+
+        matchedPairs++;
+
+        matchedElement.textContent =
+            matchedPairs + "/" + totalPairs;
+
+        message.textContent = "Excellent! You found a pair.";
+
+        resetTurn();
+
+        if(matchedPairs === totalPairs) {
+
+            gameWon();
+
+        }
+
+    } else {
+
+        lockBoard = true;
+
+        message.textContent = "Not a match! Remember their positions.";
+
+        setTimeout(() => {
+
+            firstCard.classList.remove("flipped");
+            secondCard.classList.remove("flipped");
+
+            resetTurn();
+
+        },850);
+
+    }
+
+}
+
+function resetTurn() {
+
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+
+}
+
+function gameWon() {
+
+    stopTimer();
+
+    const key = "memoryBest_" + difficulty.value;
+
+    const previousBest = Number(
+        localStorage.getItem(key)
+    ) || 0;
+
+    if(!previousBest || moves < previousBest) {
+
+        localStorage.setItem(key,moves);
+
+    }
+
+    getBestScore();
+
+    document.getElementById("winStats").innerHTML = `
+        You matched all ${totalPairs} pairs!<br><br>
+        Moves: <strong>${moves}</strong><br>
+        Time: <strong>${formatTime(seconds)}</strong><br><br>
+        ${!previousBest || moves < previousBest
+            ? "✦ New Best Score! ✦"
+            : "Well played, champion!"}
+    `;
+
+    message.textContent = "All pairs matched. Victory is yours!";
+
+    setTimeout(() => {
+
+        winModal.classList.add("show");
+
+    },400);
+
+}
+
+document.getElementById("restart").addEventListener(
+    "click",
+    createBoard
+);
+
+document.getElementById("playAgain").addEventListener(
+    "click",
+    createBoard
+);
+
+difficulty.addEventListener("change",createBoard);
+
+createBoard();
+
+</script>
+
+</body>
+</html>

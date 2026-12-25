@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hangman | DeepLS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --gold: #d4af37;
+    --cream: #f4e7c5;
+    --muted: #cbc7bd;
+    --panel: rgba(15, 23, 35, 0.88);
+    --border: rgba(212,175,55,0.3);
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        radial-gradient(circle at top, #172334, #080d15 70%);
+    background-size: 32px 32px, 32px 32px, auto;
+    color: var(--cream);
+    font-family: Georgia, serif;
+    padding: 20px;
+}
+
+header {
+    max-width: 1150px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+main {
+    max-width: 1150px;
+    margin: 25px auto;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.heading small {
+    color: var(--gold);
+    letter-spacing: 5px;
+    font-size: 11px;
+}
+
+.heading h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 10px 0;
+    letter-spacing: 3px;
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.game-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+
+.panel-title {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.drawing-area {
+    min-height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+svg {
+    width: 100%;
+    max-width: 330px;
+    height: 290px;
+}
+
+.gallows {
+    stroke: #b9a77c;
+    stroke-width: 5;
+    fill: none;
+    stroke-linecap: round;
+}
+
+.body-part {
+    stroke: var(--gold);
+    stroke-width: 4;
+    fill: none;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity .25s;
+}
+
+.body-part.show {
+    opacity: 1;
+}
+
+.category {
+    text-align: center;
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin: 12px 0;
+    text-transform: uppercase;
+}
+
+.word {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.letter-slot {
+    width: 34px;
+    height: 48px;
+    border-bottom: 3px solid var(--gold);
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    text-transform: uppercase;
+}
+
+.letter-slot.revealed {
+    color: var(--gold);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 9px;
+    padding: 12px 5px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    color: var(--gold);
+    font-size: 23px;
+}
+
+.stat span {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.keyboard {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.key {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: rgba(255,255,255,.045);
+    color: var(--cream);
+    padding: 11px 2px;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.key:hover:not(:disabled) {
+    background: var(--gold);
+    color: #101722;
+    transform: translateY(-2px);
+}
+
+.key:disabled {
+    cursor: not-allowed;
+    opacity: .3;
+}
+
+.key.correct {
+    background: rgba(60,150,100,.2);
+    border-color: #55bb82;
+    color: #78d69e;
+    opacity: 1;
+}
+
+.key.wrong {
+    background: rgba(180,60,60,.15);
+    border-color: #c85b5b;
+    color: #e77b7b;
+    opacity: 1;
+}
+
+.message {
+    min-height: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.message.success {
+    color: #78d69e;
+}
+
+.message.error {
+    color: #e77b7b;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    padding: 12px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 11px;
+    transition: .2s;
+}
+
+.btn.primary {
+    background: var(--gold);
+    color: #111823;
+    font-weight: bold;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(212,175,55,.15);
+}
+
+footer {
+    text-align: center;
+    color: #777;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin: 30px auto 10px;
+}
+
+@media(max-width: 750px) {
+    body {
+        padding: 14px;
+    }
+
+    .game-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .drawing-area {
+        min-height: 240px;
+    }
+
+    svg {
+        height: 240px;
+    }
+
+    .keyboard {
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+    }
+
+    .key {
+        padding: 10px 1px;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 10px;
+    }
+}
+
+@media(max-width: 380px) {
+    .letter-slot {
+        width: 27px;
+        height: 40px;
+    }
+
+    .keyboard {
+        gap: 4px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DeepLS</div>
+    <nav>
+        <a href="/gamehub">Game Hub</a>
+        <a href="/profile">Profile</a>
+    </nav>
+</header>
+
+<main>
+
+    <div class="heading">
+        <small>WORD CHALLENGE</small>
+        <h1>HANGMAN</h1>
+        <p>Decode the hidden word one letter at a time.</p>
+    </div>
+
+    <div class="game-layout">
+
+        <!-- LEFT PANEL -->
+        <section class="panel">
+
+            <div class="panel-title">The Drawing</div>
+
+            <div class="drawing-area">
+                <svg viewBox="0 0 300 280">
+
+                    <!-- Gallows -->
+                    <g class="gallows">
+                        <line x1="35" y1="255" x2="155" y2="255"/>
+                        <line x1="75" y1="255" x2="75" y2="25"/>
+                        <line x1="75" y1="25" x2="200" y2="25"/>
+                        <line x1="200" y1="25" x2="200" y2="55"/>
+                    </g>
+
+                    <!-- Hangman parts -->
+                    <circle class="body-part" id="part1"
+                        cx="200" cy="77" r="22"/>
+
+                    <line class="body-part" id="part2"
+                        x1="200" y1="99" x2="200" y2="165"/>
+
+                    <line class="body-part" id="part3"
+                        x1="200" y1="115" x2="165" y2="145"/>
+
+                    <line class="body-part" id="part4"
+                        x1="200" y1="115" x2="235" y2="145"/>
+
+                    <line class="body-part" id="part5"
+                        x1="200" y1="165" x2="170" y2="210"/>
+
+                    <line class="body-part" id="part6"
+                        x1="200" y1="165" x2="230" y2="210"/>
+
+                </svg>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong id="mistakes">0</strong>
+                    <span>Mistakes</span>
+                </div>
+
+                <div class="stat">
+                    <strong id="remaining">6</strong>
+                    <span>Attempts Left</span>
+                </div>
+
+                <div class="stat">
+                    <strong id="streak">0</strong>
+                    <span>Win Streak</span>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn primary" onclick="newGame()">
+                    New Game
+                </button>
+                <button class="btn" onclick="resetGame()">
+                    Restart
+                </button>
+            </div>
+
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <section class="panel">
+
+            <div class="panel-title">Decode The Word</div>
+
+            <div class="category" id="category">Category: Loading</div>
+
+            <div class="word" id="word"></div>
+
+            <div class="message" id="message">
+                Choose a letter to begin!
+            </div>
+
+            <div class="keyboard" id="keyboard"></div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 GAME HUB · PLAY BEYOND LIMITS
+</footer>
+
+<script>
+const words = [
+    { word: "JAVASCRIPT", category: "Programming" },
+    { word: "COMPUTER", category: "Technology" },
+    { word: "GALAXY", category: "Space" },
+    { word: "PYTHON", category: "Programming" },
+    { word: "ELEPHANT", category: "Animals" },
+    { word: "MOUNTAIN", category: "Nature" },
+    { word: "KEYBOARD", category: "Technology" },
+    { word: "ASTEROID", category: "Space" },
+    { word: "DIAMOND", category: "Objects" },
+    { word: "BUTTERFLY", category: "Animals" },
+    { word: "ADVENTURE", category: "General" },
+    { word: "INTERNET", category: "Technology" },
+    { word: "RAINBOW", category: "Nature" },
+    { word: "CHOCOLATE", category: "Food" },
+    { word: "DEVELOPER", category: "Programming" },
+    { word: "TELESCOPE", category: "Space" },
+    { word: "WATERFALL", category: "Nature" },
+    { word: "ORCHESTRA", category: "Music" },
+    { word: "PINEAPPLE", category: "Food" },
+    { word: "SATELLITE", category: "Space" }
+];
+
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const maxMistakes = 6;
+
+let selectedWord = "";
+let selectedCategory = "";
+let guessedLetters = [];
+let mistakes = 0;
+let streak = 0;
+let score = 0;
+let gameOver = false;
+
+const wordElement = document.getElementById("word");
+const keyboardElement = document.getElementById("keyboard");
+const messageElement = document.getElementById("message");
+
+function newGame() {
+    let random;
+
+    do {
+        random = words[Math.floor(Math.random() * words.length)];
+    } while (words.length > 1 && random.word === selectedWord);
+
+    selectedWord = random.word;
+    selectedCategory = random.category;
+
+    guessedLetters = [];
+    mistakes = 0;
+    gameOver = false;
+
+    document.getElementById("category").textContent =
+        "Category: " + selectedCategory;
+
+    document.getElementById("message").textContent =
+        "Choose a letter to begin!";
+
+    messageElement.className = "message";
+
+    document.querySelectorAll(".body-part").forEach(part => {
+        part.classList.remove("show");
+    });
+
+    updateStats();
+    renderWord();
+    renderKeyboard();
+}
+
+function renderWord() {
+    wordElement.innerHTML = "";
+
+    selectedWord.split("").forEach(letter => {
+        const slot = document.createElement("div");
+        slot.className = "letter-slot";
+
+        if (guessedLetters.includes(letter) || gameOver) {
+            slot.textContent = letter;
+            slot.classList.add("revealed");
+        }
+
+        wordElement.appendChild(slot);
+    });
+}
+
+function renderKeyboard() {
+    keyboardElement.innerHTML = "";
+
+    alphabet.split("").forEach(letter => {
+        const key = document.createElement("button");
+
+        key.className = "key";
+        key.textContent = letter;
+
+        if (guessedLetters.includes(letter)) {
+            key.disabled = true;
+
+            if (selectedWord.includes(letter)) {
+                key.classList.add("correct");
+            } else {
+                key.classList.add("wrong");
+            }
+        }
+
+        if (gameOver) key.disabled = true;
+
+        key.addEventListener("click", () => guessLetter(letter));
+
+        keyboardElement.appendChild(key);
+    });
+}
+
+function guessLetter(letter) {
+    if (gameOver || guessedLetters.includes(letter)) return;
+
+    guessedLetters.push(letter);
+
+    if (selectedWord.includes(letter)) {
+        messageElement.textContent = "Correct! Keep going.";
+        messageElement.className = "message success";
+    } else {
+        mistakes++;
+
+        document.getElementById("part" + mistakes)
+            .classList.add("show");
+
+        messageElement.textContent = "Incorrect letter! Try again.";
+        messageElement.className = "message error";
+    }
+
+    renderWord();
+    renderKeyboard();
+    updateStats();
+    checkGameStatus();
+}
+
+function checkGameStatus() {
+    const won = selectedWord
+        .split("")
+        .every(letter => guessedLetters.includes(letter));
+
+    if (won) {
+        gameOver = true;
+        streak++;
+        score += 100 + (maxMistakes - mistakes) * 10;
+
+        messageElement.textContent =
+            "Excellent! You decoded the word: " + selectedWord;
+
+        messageElement.className = "message success";
+
+        renderWord();
+        renderKeyboard();
+        updateStats();
+        return;
+    }
+
+    if (mistakes >= maxMistakes) {
+        gameOver = true;
+        streak = 0;
+
+        messageElement.textContent =
+            "Game Over! The word was: " + selectedWord;
+
+        messageElement.className = "message error";
+
+        renderWord();
+        renderKeyboard();
+        updateStats();
+    }
+}
+
+function updateStats() {
+    document.getElementById("mistakes").textContent = mistakes;
+    document.getElementById("remaining").textContent =
+        maxMistakes - mistakes;
+    document.getElementById("streak").textContent = streak;
+}
+
+function resetGame() {
+    guessedLetters = [];
+    mistakes = 0;
+    gameOver = false;
+
+    document.querySelectorAll(".body-part").forEach(part => {
+        part.classList.remove("show");
+    });
+
+    messageElement.textContent = "Game restarted. Guess a letter!";
+    messageElement.className = "message";
+
+    updateStats();
+    renderWord();
+    renderKeyboard();
+}
+
+document.addEventListener("keydown", event => {
+    const letter = event.key.toUpperCase();
+
+    if (/^[A-Z]$/.test(letter)) {
+        guessLetter(letter);
+    }
+});
+
+newGame();
+</script>
+
+</body>
+</html>

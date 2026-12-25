@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            color-scheme: dark;
+            --gold: #d4af37;
+            --cream: #f4e7c5;
+            --muted: #cbc7bd;
+            --night: #090b12;
+            --panel: #171827;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--cream);
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: var(--gold);
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav { display: flex; gap: 12px; }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid var(--gold);
+            color: var(--cream);
+            background: transparent;
+            text-decoration: none;
+            letter-spacing: .08em;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease, opacity .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: var(--gold);
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: var(--gold);
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        .button:disabled { opacity: .45; cursor: not-allowed; }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: var(--gold);
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p { max-width: 760px; color: var(--muted); line-height: 1.6; }
+
+        .generator {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 22px;
+            margin-top: 54px;
+        }
+
+        .panel {
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .82);
+            padding: clamp(22px, 4vw, 34px);
+        }
+
+        .section-heading {
+            margin-bottom: 18px;
+            color: var(--gold);
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .mode-button {
+            min-height: 44px;
+            padding: 9px 10px;
+            border: 1px solid rgba(212, 175, 55, .35);
+            color: var(--muted);
+            background: rgba(23, 24, 39, .65);
+            font-family: inherit;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .mode-button:hover,
+        .mode-button:focus-visible,
+        .mode-button.active {
+            border-color: var(--gold);
+            color: #11131d;
+            background: var(--gold);
+        }
+
+        .field-group { display: none; }
+        .field-group.active { display: block; }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--gold);
+            letter-spacing: .08em;
+            font-size: .79rem;
+            text-transform: uppercase;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border: 1px solid rgba(212, 175, 55, .35);
+            border-radius: 0;
+            color: var(--cream);
+            background: #11131d;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus { border-color: var(--gold); }
+
+        textarea { min-height: 115px; resize: vertical; }
+
+        .hint { margin: -9px 0 16px; color: #8f8b83; font-size: .82rem; line-height: 1.45; }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+        .output-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 440px;
+            text-align: center;
+        }
+
+        #qrOutput {
+            display: grid;
+            place-items: center;
+            width: 280px;
+            min-height: 280px;
+            margin: 8px auto 22px;
+            padding: 16px;
+            border: 1px solid rgba(212, 175, 55, .55);
+            background: #f4e7c5;
+        }
+
+        #qrOutput canvas,
+        #qrOutput img { max-width: 100%; height: auto !important; }
+
+        .placeholder { color: #6e6a63; line-height: 1.5; }
+        #status { min-height: 20px; margin-top: 12px; color: var(--muted); font-size: .88rem; }
+
+        .info {
+            margin-top: 22px;
+            padding: 18px;
+            border-left: 2px solid var(--gold);
+            color: #8f8b83;
+            line-height: 1.55;
+            font-size: .88rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) {
+            .generator { grid-template-columns: 1fr; }
+            .mode-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 700px) {
+            header { flex-direction: column; gap: 18px; }
+            nav { width: 100%; }
+            nav .button { flex: 1; text-align: center; }
+            .field-row { grid-template-columns: 1fr; gap: 0; }
+        }
+
+        @media (max-width: 500px) {
+            .mode-grid { grid-template-columns: repeat(2, 1fr); }
+            #qrOutput { width: 100%; min-height: 260px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <a class="brand" href="#">Comp Langs</a>
+        <nav aria-label="Primary navigation">
+            <a class="button" href="/">Home</a>
+            <a class="button primary" href="#generator">Create QR</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="eyebrow">Universal QR Studio</p>
+            <h1>QR Code Generator</h1>
+            <p>Create QR codes for links, messages, contacts, Wi-Fi, locations, events, payments and any custom text. Everything is generated locally in your browser.</p>
+        </section>
+
+        <section class="generator" id="generator">
+            <div class="panel">
+                <h2 class="section-heading">Choose data type</h2>
+                <div class="mode-grid" role="tablist" aria-label="QR data type">
+                    <button class="mode-button active" type="button" data-mode="url" role="tab">Website URL</button>
+                    <button class="mode-button" type="button" data-mode="text" role="tab">Plain Text</button>
+                    <button class="mode-button" type="button" data-mode="wifi" role="tab">Wi-Fi</button>
+                    <button class="mode-button" type="button" data-mode="email" role="tab">Email</button>
+                    <button class="mode-button" type="button" data-mode="sms" role="tab">SMS</button>
+                    <button class="mode-button" type="button" data-mode="phone" role="tab">Phone</button>
+                    <button class="mode-button" type="button" data-mode="geo" role="tab">Location</button>
+                    <button class="mode-button" type="button" data-mode="vcard" role="tab">Contact Card</button>
+                    <button class="mode-button" type="button" data-mode="event" role="tab">Calendar Event</button>
+                    <button class="mode-button" type="button" data-mode="whatsapp" role="tab">WhatsApp</button>
+                    <button class="mode-button" type="button" data-mode="bitcoin" role="tab">Bitcoin</button>
+                    <button class="mode-button" type="button" data-mode="paypal" role="tab">PayPal</button>
+                    <button class="mode-button" type="button" data-mode="custom" role="tab">Custom / Raw</button>
+                </div>
+
+                <form id="qrForm">
+                    <div class="field-group active" data-fields="url">
+                        <label for="url">Website URL</label>
+                        <input id="url" type="url" placeholder="https://example.com" autocomplete="url">
+                        <p class="hint">The protocol is added automatically if omitted.</p>
+                    </div>
+
+                    <div class="field-group" data-fields="text">
+                        <label for="text">Text</label>
+                        <textarea id="text" placeholder="Enter any text, note, password, code or message..."></textarea>
+                    </div>
+
+                    <div class="field-group" data-fields="wifi">
+                        <div class="field-row">
+                            <div><label for="wifiName">Network name (SSID)</label><input id="wifiName" autocomplete="off"></div>
+                            <div><label for="wifiPassword">Password</label><input id="wifiPassword" type="password" autocomplete="off"></div>
+                        </div>
+                        <label for="wifiSecurity">Security</label>
+                        <select id="wifiSecurity"><option>WPA/WPA2</option><option>WEP</option><option>nopass</option></select>
+                        <label for="wifiHidden">Hidden network</label>
+                        <select id="wifiHidden"><option value="false">No</option><option value="true">Yes</option></select>
+                    </div>
+
+                    <div class="field-group" data-fields="email">
+                        <label for="emailAddress">Recipient email</label>
+                        <input id="emailAddress" type="email" autocomplete="email">
+                        <label for="emailSubject">Subject</label>
+                        <input id="emailSubject">
+                        <label for="emailBody">Message</label>
+                        <textarea id="emailBody"></textarea>
+                    </div>
+
+                    <div class="field-group" data-fields="sms">
+                        <label for="smsNumber">Phone number</label>
+                        <input id="smsNumber" type="tel" autocomplete="tel">
+                        <label for="smsMessage">Message</label>
+                        <textarea id="smsMessage"></textarea>
+                    </div>
+
+                    <div class="field-group" data-fields="phone">
+                        <label for="phoneNumber">Phone number</label>
+                        <input id="phoneNumber" type="tel" autocomplete="tel" placeholder="+1 555 0100">
+                    </div>
+
+                    <div class="field-group" data-fields="geo">
+                        <div class="field-row">
+                            <div><label for="latitude">Latitude</label><input id="latitude" type="number" step="any" placeholder="40.7128"></div>
+                            <div><label for="longitude">Longitude</label><input id="longitude" type="number" step="any" placeholder="-74.0060"></div>
+                        </div>
+                        <label for="geoLabel">Label / query (optional)</label>
+                        <input id="geoLabel" placeholder="New York City">
+                    </div>
+
+                    <div class="field-group" data-fields="vcard">
+                        <div class="field-row">
+                            <div><label for="vFirst">First name</label><input id="vFirst"></div>
+                            <div><label for="vLast">Last name</label><input id="vLast"></div>
+                        </div>
+                        <label for="vOrganization">Organization</label><input id="vOrganization">
+                        <div class="field-row">
+                            <div><label for="vPhone">Phone</label><input id="vPhone" type="tel"></div>
+                            <div><label for="vEmail">Email</label><input id="vEmail" type="email"></div>
+                        </div>
+                        <label for="vWebsite">Website</label><input id="vWebsite" type="url">
+                        <label for="vAddress">Address</label><textarea id="vAddress"></textarea>
+                        <label for="vNote">Note</label><textarea id="vNote"></textarea>
+                    </div>
+
+                    <div class="field-group" data-fields="event">
+                        <label for="eventTitle">Event title</label><input id="eventTitle">
+                        <div class="field-row">
+                            <div><label for="eventStart">Starts</label><input id="eventStart" type="datetime-local"></div>
+                            <div><label for="eventEnd">Ends</label><input id="eventEnd" type="datetime-local"></div>
+                        </div>
+                        <label for="eventLocation">Location</label><input id="eventLocation">
+                        <label for="eventDescription">Description</label><textarea id="eventDescription"></textarea>
+                    </div>
+
+                    <div class="field-group" data-fields="whatsapp">
+                        <label for="waNumber">Phone number with country code</label><input id="waNumber" type="tel" placeholder="15550100">
+                        <label for="waMessage">Message</label><textarea id="waMessage"></textarea>
+                    </div>
+
+                    <div class="field-group" data-fields="bitcoin">
+                        <label for="btcAddress">Bitcoin address</label><input id="btcAddress" placeholder="bc1...">
+                        <div class="field-row">
+                            <div><label for="btcAmount">Amount (BTC)</label><input id="btcAmount" type="number" step="any" placeholder="0.001"></div>
+                            <div><label for="btcLabel">Label</label><input id="btcLabel"></div>
+                        </div>
+                        <label for="btcMessage">Message</label><input id="btcMessage">
+                    </div>
+
+                    <div class="field-group" data-fields="paypal">
+                        <label for="paypalEmail">PayPal email or username</label><input id="paypalEmail" autocomplete="email">
+                        <div class="field-row">
+                            <div><label for="paypalAmount">Amount</label><input id="paypalAmount" type="number" step="any"></div>
+                            <div><label for="paypalCurrency">Currency</label><input id="paypalCurrency" value="USD" maxlength="3"></div>
+                        </div>
+                        <label for="paypalItem">Item / purpose</label><input id="paypalItem">
+                    </div>
+
+                    <div class="field-group" data-fields="custom">
+                        <label for="customData">Custom or raw data</label>
+                        <textarea id="customData" placeholder="Paste any UTF-8 text, JSON, XML, URI, code, or data..."></textarea>
+                        <p class="hint">QR codes can encode arbitrary text. Very large data may require a larger QR code or lower capacity.</p>
+                    </div>
+
+                    <div class="actions">
+                        <button class="button primary" type="submit">Generate QR Code</button>
+                        <button class="button" id="clearButton" type="button">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <aside class="panel output-panel">
+                <h2 class="section-heading">Your QR code</h2>
+                <div id="qrOutput" aria-live="polite"><p class="placeholder">Your generated QR code will appear here.</p></div>
+                <button class="button primary" id="downloadButton" type="button" disabled>Download PNG</button>
+                <p id="status" role="status"></p>
+                <p class="info">The QR code is generated entirely in your browser. No entered data is uploaded or stored.</p>
+            </aside>
+        </section>
+    </main>
+
+    <footer>Universal QR Studio · Local browser generation</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+    "use strict";
+
+    let activeMode = "url";
+    const form = document.getElementById("qrForm");
+    const output = document.getElementById("qrOutput");
+    const status = document.getElementById("status");
+    const downloadButton = document.getElementById("downloadButton");
+
+    const value = id => (document.getElementById(id).value || "").trim();
+    const required = (text, label) => {
+        if (!text) throw new Error(label + " is required.");
+        return text;
+    };
+
+    function escapeWifi(text) {
+        return String(text).replace(/([\\;,:"])/g, "\\$1");
+    }
+
+    function escapeVCard(text) {
+        return String(text).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+    }
+
+    function toIcsDate(dateValue) {
+        if (!dateValue) return "";
+        const date = new Date(dateValue);
+        if (Number.isNaN(date.getTime())) throw new Error("Enter a valid event date.");
+        return date.toISOString().replace(/[-:]|\.\d{3}/g, "");
+    }
+
+    function normalizeUrl(raw) {
+        const url = raw.trim();
+        if (!url) throw new Error("Website URL is required.");
+        if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return url;
+        return "https://" + url;
+    }
+
+    function buildData() {
+        switch (activeMode) {
+            case "url": return normalizeUrl(value("url"));
+            case "text": return required(value("text"), "Text");
+            case "wifi": {
+                const ssid = required(value("wifiName"), "Network name");
+                const security = value("wifiSecurity") || "WPA";
+                const password = value("wifiPassword");
+                if (security !== "nopass" && !password) throw new Error("Password is required for secured Wi-Fi.");
+                return "WIFI:T:" + security + ";S:" + escapeWifi(ssid) + ";P:" + escapeWifi(password) + ";H:" + value("wifiHidden") + ";";
+            }
+            case "email": {
+                const address = required(value("emailAddress"), "Email address");
+                const params = [];
+                if (value("emailSubject")) params.push("subject=" + encodeURIComponent(value("emailSubject")));
+                if (value("emailBody")) params.push("body=" + encodeURIComponent(value("emailBody")));
+                return "mailto:" + address + (params.length ? "?" + params.join("&") : "");
+            }
+            case "sms": {
+                const number = required(value("smsNumber"), "Phone number");
+                const message = value("smsMessage");
+                return "sms:" + number + (message ? "?body=" + encodeURIComponent(message) : "");
+            }
+            case "phone": return "tel:" + required(value("phoneNumber"), "Phone number");
+            case "geo": {
+                const lat = required(value("latitude"), "Latitude");
+                const lng = required(value("longitude"), "Longitude");
+                const latNum = Number(lat), lngNum = Number(lng);
+                if (latNum < -90 || latNum > 90 || lngNum < -180 || lngNum > 180) throw new Error("Enter valid latitude and longitude values.");
+                return "geo:" + lat + "," + lng + (value("geoLabel") ? "?q=" + encodeURIComponent(value("geoLabel")) : "");
+            }
+            case "vcard": {
+                const first = value("vFirst"), last = value("vLast");
+                if (!first && !last) throw new Error("Enter a first or last name.");
+                const lines = ["BEGIN:VCARD", "VERSION:3.0", "N:" + escapeVCard(last) + ";" + escapeVCard(first) + ";;;", "FN:" + escapeVCard([first, last].filter(Boolean).join(" "))];
+                if (value("vOrganization")) lines.push("ORG:" + escapeVCard(value("vOrganization")));
+                if (value("vPhone")) lines.push("TEL;TYPE=CELL:" + escapeVCard(value("vPhone")));
+                if (value("vEmail")) lines.push("EMAIL;TYPE=INTERNET:" + escapeVCard(value("vEmail")));
+                if (value("vWebsite")) lines.push("URL:" + escapeVCard(normalizeUrl(value("vWebsite"))));
+                if (value("vAddress")) lines.push("ADR;TYPE=HOME:;;;" + escapeVCard(value("vAddress")) + ";;;;");
+                if (value("vNote")) lines.push("NOTE:" + escapeVCard(value("vNote")));
+                lines.push("END:VCARD");
+                return lines.join("\n");
+            }
+            case "event": {
+                const title = required(value("eventTitle"), "Event title");
+                const start = required(toIcsDate(value("eventStart")), "Start date");
+                const end = value("eventEnd") ? toIcsDate(value("eventEnd")) : "";
+                const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "");
+                const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Universal QR Studio//EN", "BEGIN:VEVENT", "UID:" + Date.now() + "@qr.local", "DTSTAMP:" + stamp, "DTSTART:" + start];
+                if (end) lines.push("DTEND:" + end);
+                lines.push("SUMMARY:" + escapeVCard(title));
+                if (value("eventLocation")) lines.push("LOCATION:" + escapeVCard(value("eventLocation")));
+                if (value("eventDescription")) lines.push("DESCRIPTION:" + escapeVCard(value("eventDescription")));
+                lines.push("END:VEVENT", "END:VCALENDAR");
+                return lines.join("\r\n");
+            }
+            case "whatsapp": {
+                const number = required(value("waNumber"), "WhatsApp number").replace(/[^0-9]/g, "");
+                if (!number) throw new Error("Enter a valid WhatsApp number.");
+                return "https://wa.me/" + number + (value("waMessage") ? "?text=" + encodeURIComponent(value("waMessage")) : "");
+            }
+            case "bitcoin": {
+                const address = required(value("btcAddress"), "Bitcoin address");
+                const params = [];
+                if (value("btcAmount")) params.push("amount=" + encodeURIComponent(value("btcAmount")));
+                if (value("btcLabel")) params.push("label=" + encodeURIComponent(value("btcLabel")));
+                if (value("btcMessage")) params.push("message=" + encodeURIComponent(value("btcMessage")));
+                return "bitcoin:" + address + (params.length ? "?" + params.join("&") : "");
+            }
+            case "paypal": {
+                const account = required(value("paypalEmail"), "PayPal email or username");
+                const params = ["business=" + encodeURIComponent(account)];
+                if (value("paypalAmount")) params.push("amount=" + encodeURIComponent(value("paypalAmount")));
+                if (value("paypalCurrency")) params.push("currency_code=" + encodeURIComponent(value("paypalCurrency").toUpperCase()));
+                if (value("paypalItem")) params.push("item_name=" + encodeURIComponent(value("paypalItem")));
+                return "https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&" + params.join("&");
+            }
+            case "custom": return required(value("customData"), "Custom data");
+            default: throw new Error("Choose a QR data type.");
+        }
+    }
+
+    function generate() {
+        status.textContent = "";
+        try {
+            const data = buildData();
+            if (typeof QRCode !== "function") throw new Error("QR generator library could not load. Check your internet connection.");
+            output.innerHTML = "";
+            new QRCode(output, {
+                text: data,
+                width: 248,
+                height: 248,
+                colorDark: "#090b12",
+                colorLight: "#f4e7c5",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            downloadButton.disabled = false;
+            status.textContent = "QR code generated successfully.";
+        } catch (error) {
+            status.textContent = error.message || "Unable to generate QR code.";
+        }
+    }
+
+    document.querySelectorAll(".mode-button").forEach(button => {
+        button.addEventListener("click", () => {
+            activeMode = button.dataset.mode;
+            document.querySelectorAll(".mode-button").forEach(item => item.classList.toggle("active", item === button));
+            document.querySelectorAll(".field-group").forEach(group => group.classList.toggle("active", group.dataset.fields === activeMode));
+            status.textContent = "";
+        });
+    });
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        generate();
+    });
+
+    document.getElementById("clearButton").addEventListener("click", () => {
+        form.reset();
+        output.innerHTML = '<p class="placeholder">Your generated QR code will appear here.</p>';
+        downloadButton.disabled = true;
+        status.textContent = "";
+    });
+
+    downloadButton.addEventListener("click", () => {
+        const canvas = output.querySelector("canvas");
+        const image = output.querySelector("img");
+        const link = document.createElement("a");
+        link.download = "qr-code.png";
+        if (canvas) link.href = canvas.toDataURL("image/png");
+        else if (image) link.href = image.src;
+        else return;
+        link.click();
+    });
+})();
+</script>
+</body>
+</html>

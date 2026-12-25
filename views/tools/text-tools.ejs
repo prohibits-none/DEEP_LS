@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Forge — Complete Text Editing Tool</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#d4af37;--cream:#f4e7c5;--muted:#cbc7bd;--dark:#090b12;--panel:#171827;--line:rgba(212,175,55,.45)}
+body{min-height:100vh;font-family:Georgia,"Times New Roman",serif;color:var(--cream);background:radial-gradient(circle at 50% 15%,rgba(77,91,128,.35),transparent 35%),linear-gradient(135deg,#090b12,#171827 55%,#090b12)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.page{min-height:100vh;display:flex;flex-direction:column;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:32px 32px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(20px,6vw,80px);border-bottom:1px solid rgba(212,175,55,.35)}
+.brand{color:var(--gold);font-size:clamp(1.25rem,3vw,1.65rem);letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+nav{display:flex;gap:12px}
+.button{display:inline-block;padding:10px 18px;border:1px solid var(--gold);color:var(--cream);background:transparent;text-decoration:none;letter-spacing:.08em;transition:.2s}
+.button:hover,.button:focus-visible{background:var(--gold);color:#11131d}
+.button.primary{background:var(--gold);color:#11131d;font-weight:bold}
+main{flex:1;width:min(1280px,100%);margin:auto;padding:clamp(28px,6vw,65px) 20px}
+.hero{padding:clamp(24px,5vw,44px);border:1px solid var(--line);background:rgba(9,11,18,.78);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.eyebrow{margin-bottom:10px;color:var(--gold);letter-spacing:.28em;text-transform:uppercase;font-size:.82rem}
+h1{margin-bottom:12px;font-size:clamp(2.3rem,6vw,4.2rem);line-height:1;letter-spacing:.04em}
+.hero p{max-width:790px;color:var(--muted);line-height:1.6}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.tool-btn,.small-btn{padding:9px 12px;border:1px solid rgba(212,175,55,.5);background:#11131d;color:var(--cream);letter-spacing:.04em;transition:.2s}
+.tool-btn:hover,.small-btn:hover,.tool-btn.active{background:var(--gold);color:#11131d}
+.tool-btn.danger:hover{background:#8b3a3a;color:#fff}
+ .workspace{display:grid;grid-template-columns:310px minmax(0,1fr) 310px;gap:20px;align-items:start}
+.editor-panel,.side-panel{border:1px solid var(--line);background:rgba(9,11,18,.82)}
+.editor-panel{grid-column:2;grid-row:1;position:sticky;top:20px}
+.left-rail{grid-column:1;grid-row:1}
+.right-rail{grid-column:3;grid-row:1}
+.editor-head,.panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(212,175,55,.25);background:rgba(23,24,39,.72)}
+.editor-head span,.panel-head h2{color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+.editor-head .status{color:var(--muted);letter-spacing:.04em;text-transform:none}
+textarea{width:100%;min-height:460px;padding:20px;border:0;outline:none;resize:vertical;background:#0b0d15;color:#f8efd9;font:16px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}
+textarea::selection{background:rgba(212,175,55,.38)}
+ .side-panel{align-self:start;height:calc(100vh - 250px);min-height:540px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--gold) #11131d}
+.panel-body{padding:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{padding:12px;border:1px solid rgba(212,175,55,.22);background:#11131d}
+.stat strong{display:block;color:var(--gold);font-size:1.25rem}
+.stat span{color:var(--muted);font-size:.78rem}
+.group{margin-top:16px;padding-top:14px;border-top:1px solid rgba(212,175,55,.22)}
+.group label,.group-title{display:block;margin-bottom:8px;color:var(--gold);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+input[type="text"],input[type="number"],select{width:100%;padding:9px;border:1px solid rgba(212,175,55,.38);background:#0b0d15;color:var(--cream);outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.row{display:flex;gap:8px;margin-top:8px}
+.row>*{flex:1}
+.check-row{display:flex;align-items:center;gap:8px;margin:7px 0;color:var(--muted);font-size:.9rem}
+.check-row input{accent-color:var(--gold)}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.action-grid button{width:100%}
+.preview{margin-top:20px;padding:18px;border:1px solid var(--line);background:rgba(9,11,18,.82);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.preview h2{color:var(--gold);margin-bottom:10px}
+.toast{position:fixed;right:20px;bottom:20px;padding:12px 18px;border:1px solid var(--gold);background:#11131d;color:var(--cream);opacity:0;transform:translateY(20px);pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:none}
+.modal{display:none;position:fixed;inset:0;padding:20px;background:rgba(0,0,0,.82);z-index:50}
+.modal.open{display:grid;place-items:center}
+.modal-box{width:min(700px,100%);max-height:90vh;overflow:auto;border:1px solid var(--gold);background:#11131d;padding:22px}
+.modal-box h2{color:var(--gold);margin-bottom:16px}
+.modal-box textarea{min-height:220px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+footer{padding:18px 20px;border-top:1px solid rgba(212,175,55,.25);color:#8f8b83;text-align:center;font-size:.85rem}
+@media(max-width:1100px){.workspace{grid-template-columns:280px minmax(0,1fr) 280px;gap:14px}}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.editor-panel{grid-column:1;grid-row:1;position:static}.left-rail{grid-column:1;grid-row:2}.right-rail{grid-column:1;grid-row:3}.side-panel{height:auto;min-height:0;overflow:visible}}
+@media(max-width:700px){header{flex-direction:column;gap:18px}nav{width:100%}nav .button{flex:1;text-align:center}.toolbar{gap:5px}.tool-btn{flex:1}textarea{min-height:380px}}
+@media(max-width:500px){.stats{grid-template-columns:1fr 1fr}.action-grid{grid-template-columns:1fr}.hero{padding:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<a class="brand" href="#">Text Forge</a>
+<nav><a class="button" href="#editor">Editor</a><a class="button primary" href="#tools">Tools</a></nav>
+</header>
+<main>
+<section class="hero">
+<p class="eyebrow">Complete text utility</p>
+<h1>Shape every word.</h1>
+<p>Write, transform, inspect, encode, format, compare, and export text from one focused workspace. Your text stays in your browser.</p>
+</section>
+<div class="toolbar" id="tools" aria-label="Text editing toolbar">
+<button class="tool-btn" data-action="undo">Undo</button>
+<button class="tool-btn" data-action="redo">Redo</button>
+<button class="tool-btn" data-action="cut">Cut</button>
+<button class="tool-btn" data-action="copy">Copy</button>
+<button class="tool-btn" data-action="paste">Paste</button>
+<button class="tool-btn" data-action="selectAll">Select All</button>
+<button class="tool-btn" data-action="clear">Clear</button>
+<button class="tool-btn" data-action="save">Save</button>
+<button class="tool-btn" data-action="load">Load</button>
+</div>
+<div class="workspace" id="editor">
+<section class="editor-panel">
+<div class="editor-head"><span>Editor</span><span class="status" id="status">Ready</span></div>
+<textarea id="editorText" spellcheck="true" aria-label="Text editor" placeholder="Type or paste text here..."></textarea>
+</section>
+<aside class="side-panel left-rail">
+<div class="panel-head"><h2>Live analysis</h2></div>
+<div class="panel-body">
+<div class="stats">
+<div class="stat"><strong id="chars">0</strong><span>Characters</span></div>
+<div class="stat"><strong id="charsNoSpaces">0</strong><span>No spaces</span></div>
+<div class="stat"><strong id="words">0</strong><span>Words</span></div>
+<div class="stat"><strong id="lines">0</strong><span>Lines</span></div>
+<div class="stat"><strong id="sentences">0</strong><span>Sentences</span></div>
+<div class="stat"><strong id="paragraphs">0</strong><span>Paragraphs</span></div>
+<div class="stat"><strong id="bytes">0</strong><span>Bytes</span></div>
+<div class="stat"><strong id="reading">0s</strong><span>Reading time</span></div>
+</div>
+<div class="group">
+<span class="group-title">Case &amp; capitalization</span>
+<div class="action-grid">
+<button class="small-btn" data-action="upper">UPPERCASE</button>
+<button class="small-btn" data-action="lower">lowercase</button>
+<button class="small-btn" data-action="title">Title Case</button>
+<button class="small-btn" data-action="sentence">Sentence case</button>
+<button class="small-btn" data-action="camel">camelCase</button>
+<button class="small-btn" data-action="pascal">PascalCase</button>
+<button class="small-btn" data-action="snake">snake_case</button>
+<button class="small-btn" data-action="kebab">kebab-case</button>
+<button class="small-btn" data-action="constant">CONSTANT_CASE</button>
+<button class="small-btn" data-action="alternating">aLtErNaTiNg</button>
+<button class="small-btn" data-action="inverse">iNVERSE cASE</button>
+<button class="small-btn" data-action="capitalize">Capitalize Words</button>
+</div>
+</div>
+<div class="group">
+<span class="group-title">Whitespace &amp; lines</span>
+<div class="action-grid">
+<button class="small-btn" data-action="trim">Trim Ends</button>
+<button class="small-btn" data-action="collapse">Collapse Spaces</button>
+<button class="small-btn" data-action="removeBlank">Remove Blanks</button>
+<button class="small-btn" data-action="dedupeLines">Unique Lines</button>
+<button class="small-btn" data-action="sortAsc">Sort A–Z</button>
+<button class="small-btn" data-action="sortDesc">Sort Z–A</button>
+<button class="small-btn" data-action="shuffle">Shuffle Lines</button>
+<button class="small-btn" data-action="reverseLines">Reverse Lines</button>
+<button class="small-btn" data-action="numberLines">Number Lines</button>
+<button class="small-btn" data-action="unnumberLines">Unnumber Lines</button>
+<button class="small-btn" data-action="prefix">Add Prefix</button>
+<button class="small-btn" data-action="suffix">Add Suffix</button>
+</div>
+</div>
+<div class="group">
+<span class="group-title">Cleanup</span>
+<div class="action-grid">
+<button class="small-btn" data-action="stripHtml">Strip HTML</button>
+<button class="small-btn" data-action="stripTags">Remove Tags</button>
+<button class="small-btn" data-action="removePunctuation">Remove Punctuation</button>
+<button class="small-btn" data-action="removeNumbers">Remove Numbers</button>
+<button class="small-btn" data-action="removeLetters">Remove Letters</button>
+<button class="small-btn" data-action="removeExtra">Remove Extras</button>
+<button class="small-btn" data-action="tabsToSpaces">Tabs → Spaces</button>
+<button class="small-btn" data-action="spacesToTabs">Spaces → Tabs</button>
+<button class="small-btn" data-action="lineEndings">Normalize Lines</button>
+<button class="small-btn" data-action="noBreak">Remove Breaks</button>
+<button class="small-btn" data-action="cleanUnicode">Clean Unicode</button>
+<button class="small-btn" data-action="ascii">ASCII Only</button>
+</div>
+</div>
+<div class="group">
+<span class="group-title">Encode &amp; decode</span>
+<div class="action-grid">
+<button class="small-btn" data-action="base64Encode">Base64 Encode</button>
+<button class="small-btn" data-action="base64Decode">Base64 Decode</button>
+<button class="small-btn" data-action="uriEncode">URL Encode</button>
+<button class="small-btn" data-action="uriDecode">URL Decode</button>
+<button class="small-btn" data-action="htmlEncode">HTML Encode</button>
+<button class="small-btn" data-action="htmlDecode">HTML Decode</button>
+<button class="small-btn" data-action="unicode">Unicode Escape</button>
+<button class="small-btn" data-action="unicodeDecode">Unicode Decode</button>
+<button class="small-btn" data-action="rot13">ROT13</button>
+<button class="small-btn" data-action="binary">Text → Binary</button>
+<button class="small-btn" data-action="binaryDecode">Binary → Text</button>
+<button class="small-btn" data-action="hex">Text → Hex</button>
+</div>
+</div>
+</aside>
+<aside class="side-panel right-rail">
+<div class="panel-head"><h2>More tools</h2></div>
+<div class="panel-body">
+<div class="group">
+<span class="group-title">Find &amp; replace</span>
+<label for="findText">Find</label>
+<input id="findText" type="text" placeholder="Search text">
+<label for="replaceText">Replace with</label>
+<input id="replaceText" type="text" placeholder="Replacement">
+<label class="check-row"><input id="caseSensitive" type="checkbox">Case sensitive</label>
+<label class="check-row"><input id="wholeWord" type="checkbox">Whole word</label>
+<label class="check-row"><input id="regexMode" type="checkbox">Regular expression</label>
+<div class="row"><button class="small-btn" data-action="replaceOne">Replace One</button><button class="small-btn" data-action="replaceAll">Replace All</button></div>
+<div class="row"><button class="small-btn" data-action="findNext">Find Next</button><button class="small-btn" data-action="countMatches">Count Matches</button></div>
+</div>
+<div class="group">
+<span class="group-title">Formatting</span>
+<label for="lineWidth">Line width</label>
+<input id="lineWidth" type="number" value="80" min="20" max="500">
+<div class="action-grid">
+<button class="small-btn" data-action="wrap">Wrap Lines</button>
+<button class="small-btn" data-action="unwrap">Unwrap Lines</button>
+<button class="small-btn" data-action="indent">Indent</button>
+<button class="small-btn" data-action="unindent">Unindent</button>
+<button class="small-btn" data-action="quote">Quote Lines</button>
+<button class="small-btn" data-action="bullet">Bullet Lines</button>
+<button class="small-btn" data-action="csv">CSV Rows</button>
+<button class="small-btn" data-action="json">Format JSON</button>
+</div>
+</div>
+<div class="group">
+<span class="group-title">Generation</span>
+<div class="action-grid">
+<button class="small-btn" data-action="lorem">Lorem Ipsum</button>
+<button class="small-btn" data-action="reverse">Reverse Text</button>
+<button class="small-btn" data-action="reverseWords">Reverse Words</button>
+<button class="small-btn" data-action="randomCase">Random Case</button>
+<button class="small-btn" data-action="slug">Create Slug</button>
+<button class="small-btn" data-action="hash">SHA-256 Hash</button>
+</div>
+</div>
+<div class="group">
+<span class="group-title">Export</span>
+<div class="action-grid">
+<button class="small-btn" data-action="downloadTxt">Download .txt</button>
+<button class="small-btn" data-action="downloadHtml">Download .html</button>
+<button class="small-btn" data-action="downloadJson">Download .json</button>
+<button class="small-btn" data-action="print">Print</button>
+</div>
+</div>
+</div>
+</aside>
+</section>
+<section class="preview" id="preview"><h2>Text preview</h2><div id="previewText">Your formatted text preview appears here.</div></section>
+</main>
+<footer>Text Forge · Private browser-based editing · No text leaves this page</footer>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><h2 id="modalTitle">Text Input</h2><textarea id="modalText"></textarea><div class="modal-actions"><button class="small-btn" id="modalCancel">Cancel</button><button class="small-btn primary" id="modalApply">Apply</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const editor=$('editorText');
+const preview=$('previewText');
+const history=[];let historyIndex=-1,searchIndex=0,modalCallback=null;
+const actions={};
+const toast=(message)=>{const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1800)};
+const setText=(text,record=true)=>{if(record)pushHistory();editor.value=text;update();editor.focus();};
+const selected=()=>editor.value.slice(editor.selectionStart,editor.selectionEnd);
+const replaceSelection=(text)=>{const s=editor.selectionStart,e=editor.selectionEnd;pushHistory();editor.setRangeText(text,s,e,'end');update();};
+const pushHistory=()=>{history.splice(historyIndex+1);history.push(editor.value);historyIndex=history.length-1;if(history.length>100)history.shift(),historyIndex--};
+const update=()=>{const t=editor.value,words=(t.match(/[\p{L}\p{N}'’-]+/gu)||[]);const chars=t.length,lines=t?t.split(/\r\n|\r|\n/).length:0;const sentences=(t.match(/[.!?]+(?=\s|$)/g)||[]).length;const paragraphs=t.trim()?t.trim().split(/\n\s*\n/).length:0;$('chars').textContent=chars;$('charsNoSpaces').textContent=t.replace(/\s/g,'').length;$('words').textContent=words.length;$('lines').textContent=lines;$('sentences').textContent=sentences;$('paragraphs').textContent=paragraphs;$('bytes').textContent=new Blob([t]).size;$('reading').textContent=Math.max(0,Math.ceil(words.length/200*60))+'s';preview.textContent=t||'Your formatted text preview appears here.';$('status').textContent=chars+' characters';};
+const applyTransform=(fn)=>setText(fn(editor.value));
+const openModal=(title,placeholder,callback)=>{$('modalTitle').textContent=title;$('modalText').value='';$('modalText').placeholder=placeholder;$('modal').classList.add('open');modalCallback=callback;setTimeout(()=>$('modalText').focus(),0)};
+const closeModal=()=>{$('modal').classList.remove('open');modalCallback=null};
+const getRegex=()=>{const source=$('findText').value;if(!source)return null;let flags=$('caseSensitive').checked?'g':'gi';if($('wholeWord').checked)source='\\b'+source+'\\b';try{return new RegExp(source,flags)}catch(e){toast('Invalid regular expression');return null}};
+const escapeReg=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const titleCase=s=>s.toLowerCase().replace(/(^|[\s_-])([\p{L}])/gu,(m,a,b)=>a+b.toUpperCase());
+const sentenceCase=s=>s.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const words=s=>(s.match(/[\p{L}\p{N}]+/gu)||[]);
+const compact=s=>words(s).join(' ');
+const lines=s=>s.replace(/\r\n?/g,'\n').split('\n');
+const wrapText=(s,width)=>s.split(/\n/).map(line=>{let out='',cur='';line.split(/\s+/).forEach(w=>{if(!cur)cur=w;else if((cur+' '+w).length<=width)cur+=' '+w;else{out+=cur+'\n';cur=w}});return out+cur}).join('\n');
+const download=(name,type,data)=>{const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const htmlEscape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const htmlUnescape=s=>{const d=document.createElement('textarea');d.innerHTML=s;return d.value};
+const utf8ToB64=s=>btoa(unescape(encodeURIComponent(s)));
+const b64ToUtf8=s=>decodeURIComponent(escape(atob(s.trim())));
+const lorem='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+actions.undo=()=>{if(historyIndex>0){editor.value=history[--historyIndex];update();toast('Undo')}else toast('Nothing to undo')};
+actions.redo=()=>{if(historyIndex<history.length-1){editor.value=history[++historyIndex];update();toast('Redo')}else toast('Nothing to redo')};
+actions.cut=()=>{if(selected())navigator.clipboard?.writeText(selected());replaceSelection('');toast('Cut')};
+actions.copy=async()=>{await navigator.clipboard?.writeText(selected()||editor.value);toast('Copied')};
+actions.paste=async()=>{try{replaceSelection(await navigator.clipboard.readText())}catch(e){toast('Clipboard permission denied')}};
+actions.selectAll=()=>{editor.focus();editor.select();toast('All selected')};
+actions.clear=()=>setText('');
+actions.save=()=>{localStorage.setItem('textForgeDraft',editor.value);toast('Draft saved')};
+actions.load=()=>{const s=localStorage.getItem('textForgeDraft');if(s!==null)setText(s);else toast('No saved draft')};
+actions.upper=()=>applyTransform(s=>s.toUpperCase());
+actions.lower=()=>applyTransform(s=>s.toLowerCase());
+actions.title=()=>applyTransform(titleCase);
+actions.sentence=()=>applyTransform(sentenceCase);
+actions.camel=()=>applyTransform(s=>{let a=words(s).map(x=>x.toLowerCase());return a.shift()+a.map(x=>x[0]?.toUpperCase()+x.slice(1)).join('')});
+actions.pascal=()=>applyTransform(s=>words(s).map(x=>x[0]?.toUpperCase()+x.slice(1).toLowerCase()).join(''));
+actions.snake=()=>applyTransform(s=>words(s).map(x=>x.toLowerCase()).join('_'));
+actions.kebab=()=>applyTransform(s=>words(s).map(x=>x.toLowerCase()).join('-'));
+actions.constant=()=>applyTransform(s=>words(s).map(x=>x.toUpperCase()).join('_'));
+actions.alternating=()=>applyTransform(s=>{let n=0;return [...s].map(c=>/\p{L}/u.test(c)?(n++%2?c.toLowerCase():c.toUpperCase()).toLowerCase():c).join('')});
+actions.inverse=()=>applyTransform(s=>[...s].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join(''));
+actions.capitalize=()=>applyTransform(s=>s.replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()));
+actions.trim=()=>applyTransform(s=>s.trim());
+actions.collapse=()=>applyTransform(s=>s.replace(/[\t ]+/g,' ').replace(/ *\n */g,'\n'));
+actions.removeBlank=()=>applyTransform(s=>lines(s).filter(x=>x.trim()).join('\n'));
+actions.dedupeLines=()=>applyTransform(s=>[...new Set(lines(s))].join('\n'));
+actions.sortAsc=()=>applyTransform(s=>lines(s).sort((a,b)=>a.localeCompare(b)).join('\n'));
+actions.sortDesc=()=>applyTransform(s=>lines(s).sort((a,b)=>b.localeCompare(a)).join('\n'));
+actions.shuffle=()=>applyTransform(s=>{let a=lines(s);for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.join('\n')});
+actions.reverseLines=()=>applyTransform(s=>lines(s).reverse().join('\n'));
+actions.numberLines=()=>applyTransform(s=>lines(s).map((x,i)=>`${i+1}. ${x}`).join('\n'));
+actions.unnumberLines=()=>applyTransform(s=>lines(s).map(x=>x.replace(/^\s*\d+[.)]\s*/,'')).join('\n'));
+actions.prefix=()=>openModal('Add prefix','Prefix text',(v)=>applyTransform(s=>lines(s).map(x=>v+x).join('\n')));
+actions.suffix=()=>openModal('Add suffix','Suffix text',(v)=>applyTransform(s=>lines(s).map(x=>x+v).join('\n')));
+actions.stripHtml=()=>applyTransform(s=>{let d=document.createElement('div');d.innerHTML=s;return d.textContent||''});
+actions.stripTags=()=>applyTransform(s=>s.replace(/<[^>]*>/g,''));
+actions.removePunctuation=()=>applyTransform(s=>s.replace(/[\p{P}\p{S}]/gu,''));
+actions.removeNumbers=()=>applyTransform(s=>s.replace(/[0-9]/g,''));
+actions.removeLetters=()=>applyTransform(s=>s.replace(/[\p{L}]/gu,''));
+actions.removeExtra=()=>applyTransform(s=>s.replace(/[^\p{L}\p{N}\s.,!?;:'"()-]/gu,''));
+actions.tabsToSpaces=()=>applyTransform(s=>s.replace(/\t/g,'    '));
+actions.spacesToTabs=()=>applyTransform(s=>s.replace(/ {4}/g,'\t'));
+actions.lineEndings=()=>applyTransform(s=>s.replace(/\r\n?/g,'\n'));
+actions.noBreak=()=>applyTransform(s=>s.replace(/\s*\n\s*/g,' '));
+actions.cleanUnicode=()=>applyTransform(s=>s.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,''));
+actions.ascii=()=>applyTransform(s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x00-\x7F]/g,''));
+actions.base64Encode=()=>applyTransform(utf8ToB64);
+actions.base64Decode=()=>{try{applyTransform(b64ToUtf8)}catch(e){toast('Invalid Base64')}};
+actions.uriEncode=()=>applyTransform(encodeURIComponent);
+actions.uriDecode=()=>{try{applyTransform(decodeURIComponent)}catch(e){toast('Invalid URL encoding')}};
+actions.htmlEncode=()=>applyTransform(htmlEscape);
+actions.htmlDecode=()=>applyTransform(htmlUnescape);
+actions.unicode=()=>applyTransform(s=>[...s].map(c=>c.codePointAt(0)>127?'\\u{'+c.codePointAt(0).toString(16)+'}':c).join(''));
+actions.unicodeDecode=()=>applyTransform(s=>s.replace(/\\u\{([0-9a-f]+)\}/gi,(m,h)=>String.fromCodePoint(parseInt(h,16))));
+actions.rot13=()=>applyTransform(s=>s.replace(/[a-z]/gi,c=>String.fromCharCode(c.charCodeAt(0)+(c.toLowerCase()<='m'?13:-13))));
+actions.binary=()=>applyTransform(s=>[...new TextEncoder().encode(s)].map(x=>x.toString(2).padStart(8,'0')).join(' '));
+actions.binaryDecode=()=>applyTransform(s=>new TextDecoder().decode(new Uint8Array(s.trim().split(/\s+/).map(x=>parseInt(x,2)))));
+actions.hex=()=>applyTransform(s=>[...new TextEncoder().encode(s)].map(x=>x.toString(16).padStart(2,'0')).join(' '));
+actions.replaceOne=()=>{const r=getRegex();if(!r)return;const t=editor.value;const m=r.exec(t);if(!m){toast('No match');return}setText(t.slice(0,m.index)+$('replaceText').value+t.slice(m.index+m[0].length))};
+actions.replaceAll=()=>{const r=getRegex();if(!r)return;let count=0;const out=editor.value.replace(r,m=>{count++;return $('replaceText').value});setText(out);toast(count+' replacements')};
+actions.findNext=()=>{const r=getRegex();if(!r)return;const t=editor.value;r.lastIndex=searchIndex;const m=r.exec(t);if(!m){searchIndex=0;toast('No more matches');return}editor.focus();editor.setSelectionRange(m.index,m.index+m[0].length);searchIndex=m.index+m[0].length;toast('Match found')};
+actions.countMatches=()=>{const r=getRegex();if(!r)return;const count=(editor.value.match(r)||[]).length;toast(count+' matches')};
+actions.wrap=()=>applyTransform(s=>wrapText(s,Number($('lineWidth').value)||80));
+actions.unwrap=()=>applyTransform(s=>s.replace(/\n(?!\n)/g,' '));
+actions.indent=()=>applyTransform(s=>lines(s).map(x=>'    '+x).join('\n'));
+actions.unindent=()=>applyTransform(s=>lines(s).map(x=>x.replace(/^\s{1,4}/,'')).join('\n'));
+actions.quote=()=>applyTransform(s=>lines(s).map(x=>'“'+x+'”').join('\n'));
+actions.bullet=()=>applyTransform(s=>lines(s).map(x=>'• '+x).join('\n'));
+actions.csv=()=>applyTransform(s=>lines(s).map(x=>x.split(',').map(y=>'"'+y.replace(/"/g,'""')+'"').join(',')).join('\n'));
+actions.json=()=>{try{applyTransform(s=>JSON.stringify(JSON.parse(s),null,2))}catch(e){toast('Invalid JSON')}};
+actions.lorem=()=>setText(lorem);
+actions.reverse=()=>applyTransform(s=>[...s].reverse().join(''));
+actions.reverseWords=()=>applyTransform(s=>words(s).reverse().join(' '));
+actions.randomCase=()=>applyTransform(s=>[...s].map(c=>/\p{L}/u.test(c)?Math.random()<.5?c.toUpperCase():c.toLowerCase():c).join(''));
+actions.slug=()=>applyTransform(s=>words(s).map(x=>x.toLowerCase()).join('-'));
+actions.hash=async()=>{const b=new TextEncoder().encode(editor.value);const h=await crypto.subtle.digest('SHA-256',b);setText([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''))};
+actions.downloadTxt=()=>download('text-forge.txt','text/plain',editor.value);
+actions.downloadHtml=()=>download('text-forge.html','text/html','<!doctype html><html><body><pre>'+htmlEscape(editor.value)+'</pre></body></html>');
+actions.downloadJson=()=>download('text-forge.json','application/json',JSON.stringify({text:editor.value,characters:editor.value.length,words:words(editor.value).length},null,2));
+actions.print=()=>{const w=window.open('','_blank');w.document.write('<pre>'+htmlEscape(editor.value)+'</pre>');w.document.close();w.print()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const fn=actions[b.dataset.action];if(fn)fn();else toast('Action unavailable')});
+editor.addEventListener('input',()=>{update();if(!history.length||history[historyIndex]!==editor.value)pushHistory()});
+editor.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();replaceSelection('    ')}if((e.ctrlKey||e.metaKey)&&e.key.toLower==='b'){e.preventDefault();replaceSelection('**'+selected()+'**')}if((e.ctrlKey||e.metaKey)&&e.key.toLower==='i'){e.preventDefault();replaceSelection('*'+selected()+'*')}});
+$('modalCancel').onclick=closeModal;$('modalApply').onclick=()=>{if(modalCallback)modalCallback($('modalText').value);closeModal};$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+pushHistory();update();
+})();
+</script>
+</body>
+</html>

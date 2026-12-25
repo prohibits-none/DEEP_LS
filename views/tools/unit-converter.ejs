@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter · DeepLS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --gold: #d4af37;
+    --cream: #f4e7c5;
+    --muted: #aaa69d;
+    --panel: rgba(9,11,18,.85);
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--cream);
+    background:
+        radial-gradient(circle at 50% 12%,rgba(77,91,128,.35),transparent 38%),
+        linear-gradient(135deg,#090b12,#171827 55%,#090b12);
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size: 32px 32px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px clamp(20px,6vw,80px);
+    border-bottom: 1px solid rgba(212,175,55,.35);
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 1.55rem;
+    letter-spacing: .16em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+nav {
+    display: flex;
+    gap: 12px;
+}
+
+.nav-btn {
+    padding: 10px 18px;
+    border: 1px solid var(--gold);
+    color: var(--cream);
+    text-decoration: none;
+    letter-spacing: .08em;
+    transition: .2s;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    background: var(--gold);
+    color: #11131d;
+}
+
+main {
+    flex: 1;
+    width: min(1150px,100%);
+    margin: auto;
+    padding: clamp(35px,6vw,70px) 20px;
+}
+
+.heading {
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    font-size: .78rem;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: clamp(2.4rem,6vw,4rem);
+    margin-bottom: 12px;
+}
+
+.heading p {
+    max-width: 720px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* Main layout */
+
+.converter-layout {
+    display: grid;
+    grid-template-columns: 245px minmax(0,1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.categories,
+.converter {
+    background: rgba(9,11,18,.83);
+    border: 1px solid rgba(212,175,55,.4);
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+
+/* Categories */
+
+.categories {
+    padding: 20px;
+}
+
+.side-title {
+    color: var(--gold);
+    font-size: .78rem;
+    letter-spacing: .2em;
+    margin-bottom: 18px;
+}
+
+.category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.category {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #c7c1b4;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: .92rem;
+    transition: .2s;
+}
+
+.category:hover {
+    background: rgba(212,175,55,.08);
+    border-color: rgba(212,175,55,.3);
+    color: var(--cream);
+}
+
+.category.active {
+    background: rgba(212,175,55,.13);
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.category-icon {
+    font-size: 1.15rem;
+}
+
+/* Converter */
+
+.converter {
+    padding: clamp(18px,3vw,32px);
+}
+
+.converter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.converter-top h2 {
+    font-size: 1.5rem;
+}
+
+.live-label {
+    font-size: .7rem;
+    letter-spacing: .13em;
+    color: var(--gold);
+    border: 1px solid rgba(212,175,55,.4);
+    padding: 8px 12px;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    align-items: end;
+}
+
+.field label {
+    display: block;
+    color: var(--muted);
+    font-size: .78rem;
+    letter-spacing: .12em;
+    margin-bottom: 11px;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    height: 54px;
+    padding: 0 14px;
+    background: #141624;
+    border: 1px solid rgba(212,175,55,.35);
+    outline: none;
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--gold);
+}
+
+.field select option {
+    background: #141624;
+    color: var(--cream);
+}
+
+.swap-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.swap-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    background: rgba(212,175,55,.08);
+    color: var(--gold);
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: transform .35s,background .2s;
+}
+
+.swap-btn:hover {
+    transform: rotate(180deg);
+    background: rgba(212,175,55,.2);
+}
+
+.result-box {
+    margin-top: 26px;
+    padding: 27px;
+    border: 1px solid rgba(212,175,55,.45);
+    background:
+        radial-gradient(circle at 100% 0%,rgba(212,175,55,.1),transparent 55%),
+        #11131e;
+}
+
+.result-label {
+    color: var(--muted);
+    font-size: .75rem;
+    letter-spacing: .2em;
+}
+
+.result-value {
+    color: var(--gold);
+    font-size: clamp(1.8rem,5vw,3rem);
+    overflow-wrap: anywhere;
+    margin: 12px 0;
+    transition: opacity .15s;
+}
+
+.result-unit {
+    color: #c7c1b4;
+    font-size: .9rem;
+}
+
+.rate-info {
+    margin-top: 17px;
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+.rate-info strong {
+    color: var(--cream);
+}
+
+.currency-status {
+    display: none;
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid rgba(212,175,55,.3);
+    color: var(--muted);
+    font-size: .82rem;
+    line-height: 1.6;
+}
+
+.currency-status.error {
+    border-color: #a85b50;
+    color: #e6a397;
+}
+
+/* Extra information */
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.info-card {
+    padding: 20px;
+    background: rgba(9,11,18,.7);
+    border: 1px solid rgba(212,175,55,.3);
+}
+
+.info-card h3 {
+    color: var(--gold);
+    font-size: .78rem;
+    letter-spacing: .15em;
+    margin-bottom: 12px;
+}
+
+.info-card p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: .88rem;
+}
+
+.info-card strong {
+    color: var(--cream);
+}
+
+footer {
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid rgba(212,175,55,.25);
+    color: #8f8b83;
+    font-size: .85rem;
+}
+
+@media(max-width:800px) {
+    .converter-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .category-list {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .category {
+        justify-content: flex-start;
+        font-size: .8rem;
+        padding: 10px 7px;
+    }
+}
+
+@media(max-width:550px) {
+    header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav {
+        width: 100%;
+    }
+
+    nav a {
+        flex: 1;
+        text-align: center;
+        padding: 9px 5px;
+        font-size: .8rem;
+    }
+
+    .fields {
+        grid-template-columns: 1fr;
+    }
+
+    .category-list {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .converter-top h2 {
+        font-size: 1.2rem;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+    <a href="/" class="brand">DeepLS</a>
+
+    <nav>
+        <a href="/gamehub" class="nav-btn">Game Hub</a>
+        <a href="/toolshub" class="nav-btn">Tool Hub</a>
+        <a href="/profile" class="nav-btn">Profile</a>
+    </nav>
+</header>
+
+<main>
+
+<div class="heading">
+    <div class="eyebrow">Precision in every measurement</div>
+    <h1>Unit Converter</h1>
+    <p>
+        Convert measurements, scientific units, digital storage,
+        temperatures and worldwide currencies in one powerful tool.
+    </p>
+</div>
+
+<div class="converter-layout">
+
+<aside class="categories">
+
+    <h3 class="side-title">CONVERSION TYPES</h3>
+
+    <div class="category-list" id="categoryList"></div>
+
+</aside>
+
+<section class="converter">
+
+    <div class="converter-top">
+        <h2 id="categoryTitle">Length</h2>
+        <span class="live-label">PRECISION ENGINE</span>
+    </div>
+
+    <div class="fields">
+
+        <div class="field">
+            <label>FROM</label>
+            <input type="number" id="fromValue" value="1" step="any">
+            <select id="fromUnit"></select>
+        </div>
+
+        <div class="field">
+            <label>TO</label>
+            <input type="text" id="toValue" readonly>
+            <select id="toUnit"></select>
+        </div>
+
+    </div>
+
+    <div class="swap-container">
+        <button class="swap-btn" id="swapBtn" title="Swap units" type="button">⇅</button>
+    </div>
+
+    <div class="result-box">
+        <div class="result-label">CONVERSION RESULT</div>
+        <div class="result-value" id="resultValue">1</div>
+        <div class="result-unit" id="resultUnit">Meters</div>
+        <div class="rate-info" id="rateInfo">
+            Select your units to convert.
+        </div>
+    </div>
+
+    <div class="currency-status" id="currencyStatus"></div>
+
+</section>
+</div>
+
+<div class="bottom-grid">
+
+    <div class="info-card">
+        <h3>ABOUT THIS CONVERTER</h3>
+        <p>
+            Scientific conversions use standard mathematical
+            definitions. Currency conversions retrieve the latest
+            available reference rates from an external data source.
+        </p>
+    </div>
+
+    <div class="info-card">
+        <h3>CURRENCY DATA</h3>
+        <p id="currencyInfo">
+            Currency rates are loaded automatically when you
+            select the currency category. The published rate date
+            is displayed with the result.
+        </p>
+    </div>
+
+</div>
+
+</main>
+
+<footer>
+    © 2026 DeepLS · Measure Beyond Limits
+</footer>
+
+</div>
+
+<script>
+
+// ==========================================
+// UNIT DATABASE
+// Factors represent units in a common base.
+// ==========================================
+
+const units = {
+
+    length: {
+        title: "Length",
+        icon: "📏",
+        data: {
+            "Meter (m)": 1,
+            "Kilometer (km)": 1000,
+            "Centimeter (cm)": 0.01,
+            "Millimeter (mm)": 0.001,
+            "Micrometer (µm)": 1e-6,
+            "Nanometer (nm)": 1e-9,
+            "Mile (mi)": 1609.344,
+            "Yard (yd)": 0.9144,
+            "Foot (ft)": 0.3048,
+            "Inch (in)": 0.0254,
+            "Nautical mile (nmi)": 1852,
+            "Light year (ly)": 9.4607304725808e15,
+            "Astronomical unit (AU)": 149597870700,
+            "Parsec (pc)": 3.085677581491367e16
+        }
+    },
+
+    mass: {
+        title: "Mass / Weight",
+        icon: "⚖️",
+        data: {
+            "Kilogram (kg)": 1,
+            "Gram (g)": 0.001,
+            "Milligram (mg)": 1e-6,
+            "Microgram (µg)": 1e-9,
+            "Metric ton (t)": 1000,
+            "Pound (lb)": 0.45359237,
+            "Ounce (oz)": 0.028349523125,
+            "Stone (st)": 6.35029318,
+            "Carat (ct)": 0.0002,
+            "US short ton": 907.18474,
+            "UK long ton": 1016.0469088
+        }
+    },
+
+    temperature: {
+        title: "Temperature",
+        icon: "🌡️",
+        data: {
+            "Celsius (°C)": 1,
+            "Fahrenheit (°F)": 1,
+            "Kelvin (K)": 1,
+            "Rankine (°R)": 1
+        }
+    },
+
+    area: {
+        title: "Area",
+        icon: "📐",
+        data: {
+            "Square meter (m²)": 1,
+            "Square kilometer (km²)": 1e6,
+            "Square centimeter (cm²)": 0.0001,
+            "Square millimeter (mm²)": 1e-6,
+            "Hectare (ha)": 10000,
+            "Acre (ac)": 4046.8564224,
+            "Square mile (mi²)": 2589988.110336,
+            "Square yard (yd²)": 0.83612736,
+            "Square foot (ft²)": 0.09290304,
+            "Square inch (in²)": 0.00064516
+        }
+    },
+
+    volume: {
+        title: "Volume",
+        icon: "🧪",
+        data: {
+            "Liter (L)": 1,
+            "Milliliter (mL)": 0.001,
+            "Cubic meter (m³)": 1000,
+            "Cubic centimeter (cm³)": 0.001,
+            "Cubic millimeter (mm³)": 1e-6,
+            "US gallon": 3.785411784,
+            "US quart": 0.946352946,
+            "US pint": 0.473176473,
+            "US cup": 0.2365882365,
+            "US fluid ounce": 0.0295735295625,
+            "US tablespoon": 0.01478676478125,
+            "US teaspoon": 0.00492892159375,
+            "Imperial gallon": 4.54609,
+            "Imperial pint": 0.56826125
+        }
+    },
+
+    speed: {
+        title: "Speed",
+        icon: "🚀",
+        data: {
+            "Meter/second (m/s)": 1,
+            "Kilometer/hour (km/h)": 1/3.6,
+            "Mile/hour (mph)": 0.44704,
+            "Foot/second (ft/s)": 0.3048,
+            "Knot (kn)": 0.5144444444,
+            "Mach (at standard sea-level conditions)": 340.2933
+        }
+    },
+
+    time: {
+        title: "Time",
+        icon: "⏱️",
+        data: {
+            "Second (s)": 1,
+            "Millisecond (ms)": 0.001,
+            "Microsecond (µs)": 1e-6,
+            "Nanosecond (ns)": 1e-9,
+            "Minute (min)": 60,
+            "Hour (h)": 3600,
+            "Day (d)": 86400,
+            "Week": 604800,
+            "Julian year (365.25 days)": 31557600
+        }
+    },
+
+    data: {
+        title: "Digital Storage",
+        icon: "💾",
+        data: {
+            "Bit (b)": 1/8,
+            "Byte (B)": 1,
+            "Kilobyte (KB)": 1000,
+            "Megabyte (MB)": 1e6,
+            "Gigabyte (GB)": 1e9,
+            "Terabyte (TB)": 1e12,
+            "Petabyte (PB)": 1e15,
+            "Kibibyte (KiB)": 1024,
+            "Mebibyte (MiB)": 1048576,
+            "Gibibyte (GiB)": 1073741824,
+            "Tebibyte (TiB)": 1099511627776
+        }
+    },
+
+    energy: {
+        title: "Energy",
+        icon: "⚡",
+        data: {
+            "Joule (J)": 1,
+            "Kilojoule (kJ)": 1000,
+            "Calorie (cal)": 4.184,
+            "Kilocalorie (kcal)": 4184,
+            "Watt-hour (Wh)": 3600,
+            "Kilowatt-hour (kWh)": 3600000,
+            "Electronvolt (eV)": 1.602176634e-19,
+            "British thermal unit (BTU)": 1055.05585262,
+            "Foot-pound (ft·lbf)": 1.3558179483
+        }
+    },
+
+    power: {
+        title: "Power",
+        icon: "🔋",
+        data: {
+            "Watt (W)": 1,
+            "Kilowatt (kW)": 1000,
+            "Megawatt (MW)": 1e6,
+            "Horsepower (hp)": 745.6998716,
+            "Metric horsepower (PS)": 735.49875,
+            "Milliwatt (mW)": 0.001
+        }
+    },
+
+    pressure: {
+        title: "Pressure",
+        icon: "🌊",
+        data: {
+            "Pascal (Pa)": 1,
+            "Kilopascal (kPa)": 1000,
+            "Megapascal (MPa)": 1e6,
+            "Bar": 100000,
+            "Millibar (mbar)": 100,
+            "Atmosphere (atm)": 101325,
+            "Torr": 133.3223684,
+            "mmHg": 133.3223874,
+            "PSI": 6894.757293
+        }
+    },
+
+    frequency: {
+        title: "Frequency",
+        icon: "〰️",
+        data: {
+            "Hertz (Hz)": 1,
+            "Kilohertz (kHz)": 1000,
+            "Megahertz (MHz)": 1e6,
+            "Gigahertz (GHz)": 1e9,
+            "Terahertz (THz)": 1e12,
+            "RPM": 1/60
+        }
+    },
+
+    angle: {
+        title: "Angle",
+        icon: "📐",
+        data: {
+            "Degree (°)": 1,
+            "Radian (rad)": 180/Math.PI,
+            "Gradian (gon)": 0.9,
+            "Arcminute (′)": 1/60,
+            "Arcsecond (″)": 1/3600,
+            "Revolution": 360
+        }
+    },
+
+    force: {
+        title: "Force",
+        icon: "💪",
+        data: {
+            "Newton (N)": 1,
+            "Kilonewton (kN)": 1000,
+            "Dyne (dyn)": 1e-5,
+            "Pound-force (lbf)": 4.4482216153,
+            "Kilogram-force (kgf)": 9.80665
+        }
+    },
+
+    density: {
+        title: "Density",
+        icon: "🧊",
+        data: {
+            "Kilogram/m³ (kg/m³)": 1,
+            "Gram/cm³ (g/cm³)": 1000,
+            "Gram/mL (g/mL)": 1000,
+            "Kilogram/L (kg/L)": 1000,
+            "Pound/ft³ (lb/ft³)": 16.01846337,
+            "Pound/in³ (lb/in³)": 27679.90471
+        }
+    },
+
+    fuel: {
+        title: "Fuel Economy",
+        icon: "⛽",
+        data: {
+            "Kilometer/liter (km/L)": 1,
+            "Mile/gallon US (mpg US)": 0.4251437075,
+            "Mile/gallon UK (mpg UK)": 0.35400619,
+            "Liter/100 km (L/100km)": 1,
+            "Mile/liter (mi/L)": 0.6213711922
+        }
+    },
+
+    cooking: {
+        title: "Cooking Measurements",
+        icon: "🥣",
+        data: {
+            "Milliliter (mL)": 1,
+            "Liter (L)": 1000,
+            "US cup": 236.5882365,
+            "US tablespoon": 14.78676478,
+            "US teaspoon": 4.928921594,
+            "US fluid ounce": 29.57352956,
+            "Imperial cup": 284.130625,
+            "Imperial tablespoon": 17.758164,
+            "Imperial teaspoon": 5.919388
+        }
+    },
+
+    currency: {
+        title: "World Currency",
+        icon: "💱",
+        data: {}
+    }
+
+};
+
+// ==========================================
+// CATEGORY UI
+// ==========================================
+
+const categoryList = document.getElementById("categoryList");
+const categoryTitle = document.getElementById("categoryTitle");
+
+const fromUnit = document.getElementById("fromUnit");
+const toUnit = document.getElementById("toUnit");
+
+const fromValue = document.getElementById("fromValue");
+const toValue = document.getElementById("toValue");
+
+const resultValue = document.getElementById("resultValue");
+const resultUnit = document.getElementById("resultUnit");
+const rateInfo = document.getElementById("rateInfo");
+
+const currencyStatus = document.getElementById("currencyStatus");
+
+let currentCategory = "length";
+
+Object.keys(units).forEach(key => {
+
+    const button = document.createElement("button");
+
+    button.className = "category";
+    button.dataset.category = key;
+
+    const icon = document.createElement("span");
+    icon.className = "category-icon";
+    icon.textContent = units[key].icon;
+
+    const label = document.createElement("span");
+    label.textContent = units[key].title;
+
+    button.append(icon,label);
+
+    button.addEventListener("click", () => {
+        selectCategory(key);
+    });
+
+    categoryList.appendChild(button);
+});
+
+// ==========================================
+// UNIT DROPDOWNS
+// ==========================================
+
+function populateUnits() {
+
+    const names = Object.keys(units[currentCategory].data);
+
+    fromUnit.innerHTML = "";
+    toUnit.innerHTML = "";
+
+    names.forEach((name,index) => {
+
+        const first = document.createElement("option");
+        first.value = name;
+        first.textContent = name;
+
+        const second = document.createElement("option");
+        second.value = name;
+        second.textContent = name;
+
+        fromUnit.appendChild(first);
+        toUnit.appendChild(second);
+
+        if (index === 0) {
+            first.selected = true;
+        }
+
+        if (index === 1) {
+            second.selected = true;
+        }
+    });
+
+    if (names.length === 1) {
+        toUnit.value = names[0];
+    }
+}
+
+// ==========================================
+// CATEGORY SELECTOR
+// ==========================================
+
+function selectCategory(category) {
+
+    currentCategory = category;
+
+    document.querySelectorAll(".category").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.category === category
+        );
+    });
+
+    categoryTitle.textContent = units[category].title;
+
+    populateUnits();
+
+    currencyStatus.style.display = "none";
+
+    if (category === "currency") {
+        loadCurrencies();
+    } else {
+        convert();
+    }
+}
+
+// ==========================================
+// TEMPERATURE CONVERSION
+// ==========================================
+
+function convertTemperature(value,from,to) {
+
+    let celsius;
+
+    if (from.includes("Celsius")) {
+        celsius = value;
+    } else if (from.includes("Fahrenheit")) {
+        celsius = (value - 32) * 5/9;
+    } else if (from.includes("Kelvin")) {
+        celsius = value - 273.15;
+    } else {
+        celsius = (value - 491.67) * 5/9;
+    }
+
+    if (to.includes("Celsius")) return celsius;
+
+    if (to.includes("Fahrenheit")) {
+        return celsius * 9/5 + 32;
+    }
+
+    if (to.includes("Kelvin")) {
+        return celsius + 273.15;
+    }
+
+    return (celsius + 273.15) * 9/5;
+}
+
+// ==========================================
+// FUEL ECONOMY
+// Uses km/L internally.
+// ==========================================
+
+function convertFuel(value,from,to) {
+
+    let kmPerLiter;
+
+    if (from.includes("km/L")) {
+        kmPerLiter = value;
+    } else if (from.includes("mpg US")) {
+        kmPerLiter = value / 0.4251437075;
+    } else if (from.includes("mpg UK")) {
+        kmPerLiter = value / 0.35400619;
+    } else if (from.includes("mi/L")) {
+        kmPerLiter = value / 0.6213711922;
+    } else {
+        if (value === 0) return 0;
+        kmPerLiter = 100 / value;
+    }
+
+    if (to.includes("km/L")) return kmPerLiter;
+
+    if (to.includes("mpg US")) {
+        return kmPerLiter * 0.4251437075;
+    }
+
+    if (to.includes("mpg UK")) {
+        return kmPerLiter * 0.35400619;
+    }
+
+    if (to.includes("mi/L")) {
+        return kmPerLiter * 0.6213711922;
+    }
+
+    return kmPerLiter === 0 ? 0 : 100 / kmPerLiter;
+}
+
+// ==========================================
+// NORMAL CONVERSION
+// ==========================================
+
+function convert() {
+
+    if (currentCategory === "currency") {
+        convertCurrency();
+        return;
+    }
+
+    const value = Number(fromValue.value);
+
+    if (fromValue.value.trim() === "" || !Number.isFinite(value)) {
+        toValue.value = "";
+        resultValue.textContent = "Enter a valid number";
+        resultUnit.textContent = "";
+        return;
+    }
+
+    const from = fromUnit.value;
+    const to = toUnit.value;
+
+    let answer;
+
+    if (currentCategory === "temperature") {
+
+        answer = convertTemperature(value,from,to);
+
+    } else if (currentCategory === "fuel") {
+
+        answer = convertFuel(value,from,to);
+
+    } else {
+
+        const data = units[currentCategory].data;
+
+        const baseValue = value * data[from];
+
+        answer = baseValue / data[to];
+    }
+
+    displayResult(answer,to);
+}
+
+// ==========================================
+// RESULT DISPLAY
+// ==========================================
+
+function displayResult(answer,unit) {
+
+    if (!Number.isFinite(answer)) {
+        resultValue.textContent = "Invalid conversion";
+        toValue.value = "";
+        return;
+    }
+
+    const formatted = Number(answer.toPrecision(12));
+
+    const output = formatted.toLocaleString("en-US", {
+        maximumSignificantDigits: 12,
+        useGrouping: true
+    });
+
+    toValue.value = formatted;
+    resultValue.textContent = output;
+    resultUnit.textContent = unit;
+
+    rateInfo.textContent =
+        "Converted using standard unit definitions.";
+}
+
+// ==========================================
+// CURRENCY CONVERTER
+// API: Frankfurter
+// Reference rates sourced from the ECB.
+// ==========================================
+
+const API = "https://api.frankfurter.dev/v1";
+
+let currencyList = {};
+let currencyRates = {};
+let currencyDate = "";
+let currencyLoading = false;
+let currencyError = false;
+
+const commonCurrencies = {
+    USD: "United States Dollar",
+    INR: "Indian Rupee",
+    EUR: "Euro",
+    GBP: "British Pound",
+    JPY: "Japanese Yen",
+    AUD: "Australian Dollar",
+    CAD: "Canadian Dollar",
+    CHF: "Swiss Franc",
+    CNY: "Chinese Yuan",
+    AED: "UAE Dirham",
+    SAR: "Saudi Riyal",
+    SGD: "Singapore Dollar",
+    NZD: "New Zealand Dollar",
+    KRW: "South Korean Won",
+    RUB: "Russian Ruble",
+    BRL: "Brazilian Real",
+    ZAR: "South African Rand",
+    THB: "Thai Baht",
+    HKD: "Hong Kong Dollar",
+    MYR: "Malaysian Ringgit",
+    IDR: "Indonesian Rupiah",
+    TRY: "Turkish Lira",
+    MXN: "Mexican Peso",
+    SEK: "Swedish Krona",
+    NOK: "Norwegian Krone",
+    DKK: "Danish Krone"
+};
+
+function showCurrencyStatus(message,isError=false) {
+
+    currencyStatus.style.display = "block";
+    currencyStatus.classList.toggle("error",isError);
+    currencyStatus.textContent = message;
+}
+
+// Load available currency names.
+
+async function loadCurrencies() {
+
+    if (currencyLoading) return;
+
+    if (Object.keys(currencyList).length > 0) {
+        if (!currencyError) {
+            convertCurrency();
+            return;
+        }
+    }
+
+    currencyLoading = true;
+
+    showCurrencyStatus("Loading available currency codes...");
+
+    try {
+
+        const response = await fetch(API + "/currencies");
+
+        if (!response.ok) {
+            throw new Error("Currency list unavailable");
+        }
+
+        currencyList = await response.json();
+
+        const currencies = Object.keys(currencyList).sort();
+
+        fromUnit.innerHTML = "";
+        toUnit.innerHTML = "";
+
+        currencies.forEach(code => {
+
+            const name = currencyList[code];
+
+            const first = document.createElement("option");
+            first.value = code;
+            first.textContent = code + " — " + name;
+
+            const second = document.createElement("option");
+            second.value = code;
+            second.textContent = code + " — " + name;
+
+            fromUnit.appendChild(first);
+            toUnit.appendChild(second);
+        });
+
+        fromUnit.value = "USD";
+        toUnit.value = "INR";
+
+        currencyError = false;
+
+        await fetchCurrencyRates();
+
+    } catch(error) {
+
+        currencyError = true;
+
+        showCurrencyStatus(
+            "Unable to load currencies. Check your internet connection and try again.",
+            true
+        );
+
+    } finally {
+        currencyLoading = false;
+    }
+}
+
+// Load latest reference rates for selected base currency.
+
+async function fetchCurrencyRates() {
+
+    const base = fromUnit.value;
+
+    if (!base || !toUnit.value) return;
+
+    showCurrencyStatus("Fetching latest available reference rates...");
+
+    try {
+
+        const response = await fetch(
+            API + "/latest?base=" + encodeURIComponent(base)
+        );
+
+        if (!response.ok) {
+            throw new Error("Exchange-rate request failed");
+        }
+
+        const data = await response.json();
+
+        if (!data.rates) {
+            throw new Error("No exchange rates returned");
+        }
+
+        currencyRates = data.rates;
+        currencyRates[base] = 1;
+
+        currencyDate = data.date;
+
+        currencyError = false;
+
+        currencyStatus.classList.remove("error");
+
+        showCurrencyStatus(
+            "Reference rates loaded successfully. Rate date: " + currencyDate +
+            ". Source: European Central Bank reference data. " +
+            "Rates are updated according to the provider's publication schedule."
+        );
+
+        convertCurrency();
+
+    } catch(error) {
+
+        currencyError = true;
+
+        showCurrencyStatus(
+            "Could not retrieve exchange rates. Please check your connection or try again later.",
+            true
+        );
+
+        resultValue.textContent = "Rate unavailable";
+        toValue.value = "";
+    }
+}
+
+// Convert selected currency.
+
+function convertCurrency() {
+
+    if (currencyError || !currencyRates) return;
+
+    const value = Number(fromValue.value);
+    const from = fromUnit.value;
+    const to = toUnit.value;
+
+    if (fromValue.value.trim() === "" || !Number.isFinite(value)) {
+        toValue.value = "";
+        resultValue.textContent = "Enter a valid amount";
+        return;
+    }
+
+    const rate = currencyRates[to];
+
+    if (rate === undefined) {
+        toValue.value = "";
+        resultValue.textContent = "Rate unavailable";
+        return;
+    }
+
+    const answer = value * rate;
+
+    displayResult(answer,to);
+
+    rateInfo.textContent =
+        "1 " + from + " = " +
+        Number(rate.toPrecision(10)).toLocaleString("en-US") +
+        " " + to + " | Reference date: " + currencyDate;
+}
+
+// ==========================================
+// AUTO REFRESH CURRENCY DATA
+// ==========================================
+
+// Refresh periodically while the currency category is active.
+// The source may still publish only on working days.
+
+let refreshTimer = null;
+
+function startCurrencyRefresh() {
+
+    clearInterval(refreshTimer);
+
+    refreshTimer = setInterval(() => {
+
+        if (
+            currentCategory === "currency" &&
+            document.visibilityState === "visible"
+        ) {
+            fetchCurrencyRates();
+        }
+
+    },30 * 60 * 1000);
+}
+
+document.addEventListener("visibilitychange", () => {
+
+    if (
+        document.visibilityState === "visible" &&
+        currentCategory === "currency" &&
+        !currencyLoading
+    ) {
+        fetchCurrencyRates();
+    }
+
+});
+
+// ==========================================
+// SWAP UNITS
+// ==========================================
+
+document.getElementById("swapBtn").addEventListener("click", async () => {
+
+    const oldFrom = fromUnit.value;
+    const oldTo = toUnit.value;
+
+    const oldValue = fromValue.value;
+
+    fromUnit.value = oldTo;
+    toUnit.value = oldFrom;
+
+    if (currentCategory === "currency") {
+        await fetchCurrencyRates();
+    }
+
+    fromValue.value = toValue.value || oldValue;
+
+    convert();
+});
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
+fromValue.addEventListener("input",convert);
+
+toUnit.addEventListener("change",() => {
+
+    if (currentCategory === "currency") {
+        convertCurrency();
+    } else {
+        convert();
+    }
+
+});
+
+fromUnit.addEventListener("change",() => {
+
+    if (currentCategory === "currency") {
+        fetchCurrencyRates();
+    } else {
+        convert();
+    }
+
+});
+
+// ==========================================
+// INITIALIZE
+// ==========================================
+
+selectCategory("length");
+
+startCurrencyRefresh();
+
+</script>
+
+</body>
+</html>

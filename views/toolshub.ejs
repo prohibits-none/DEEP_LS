@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools Hub · DeepLS</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav { display: flex; gap: 12px; }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible { background: #d4af37; color: #11131d; }
+
+        .button.primary { background: #d4af37; color: #11131d; font-weight: bold; }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p { max-width: 720px; color: #cbc7bd; line-height: 1.6; }
+
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .tool-card {
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 28px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .tool-card:hover,
+        .tool-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+
+        .tool-icon {
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            margin-bottom: 22px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            color: #d4af37;
+            font-size: 1.8rem;
+            background: #171827;
+        }
+
+        .tool-number { color: #d4af37; font-size: .78rem; letter-spacing: .16em; }
+
+        .tool-card h2 {
+            margin: 18px 0 10px;
+            font-size: clamp(1.45rem, 3vw, 2rem);
+            line-height: 1;
+        }
+
+        .tool-card p { color: #cbc7bd; line-height: 1.55; font-size: .95rem; }
+
+        .tool-link {
+            margin-top: 24px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) { .tool-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        @media (max-width: 700px) {
+            header { flex-direction: column; gap: 18px; }
+            nav { width: 100%; }
+            nav .button { flex: 1; text-align: center; }
+        }
+
+        @media (max-width: 500px) { .tool-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a class="brand" href="/">DeepLS</a>
+            <nav aria-label="Main navigation">
+                <a class="button" href="/gamehub">Game Hub</a>
+                <a class="button primary" href="/toolshub">Tools Hub</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="toolshub-title">
+                <p class="eyebrow">Your digital workbench</p>
+                <h1 id="toolshub-title">Tools Hub</h1>
+                <p>Choose a utility for everyday tasks. Each tool opens a focused workspace built for speed, clarity, and effortless results.</p>
+            </section>
+
+            <p class="section-heading">Select a tool</p>
+
+            <section class="tool-grid" aria-label="Available tools">
+                <a class="tool-card" href="/toolshub/calculator">
+                    <div><span class="tool-icon" aria-hidden="true">＋</span><span class="tool-number">01 / MATH</span><h2>Calculator</h2><p>Perform everyday calculations with a clean, focused interface.</p></div>
+                    <span class="tool-link">Open Calculator →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/unit-converter">
+                    <div><span class="tool-icon" aria-hidden="true">⇄</span><span class="tool-number">02 / CONVERT</span><h2>Unit Converter</h2><p>Convert length, weight, temperature, and more in seconds.</p></div>
+                    <span class="tool-link">Open Converter →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/password-generator">
+                    <div><span class="tool-icon" aria-hidden="true">⌘</span><span class="tool-number">03 / SECURITY</span><h2>Password Generator</h2><p>Create strong, randomized passwords for safer accounts.</p></div>
+                    <span class="tool-link">Generate Password →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/qr-generator">
+                    <div><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-number">04 / CODE</span><h2>QR Generator</h2><p>Turn links or text into ready-to-share QR codes.</p></div>
+                    <span class="tool-link">Create QR Code →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/text-tools">
+                    <div><span class="tool-icon" aria-hidden="true">Aa</span><span class="tool-number">05 / TEXT</span><h2>Text Tools</h2><p>Count, clean, format, and transform text instantly.</p></div>
+                    <span class="tool-link">Open Text Tools →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/color-picker">
+                    <div><span class="tool-icon" aria-hidden="true">◉</span><span class="tool-number">06 / DESIGN</span><h2>Color Picker</h2><p>Explore colors and copy useful HEX, RGB, and HSL values.</p></div>
+                    <span class="tool-link">Pick a Color →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/timer">
+                    <div><span class="tool-icon" aria-hidden="true">◷</span><span class="tool-number">07 / TIME</span><h2>Timer</h2><p>Stay on track with a simple countdown timer.</p></div>
+                    <span class="tool-link">Start Timer →</span>
+                </a>
+                
+                <a class="tool-card" href="/toolshub/date-calculator">
+                    <div><span class="tool-icon" aria-hidden="true">⌑</span><span class="tool-number">09 / DATE</span><h2>Date Calculator</h2><p>Find differences between dates and calculate future dates.</p></div>
+                    <span class="tool-link">Calculate Dates →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/json-formatter">
+                    <div><span class="tool-icon" aria-hidden="true">{ }</span><span class="tool-number">10 / DEVELOPER</span><h2>JSON Formatter</h2><p>Format, validate, and organize JSON data with ease.</p></div>
+                    <span class="tool-link">Format JSON →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/base64-encoder">
+                    <div><span class="tool-icon" aria-hidden="true">64</span><span class="tool-number">11 / ENCODE</span><h2>Base64 Encoder</h2><p>Encode or decode text in a fast, private workspace.</p></div>
+                    <span class="tool-link">Encode Text →</span>
+                </a>
+                <a class="tool-card" href="/toolshub/image-tools">
+                    <div><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-number">12 / MEDIA</span><h2>Image Tools</h2><p>Resize, compress, and prepare images for any project.</p></div>
+                    <span class="tool-link">Open Image Tools →</span>
+                </a>
+            </section>
+        </main>
+
+        <footer>© 2026 Tools Hub · Make every task simpler</footer>
+    </div>
+</body>
+</html>

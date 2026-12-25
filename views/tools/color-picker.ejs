@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b12">
+    <title>Color Picker — Space Shoot</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --gold: #d4af37;
+            --cream: #f4e7c5;
+            --muted: #cbc7bd;
+            --dark: #090b12;
+            --panel: rgba(9, 11, 18, .82);
+            --border: rgba(212, 175, 55, .45);
+            --selected: #d4af37;
+        }
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--cream);
+            background: radial-gradient(circle at 50% 15%, rgba(77,91,128,.35), transparent 35%), linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212,175,55,.35);
+            background: rgba(9,11,18,.55);
+            backdrop-filter: blur(12px);
+        }
+        .brand { color: var(--gold); font-size: clamp(1.25rem,3vw,1.65rem); letter-spacing:.16em; text-transform:uppercase; text-decoration:none; }
+        nav { display:flex; gap:12px; }
+        .button, button {
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            padding:10px 18px;
+            border:1px solid var(--gold);
+            color:var(--cream);
+            background:transparent;
+            font:inherit;
+            letter-spacing:.08em;
+            text-decoration:none;
+            cursor:pointer;
+            transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+        }
+        .button:hover,.button:focus-visible,button:hover,button:focus-visible { background:var(--gold); color:#11131d; }
+        button:active { transform:scale(.98); }
+        .button.primary,.primary { background:var(--gold); color:#11131d; font-weight:bold; }
+        main { flex:1; width:min(1180px,100%); margin:0 auto; padding:clamp(38px,7vw,72px) 20px; }
+        .intro { margin-bottom:28px; }
+        .eyebrow { margin-bottom:10px; color:var(--gold); letter-spacing:.28em; text-transform:uppercase; font-size:.82rem; }
+        h1 { margin-bottom:12px; font-size:clamp(2.4rem,7vw,4.5rem); line-height:1; letter-spacing:.04em; }
+        .intro p { max-width:750px; color:var(--muted); line-height:1.6; }
+        .picker-shell {
+            display:grid;
+            grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);
+            border:1px solid var(--border);
+            background:var(--panel);
+            box-shadow:0 24px 70px rgba(0,0,0,.45);
+            overflow:hidden;
+        }
+        .visual-panel { padding:clamp(22px,4vw,38px); border-right:1px solid var(--border); }
+        .color-stage {
+            position:relative;
+            height:clamp(310px,42vw,470px);
+            border:1px solid var(--border);
+            background:#d4af37;
+            overflow:hidden;
+            cursor:crosshair;
+            touch-action:none;
+        }
+        .color-stage::before { content:""; position:absolute; inset:0; background:linear-gradient(to right,#fff,transparent); }
+        .color-stage::after { content:""; position:absolute; inset:0; background:linear-gradient(to bottom,transparent,#000); }
+        .picker-dot { position:absolute; z-index:2; width:22px; height:22px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #111,0 2px 8px #000; transform:translate(-50%,-50%); pointer-events:none; }
+        .stage-tools { display:flex; gap:12px; margin-top:16px; }
+        .stage-tools button { flex:1; }
+        .controls-panel { padding:clamp(22px,4vw,38px); }
+        .color-preview { display:flex; align-items:center; gap:18px; padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid rgba(212,175,55,.25); }
+        .preview-swatch { width:82px; height:82px; flex:none; border:1px solid var(--border); background:#d4af37; box-shadow:inset 0 0 0 5px rgba(255,255,255,.08); }
+        .preview-name { color:var(--gold); font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; }
+        .preview-hex { display:block; margin-top:6px; font-size:clamp(1.7rem,4vw,2.35rem); letter-spacing:.06em; }
+        .control-group { margin-bottom:22px; }
+        .control-label { display:flex; justify-content:space-between; margin-bottom:9px; color:var(--muted); font-size:.82rem; letter-spacing:.12em; text-transform:uppercase; }
+        .control-label output { color:var(--gold); }
+        input[type="range"] { width:100%; height:8px; appearance:none; border-radius:0; background:linear-gradient(to right,#000,#d4af37); cursor:pointer; }
+        input[type="range"]::-webkit-slider-thumb { appearance:none; width:20px; height:20px; border:3px solid #fff; border-radius:50%; background:#11131d; box-shadow:0 0 0 1px var(--gold); }
+        input[type="range"]::-moz-range-thumb { width:14px; height:14px; border:3px solid #fff; border-radius:50%; background:#11131d; box-shadow:0 0 0 1px var(--gold); }
+        .hue-range { background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)!important; }
+        .alpha-range { background:linear-gradient(to right,transparent,#d4af37),linear-gradient(45deg,#444 25%,transparent 25%,transparent 75%,#444 75%),linear-gradient(45deg,#444 25%,#222 25%,#222 75%,#444 75%)!important; background-size:100% 100%,12px 12px,12px 12px!important; background-position:0 0,0 0,6px 6px!important; }
+        .format-tabs { display:flex; margin-bottom:14px; border-bottom:1px solid rgba(212,175,55,.25); }
+        .format-tab { flex:1; padding:10px 6px; border:0; border-bottom:2px solid transparent; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; font-size:.72rem; }
+        .format-tab.active { border-bottom-color:var(--gold); color:var(--gold); background:transparent; }
+        .value-row { display:flex; gap:10px; }
+        .value-row input { width:100%; min-width:0; padding:12px 14px; border:1px solid var(--border); background:#090b12; color:var(--cream); font:inherit; font-size:1rem; outline:none; }
+        .value-row input:focus { border-color:var(--gold); box-shadow:0 0 0 2px rgba(212,175,55,.12); }
+        .copy-button { min-width:90px; }
+        .quick-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:24px; }
+        .quick-actions button { padding:10px 8px; font-size:.75rem; }
+        .section { margin-top:54px; }
+        .section-heading { margin-bottom:22px; color:var(--gold); letter-spacing:.22em; text-transform:uppercase; font-size:.82rem; }
+        .panel { padding:clamp(20px,4vw,32px); border:1px solid var(--border); background:var(--panel); }
+        .palette-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+        .swatch-card { border:1px solid rgba(212,175,55,.25); background:#090b12; cursor:pointer; transition:transform .2s ease,border-color .2s ease; }
+        .swatch-card:hover { transform:translateY(-4px); border-color:var(--gold); }
+        .swatch-color { height:86px; }
+        .swatch-label { display:block; padding:10px 7px; text-align:center; color:var(--muted); font-size:.72rem; letter-spacing:.06em; }
+        .harmony-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+        .harmony-color { height:105px; border:1px solid rgba(212,175,55,.25); cursor:pointer; }
+        .harmony-label { display:block; margin-top:8px; color:var(--muted); text-align:center; font-size:.72rem; }
+        .info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+        .info-card { padding:20px; border:1px solid rgba(212,175,55,.25); background:rgba(9,11,18,.55); }
+        .info-card h3 { margin-bottom:10px; color:var(--gold); font-size:.78rem; letter-spacing:.15em; text-transform:uppercase; }
+        .info-card p { color:var(--muted); line-height:1.55; }
+        .contrast-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid rgba(212,175,55,.18); }
+        .contrast-row:last-child { border:0; }
+        .contrast-sample { padding:12px 16px; border:1px solid rgba(255,255,255,.15); }
+        .contrast-score { color:var(--gold); font-size:1.25rem; }
+        .badge { display:inline-block; margin-left:8px; padding:3px 7px; border:1px solid var(--gold); color:var(--gold); font-size:.68rem; text-transform:uppercase; }
+        .recent-grid { display:grid; grid-template-columns:repeat(10,1fr); gap:8px; }
+        .recent-swatch { aspect-ratio:1; border:1px solid rgba(212,175,55,.25); cursor:pointer; }
+        .toast { position:fixed; z-index:20; right:24px; bottom:24px; padding:13px 18px; border:1px solid var(--gold); background:#11131d; color:var(--cream); box-shadow:0 12px 35px #000; opacity:0; transform:translateY(12px); pointer-events:none; transition:.25s ease; }
+        .toast.show { opacity:1; transform:translateY(0); }
+        footer { padding:18px 20px; border-top:1px solid rgba(212,175,55,.25); color:#8f8b83; text-align:center; font-size:.85rem; }
+        @media(max-width:900px){ .picker-shell{grid-template-columns:1fr;} .visual-panel{border-right:0;border-bottom:1px solid var(--border);} .palette-grid{grid-template-columns:repeat(3,1fr);} .harmony-grid{grid-template-columns:repeat(5,1fr);} .info-grid{grid-template-columns:1fr;} }
+        @media(max-width:700px){ header{flex-direction:column;gap:18px;} nav{width:100%;} nav .button{flex:1;text-align:center;} .quick-actions{grid-template-columns:1fr;} .harmony-grid{grid-template-columns:repeat(3,1fr);} .recent-grid{grid-template-columns:repeat(5,1fr);} }
+        @media(max-width:500px){ .palette-grid{grid-template-columns:repeat(2,1fr);} .stage-tools{flex-direction:column;} .color-preview{align-items:flex-start;} .preview-swatch{width:68px;height:68px;} }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <a class="brand" href="/">Space Shoot</a>
+        <nav aria-label="Primary navigation">
+            <a class="button" href="/">Home</a>
+            <a class="button primary" href="/tools/color-picker">Color Picker</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="intro">
+            <p class="eyebrow">Creative Utility</p>
+            <h1>Color Picker</h1>
+            <p>Choose, refine, and copy colors with a simple visual picker. Every value updates instantly, so you can move from inspiration to your project without friction.</p>
+        </section>
+
+        <section class="picker-shell" aria-label="Interactive color picker">
+            <div class="visual-panel">
+                <div id="colorStage" class="color-stage" role="application" aria-label="Saturation and brightness color field" tabindex="0">
+                    <span id="pickerDot" class="picker-dot"></span>
+                </div>
+                <div class="stage-tools">
+                    <button id="eyedropperButton" type="button">Eyedropper</button>
+                    <button id="randomButton" type="button">Random Color</button>
+                </div>
+            </div>
+
+            <div class="controls-panel">
+                <div class="color-preview">
+                    <div id="previewSwatch" class="preview-swatch"></div>
+                    <div>
+                        <span class="preview-name">Selected color</span>
+                        <strong id="previewHex" class="preview-hex">#D4AF37</strong>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="hueRange"><span>Hue</span><output id="hueOutput">45°</output></label>
+                    <input id="hueRange" class="hue-range" type="range" min="0" max="360" value="45">
+                </div>
+                <div class="control-group">
+                    <label class="control-label" for="alphaRange"><span>Opacity</span><output id="alphaOutput">100%</output></label>
+                    <input id="alphaRange" class="alpha-range" type="range" min="0" max="100" value="100">
+                </div>
+
+                <div class="format-tabs" role="tablist" aria-label="Color format">
+                    <button class="format-tab active" data-format="HEX" role="tab">HEX</button>
+                    <button class="format-tab" data-format="RGB" role="tab">RGB</button>
+                    <button class="format-tab" data-format="HSL" role="tab">HSL</button>
+                </div>
+                <div class="value-row">
+                    <input id="colorValue" type="text" value="#D4AF37" aria-label="Color value" spellcheck="false">
+                    <button id="copyButton" class="copy-button primary" type="button">Copy</button>
+                </div>
+
+                <div class="quick-actions">
+                    <button id="invertButton" type="button">Invert</button>
+                    <button id="lighterButton" type="button">Lighter</button>
+                    <button id="darkerButton" type="button">Darker</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Curated Palette</h2>
+            <div class="panel palette-grid" id="paletteGrid"></div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Color Harmonies</h2>
+            <div class="panel harmony-grid" id="harmonyGrid"></div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Contrast & Readability</h2>
+            <div class="panel">
+                <div class="contrast-row">
+                    <div id="darkSample" class="contrast-sample">Sample text on dark</div>
+                    <div><span id="darkRatio" class="contrast-score">—</span><span id="darkBadge" class="badge">—</span></div>
+                </div>
+                <div class="contrast-row">
+                    <div id="lightSample" class="contrast-sample">Sample text on light</div>
+                    <div><span id="lightRatio" class="contrast-score">—</span><span id="lightBadge" class="badge">—</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Color Details</h2>
+            <div class="info-grid">
+                <article class="info-card"><h3>RGB</h3><p id="rgbDetails">—</p></article>
+                <article class="info-card"><h3>HSL</h3><p id="hslDetails">—</p></article>
+                <article class="info-card"><h3>CMYK</h3><p id="cmykDetails">—</p></article>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-heading">Recent Colors</h2>
+            <div class="panel recent-grid" id="recentGrid"></div>
+        </section>
+    </main>
+
+    <footer>Space Shoot · A thoughtful tool for colorful ideas</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+<script>
+(() => {
+    const stage = document.getElementById('colorStage');
+    const dot = document.getElementById('pickerDot');
+    const hueRange = document.getElementById('hueRange');
+    const alphaRange = document.getElementById('alphaRange');
+    const hueOutput = document.getElementById('hueOutput');
+    const alphaOutput = document.getElementById('alphaOutput');
+    const valueInput = document.getElementById('colorValue');
+    const previewHex = document.getElementById('previewHex');
+    const previewSwatch = document.getElementById('previewSwatch');
+    const toast = document.getElementById('toast');
+    let hue = 45, saturation = 69, lightness = 53, alpha = 100, format = 'HEX';
+    let recent = JSON.parse(localStorage.getItem('spaceShootRecentColors') || '[]');
+
+    const clamp = (n,min=0,max=255) => Math.max(min,Math.min(max,n));
+    const pad = n => Math.round(n).toString(16).padStart(2,'0').toUpperColor;
+
+    function hslToRgb(h,s,l) {
+        s/=100; l/=100;
+        const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+        let r=0,g=0,b=0;
+        if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;} else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+        return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+    }
+    function rgbToHsl(r,g,b) {
+        r/=255;g/=255;b/=255;
+        const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+        let h=0,s=0,l=(max+min)/2;
+        if(d){s=d/(1-Math.abs(2*l-1)); switch(max){case r:h=60*(((g-b)/d)%6);break;case g:h=60*((b-r)/d+2);break;default:h=60*((r-g)/d+4);}}
+        if(h<0)h+=360;
+        return [h,s*100,l*100];
+    }
+    function rgbToHex(r,g,b) { return '#' + [r,g,b].map(v=>clamp(v).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+    function hexToRgb(hex) {
+        hex=hex.trim().replace(/^#/,'');
+        if(hex.length===3) hex=hex.split('').map(x=>x+x).join('');
+        if(hex.length!==6 || !/^[0-9a-f]+$/i.test(hex)) return null;
+        return [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+    }
+    function rgbString() { const [r,g,b]=hslToRgb(hue,saturation,lightness); return `rgb(${r}, ${g}, ${b})`; }
+    function hslString() { return `hsl(${Math.round(hue)}, ${Math.round(saturation)}%, ${Math.round(lightness)}%)`; }
+    function hexString() { return rgbToHex(...hslToRgb(hue,saturation,lightness)); }
+    function rgbaString() { const [r,g,b]=hslToRgb(hue,saturation,lightness); return `rgba(${r}, ${g}, ${b}, ${(alpha/100).toFixed(2)})`; }
+    function setFromHex(hex) {
+        const rgb=hexToRgb(hex); if(!rgb)return false;
+        [hue,saturation,lightness]=rgbToHsl(...rgb); alpha=100; return true;
+    }
+    function updateStage() {
+        stage.style.background=`hsl(${hue},100%,50%)`;
+        dot.style.left=saturation+'%'; dot.style.top=(100-lightness)+'%';
+        hueRange.value=Math.round(hue); hueOutput.value=Math.round(hue)+'°';
+        alphaRange.value=alpha; alphaOutput.value=alpha+'%';
+        const hex=hexString();
+        previewHex.textContent=hex; previewSwatch.style.background=rgbaString();
+        stage.setAttribute('aria-label',`Color ${hex}, saturation ${Math.round(saturation)}%, brightness ${Math.round(lightness)}%`);
+        updateValue(); updateDetails(); updateHarmony(); updateContrast();
+    }
+    function updateValue() {
+        const values={HEX:alpha<100?hexString()+Math.round(alpha*2.55).toString(16).padStart(2,'0').toUpperCase():hexString(),RGB:alpha<100?rgbaString():rgbString(),HSL:alpha<100?`hsla(${Math.round(hue)}, ${Math.round(saturation)}%, ${Math.round(lightness)}%, ${(alpha/100).toFixed(2)})`:hslString()};
+        valueInput.value=values[format];
+    }
+    function updateDetails() {
+        const [r,g,b]=hslToRgb(hue,saturation,lightness);
+        document.getElementById('rgbDetails').textContent=`R ${r} · G ${g} · B ${b}`;
+        document.getElementById('hslDetails').textContent=`H ${Math.round(hue)}° · S ${Math.round(saturation)}% · L ${Math.round(lightness)}%`;
+        const k=1-Math.max(r,g,b)/255,c=255===Math.max(r,g,b)?0:(1-r/255-k)/(1-k||1),m=255===Math.max(r,g,b)?0:(1-g/255-k)/(1-k||1),y=255===Math.max(r,g,b)?0:(1-b/255-k)/(1-k||1);
+        document.getElementById('cmykDetails').textContent=`C ${Math.round(c*100)}% · M ${Math.round(m*100)}% · Y ${Math.round(y*100)}% · K ${Math.round(k*100)}%`;
+    }
+    function luminance(rgb){ return rgb.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0); }
+    function contrastRatio(a,b){ const x=luminance(a),y=luminance(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+    function updateContrast(){
+        const rgb=hslToRgb(hue,saturation,lightness), dark=[9,11,18], light=[244,231,197];
+        const dr=contrastRatio(rgb,dark),lr=contrastRatio(rgb,light);
+        const set=(ratioId,badgeId,sampleId,ratio,bg,fg)=>{document.getElementById(ratioId).textContent=ratio.toFixed(2)+':1';document.getElementById(badgeId).textContent=ratio>=7?'AAA':ratio>=4.5?'AA':'Fail';document.getElementById(sampleId).style.background=`rgb(${bg})`;document.getElementById(sampleId).style.color=`rgb(${fg})`;};
+        set('darkRatio','darkBadge','darkSample',dr,dark,rgb); set('lightRatio','lightBadge','lightSample',lr,light,rgb);
+    }
+    function updateHarmony(){
+        const grid=document.getElementById('harmonyGrid'); const offsets=[-30,-15,0,15,30];
+        grid.innerHTML=offsets.map((o,i)=>{const h=(hue+o+360)%360,hex=rgbToHex(...hslToRgb(h,saturation,lightness));return `<div><div class="harmony-color" data-color="${hex}" style="background:${hex}" title="Select ${hex}"></div><span class="harmony-label">${i===2?'Selected':o<0?o+'°':'+'+o+'°'}</span></div>`;}).join('');
+    }
+    function renderPalette(){
+        const colors=['#D4AF37','#F4E7C5','#090B12','#171827','#4D5B80','#CBC7BD','#8F8B83','#B98B2F','#E8D49A','#31415A','#6D5E3E','#D9D3C7'];
+        document.getElementById('paletteGrid').innerHTML=colors.map(c=>`<div class="swatch-card" data-color="${c}"><div class="swatch-color" style="background:${c}"></div><span class="swatch-label">${c}</span></div>`).join('');
+    }
+    function renderRecent(){
+        const grid=document.getElementById('recentGrid');
+        grid.innerHTML=recent.length?recent.map(c=>`<div class="recent-swatch" data-color="${c}" style="background:${c}" title="Select ${c}"></div>`).join(''): '<p style="grid-column:1/-1;color:#cbc7bd">Your selected colors will appear here.</p>';
+    }
+    function addRecent(){
+        const hex=hexString(); recent=[hex,...recent.filter(c=>c!==hex)].slice(0,10); localStorage.setItem('spaceShootRecentColors',JSON.stringify(recent)); renderRecent();
+    }
+    function selectHex(hex){ if(setFromHex(hex)){updateStage();addRecent();showToast('Color selected');} }
+    function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('show'),1800);}
+    async function copyValue(){
+        const text=valueInput.value;
+        try{await navigator.clipboard.writeText(text);}catch(e){valueInput.select();document.execCommand('copy');}
+        addRecent(); showToast('Copied '+text);
+    }
+    function setStagePosition(e){
+        const rect=stage.getBoundingClientRect(),x=clamp(e.clientX-rect.left,0,rect.width),y=clamp(e.clientY-rect.top,0,rect.height);
+        saturation=Math.round(x/rect.width*100); lightness=Math.round(100-y/rect.height*100); updateStage();
+    }
+    stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);setStagePosition(e);});
+    stage.addEventListener('pointermove',e=>{if(stage.hasPointerCapture(e.pointerId))setStagePosition(e);});
+    stage.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventPreventDefault();if(e.key==='ArrowLeft')saturation=Math.max(0,saturation-2);if(e.key==='ArrowRight')saturation=Math.min(100,saturation+2);if(e.key==='ArrowUp')lightness=Math.min(100,lightness+2);if(e.key==='ArrowDown')lightness=Math.max(0,lightness-2);updateStage();});
+    hueRange.addEventListener('input',()=>{hue=+hueRange.value;updateStage();});
+    alphaRange.addEventListener('input',()=>{alpha=+alphaRange.value;updateStage();});
+    document.querySelectorAll('.format-tab').forEach(tab=>tab.addEventListener('click',()=>{format=tab.dataset.format;document.querySelectorAll('.format-tab').forEach(t=>t.classList.toggle('active',t===tab));updateValue();}));
+    valueInput.addEventListener('change',()=>{const rgb=hexToRgb(valueInput.value);if(rgb){setFromHex(valueInput.value);updateStage();addRecent();}else{updateValue();showToast('Enter a valid HEX color');}});
+    document.getElementById('copyButton').addEventListener('click',copyValue);
+    document.getElementById('randomButton').addEventListener('click',()=>{hue=Math.random()*360;saturation=45+Math.random()*55;lightness=35+Math.random()*40;updateStage();addRecent();});
+    document.getElementById('invertButton').addEventListener('click',()=>{const [r,g,b]=hslToRgb(hue,saturation,lightness);setFromHex(rgbToHex(255-r,255-g,255-b));updateStage();});
+    document.getElementById('lighterButton').addEventListener('click',()=>{lightness=Math.min(100,lightness+10);updateStage();});
+    document.getElementById('darkerButton').addEventListener('click',()=>{lightness=Math.max(0,lightness-10);updateStage();});
+    document.getElementById('eyedropperButton').addEventListener('click',async()=>{if(!window.EyeDropper){showToast('Eyedropper is not supported here');return;}try{const result=await new EyeDropper().open();selectHex(result.sRGBHex);}catch(e){}});
+    document.addEventListener('click',e=>{const target=e.target.closest('[data-color]');if(target)selectHex(target.dataset.color);});
+    renderPalette();renderRecent();updateStage();
+})();
+</script>
+</body>
+</html>

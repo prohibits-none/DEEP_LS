@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe | DeepLS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --gold: #d4af37;
+    --cream: #f4e7c5;
+    --muted: #cbc7bd;
+    --dark: #090b12;
+    --panel: rgba(9,11,18,.85);
+    --blue: #69c9ff;
+    --red: #ed7777;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--cream);
+    background:
+        radial-gradient(circle at 50% 15%, rgba(77,91,128,.35), transparent 35%),
+        linear-gradient(135deg,#090b12,#171827 55%,#090b12);
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size: 32px 32px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px clamp(20px,6vw,80px);
+    border-bottom: 1px solid rgba(212,175,55,.35);
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 1.5rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+nav {
+    display: flex;
+    gap: 12px;
+}
+
+.button {
+    padding: 10px 17px;
+    border: 1px solid var(--gold);
+    color: var(--cream);
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: .06em;
+    transition: .2s;
+}
+
+.button:hover {
+    background: var(--gold);
+    color: #11131d;
+}
+
+.button.primary {
+    background: var(--gold);
+    color: #11131d;
+    font-weight: bold;
+}
+
+main {
+    flex: 1;
+    width: min(850px,100%);
+    margin: auto;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: .75rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+h1 {
+    font-size: clamp(2.2rem,5vw,3.6rem);
+    letter-spacing: .05em;
+}
+
+.hero p {
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.score-card {
+    background: var(--panel);
+    border: 1px solid rgba(212,175,55,.35);
+    text-align: center;
+    padding: 13px 5px;
+}
+
+.score-card span {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.score-card strong {
+    font-size: 1.5rem;
+}
+
+.x-color { color: var(--blue); }
+.o-color { color: var(--red); }
+.gold-color { color: var(--gold); }
+
+.turn-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    margin-bottom: 17px;
+}
+
+.turn-symbol {
+    color: var(--blue);
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.board {
+    width: min(100%,390px);
+    aspect-ratio: 1;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+}
+
+.cell {
+    background: linear-gradient(145deg,#202338,#101321);
+    border: 1px solid rgba(212,175,55,.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(2.5rem,9vw,5rem);
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+    user-select: none;
+}
+
+.cell:hover:not(.taken) {
+    background: #303249;
+    border-color: var(--gold);
+    transform: scale(.97);
+}
+
+.cell.x {
+    color: var(--blue);
+    text-shadow: 0 0 20px rgba(105,201,255,.35);
+}
+
+.cell.o {
+    color: var(--red);
+    text-shadow: 0 0 20px rgba(237,119,119,.35);
+}
+
+.cell.taken {
+    cursor: default;
+    animation: pop .25s ease;
+}
+
+.cell.winning {
+    background: rgba(212,175,55,.23);
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 18px rgba(212,175,55,.25);
+    animation: glow .8s infinite alternate;
+}
+
+@keyframes pop {
+    from { transform: scale(.6); opacity: .4; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 5px var(--gold); }
+    to { box-shadow: 0 0 20px var(--gold); }
+}
+
+.status {
+    text-align: center;
+    margin-top: 18px;
+    color: var(--muted);
+    min-height: 22px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+footer {
+    padding: 13px;
+    border-top: 1px solid rgba(212,175,55,.25);
+    text-align: center;
+    color: #8f8b83;
+    font-size: .8rem;
+}
+
+/* Winner modal */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 10;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: #141725;
+    border: 1px solid var(--gold);
+    padding: 35px 25px;
+    text-align: center;
+    width: min(380px,100%);
+    box-shadow: 0 20px 70px #000;
+    animation: appear .3s ease;
+}
+
+.modal-box h2 {
+    color: var(--gold);
+    font-size: 2rem;
+    margin-bottom: 12px;
+}
+
+.modal-box p {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+@keyframes appear {
+    from { transform: scale(.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@media(max-width:550px) {
+    header {
+        padding: 13px 14px;
+    }
+
+    .brand {
+        font-size: 1.15rem;
+    }
+
+    .button {
+        padding: 8px 10px;
+        font-size: .78rem;
+    }
+
+    main {
+        padding: 20px 13px;
+    }
+
+    .board {
+        width: min(100%,350px);
+        gap: 7px;
+    }
+
+    .score-card {
+        padding: 10px 3px;
+    }
+}
+
+@media(max-height:700px) {
+    main {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .hero {
+        margin-bottom: 12px;
+    }
+
+    .scoreboard {
+        margin-bottom: 12px;
+    }
+
+    .board {
+        width: min(100%,330px);
+    }
+
+    .controls {
+        margin-top: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<header>
+    <a href="/" class="brand">DeepLS</a>
+
+    <nav>
+        <a href="/gamehub" class="button primary">Game Hub</a>
+        <a href="/profile" class="button">Profile</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <p class="eyebrow">Strategy · Intelligence · Victory</p>
+        <h1>Tic Tac Toe</h1>
+        <p>Three in a row. One winner. Endless battles.</p>
+    </section>
+
+    <section class="scoreboard">
+
+        <div class="score-card">
+            <span class="x-color">Player X</span>
+            <strong class="x-color" id="xScore">0</strong>
+        </div>
+
+        <div class="score-card">
+            <span>Draws</span>
+            <strong class="gold-color" id="drawScore">0</strong>
+        </div>
+
+        <div class="score-card">
+            <span class="o-color">Player O</span>
+            <strong class="o-color" id="oScore">0</strong>
+        </div>
+
+    </section>
+
+    <div class="turn-indicator">
+        <span class="turn-symbol" id="turnSymbol">X</span>
+        <span id="turnText">Player X's Turn</span>
+    </div>
+
+    <section class="board" id="board"></section>
+
+    <p class="status" id="status">
+        Select an empty square to make your move.
+    </p>
+
+    <div class="controls">
+        <button class="button primary" id="restart">
+            ↻ Restart Round
+        </button>
+
+        <button class="button" id="resetScores">
+            Reset Scores
+        </button>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 DeepLS · Play Beyond Limits
+</footer>
+
+</div>
+
+<div class="modal" id="modal">
+
+    <div class="modal-box">
+
+        <h2 id="winnerTitle">Victory!</h2>
+
+        <p id="winnerMessage"></p>
+
+        <button class="button primary" id="nextRound">
+            Next Round →
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const boardElement = document.getElementById("board");
+const statusElement = document.getElementById("status");
+const turnText = document.getElementById("turnText");
+const turnSymbol = document.getElementById("turnSymbol");
+const modal = document.getElementById("modal");
+
+let board = Array(9).fill("");
+
+let currentPlayer = "X";
+let gameOver = false;
+
+let scores = {
+    X: 0,
+    O: 0,
+    draw: 0
+};
+
+const winningCombinations = [
+
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+
+    [0,4,8],
+    [2,4,6]
+
+];
+
+function createBoard() {
+
+    board = Array(9).fill("");
+
+    currentPlayer = "X";
+
+    gameOver = false;
+
+    modal.classList.remove("show");
+
+    statusElement.textContent =
+        "Select an empty square to make your move.";
+
+    updateTurn();
+
+    renderBoard();
+
+}
+
+function renderBoard() {
+
+    boardElement.innerHTML = "";
+
+    board.forEach((value,index) => {
+
+        const cell = document.createElement("div");
+
+        cell.className = "cell";
+
+        cell.dataset.index = index;
+
+        if(value) {
+
+            cell.textContent = value;
+
+            cell.classList.add("taken");
+
+            cell.classList.add(
+                value === "X" ? "x" : "o"
+            );
+
+        }
+
+        cell.addEventListener("click",() => {
+
+            makeMove(index);
+
+        });
+
+        boardElement.appendChild(cell);
+
+    });
+
+}
+
+function updateTurn() {
+
+    turnSymbol.textContent = currentPlayer;
+
+    turnSymbol.style.color =
+        currentPlayer === "X" ? "#69c9ff" : "#ed7777";
+
+    turnText.textContent =
+        `Player ${currentPlayer}'s Turn`;
+
+}
+
+function makeMove(index) {
+
+    if(gameOver || board[index] !== "") {
+
+        return;
+
+    }
+
+    board[index] = currentPlayer;
+
+    renderBoard();
+
+    const winningCombination = checkWinner();
+
+    if(winningCombination) {
+
+        endGame(currentPlayer,winningCombination);
+
+        return;
+
+    }
+
+    if(board.every(cell => cell !== "")) {
+
+        endGame("draw");
+
+        return;
+
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+    updateTurn();
+
+    statusElement.textContent =
+        `Player ${currentPlayer}, it's your turn.`;
+
+}
+
+function checkWinner() {
+
+    for(const combination of winningCombinations) {
+
+        const [a,b,c] = combination;
+
+        if(
+            board[a] !== "" &&
+            board[a] === board[b] &&
+            board[b] === board[c]
+        ) {
+
+            return combination;
+
+        }
+
+    }
+
+    return null;
+
+}
+
+function endGame(winner,combination) {
+
+    gameOver = true;
+
+    if(winner === "X" || winner === "O") {
+
+        scores[winner]++;
+
+        document.getElementById(
+            winner === "X" ? "xScore" : "oScore"
+        ).textContent = scores[winner];
+
+        combination.forEach(index => {
+
+            boardElement.children[index]
+                .classList.add("winning");
+
+        });
+
+        document.getElementById("winnerTitle").textContent =
+            `Player ${winner} Wins!`;
+
+        document.getElementById("winnerMessage").textContent =
+            `Excellent gameplay! Player ${winner} completed three in a row.`;
+
+        statusElement.textContent =
+            `Player ${winner} has won the round!`;
+
+    }
+
+    else {
+
+        scores.draw++;
+
+        document.getElementById("drawScore").textContent =
+            scores.draw;
+
+        document.getElementById("winnerTitle").textContent =
+            "It's a Draw!";
+
+        document.getElementById("winnerMessage").textContent =
+            "Both players played brilliantly. Nobody takes this round!";
+
+        statusElement.textContent =
+            "The board is full. It's a draw!";
+
+    }
+
+    setTimeout(() => {
+
+        modal.classList.add("show");
+
+    },400);
+
+}
+
+document.getElementById("restart").addEventListener(
+    "click",
+    createBoard
+);
+
+document.getElementById("nextRound").addEventListener(
+    "click",
+    createBoard
+);
+
+document.getElementById("resetScores").addEventListener(
+    "click",
+    () => {
+
+        scores = {
+            X: 0,
+            O: 0,
+            draw: 0
+        };
+
+        document.getElementById("xScore").textContent = 0;
+        document.getElementById("oScore").textContent = 0;
+        document.getElementById("drawScore").textContent = 0;
+
+        createBoard();
+
+    }
+);
+
+createBoard();
+
+</script>
+
+</body>
+</html>

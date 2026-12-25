@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronos Timer</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --gold: #d4af37;
+            --cream: #f4e7c5;
+            --muted: #cbc7bd;
+            --dark: #090b12;
+            --panel: rgba(9, 11, 18, .78);
+            --line: rgba(212, 175, 55, .45);
+            --danger: #cf6b5c;
+        }
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--cream);
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212,175,55,.35);
+            background: rgba(9,11,18,.5);
+            backdrop-filter: blur(12px);
+        }
+        .brand { color: var(--gold); font-size: clamp(1.25rem,3vw,1.65rem); letter-spacing:.16em; text-transform:uppercase; text-decoration:none; }
+        .header-actions { display:flex; gap:12px; align-items:center; }
+        .icon-button, .button {
+            display:inline-flex; align-items:center; justify-content:center;
+            padding:10px 18px; border:1px solid var(--gold); color:var(--cream);
+            background:transparent; text-decoration:none; letter-spacing:.08em;
+            transition:background .2s ease,color .2s ease,transform .2s ease;
+        }
+        .icon-button:hover, .icon-button:focus-visible, .button:hover, .button:focus-visible { background:var(--gold); color:#11131d; }
+        .icon-button:active, .button:active { transform:scale(.97); }
+        .icon-button { width:42px; height:42px; padding:0; border-radius:50%; font-size:1.05rem; }
+        main { flex:1; width:min(1180px,100%); margin:0 auto; padding:clamp(34px,6vw,70px) 20px; }
+        .hero { padding:clamp(24px,5vw,42px); border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 70px rgba(0,0,0,.45); }
+        .eyebrow { margin-bottom:10px; color:var(--gold); letter-spacing:.28em; text-transform:uppercase; font-size:.82rem; }
+        h1 { margin-bottom:8px; font-size:clamp(2.2rem,6vw,4rem); line-height:1; letter-spacing:.04em; }
+        .hero-copy { color:var(--muted); line-height:1.6; }
+        .timer-layout { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:22px; margin-top:22px; }
+        .timer-panel, .side-panel { border:1px solid var(--line); background:var(--panel); box-shadow:0 18px 55px rgba(0,0,0,.35); }
+        .timer-panel { padding:clamp(22px,4vw,38px); }
+        .mode-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:32px; }
+        .mode-tab {
+            padding:12px 8px; border:1px solid rgba(212,175,55,.28); background:rgba(9,11,18,.65);
+            color:var(--muted); letter-spacing:.09em; text-transform:uppercase; font-size:.76rem;
+            transition:.2s ease;
+        }
+        .mode-tab:hover, .mode-tab:focus-visible { border-color:var(--gold); color:var(--cream); }
+        .mode-tab.active { background:var(--gold); color:#11131d; border-color:var(--gold); font-weight:bold; }
+        .timer-stage { display:flex; flex-direction:column; align-items:center; }
+        .ring {
+            --progress:0deg;
+            width:min(330px,78vw); aspect-ratio:1; display:grid; place-items:center; position:relative;
+            border-radius:50%; background:conic-gradient(var(--gold) var(--progress), rgba(212,175,55,.13) 0);
+            box-shadow:0 0 55px rgba(212,175,55,.12); transition:--progress .12s linear;
+        }
+        .ring::before { content:""; position:absolute; inset:9px; border-radius:50%; background:#10121c; border:1px solid rgba(212,175,55,.26); }
+        .ring-inner { position:relative; z-index:1; text-align:center; }
+        .phase-label { color:var(--gold); letter-spacing:.22em; text-transform:uppercase; font-size:.78rem; margin-bottom:12px; }
+        .time-main { font-variant-numeric:tabular-nums; font-size:clamp(2.5rem,8vw,4.8rem); line-height:1; letter-spacing:.035em; }
+        .time-fraction { color:var(--muted); font-variant-numeric:tabular-nums; letter-spacing:.12em; margin-top:8px; }
+        .status { min-height:20px; margin-top:15px; color:var(--muted); letter-spacing:.08em; font-size:.82rem; }
+        .controls { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:27px; }
+        .control {
+            min-width:118px; padding:12px 20px; border:1px solid var(--gold); background:transparent; color:var(--cream);
+            letter-spacing:.12em; text-transform:uppercase; transition:.2s ease;
+        }
+        .control:hover, .control:focus-visible { background:rgba(212,175,55,.14); }
+        .control.primary { background:var(--gold); color:#11131d; font-weight:bold; }
+        .control.danger { border-color:var(--danger); color:#e7aca2; }
+        .control.danger:hover { background:var(--danger); color:#11131d; }
+        .control:disabled { opacity:.38; cursor:not-allowed; }
+        .setup { width:min(620px,100%); margin:25px auto 0; padding-top:22px; border-top:1px solid rgba(212,175,55,.22); }
+        .setup.hidden { display:none; }
+        .setup-title { color:var(--gold); text-align:center; letter-spacing:.18em; text-transform:uppercase; font-size:.76rem; margin-bottom:15px; }
+        .input-row { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:flex-end; }
+        .field { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; }
+        .field input, .field select {
+            width:90px; padding:11px; border:1px solid rgba(212,175,55,.38); background:#0b0d15; color:var(--cream);
+            text-align:center; outline:none;
+        }
+        .field input:focus, .field select:focus { border-color:var(--gold); }
+        .field.wide input, .field.wide select { width:140px; }
+        .presets { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
+        .preset { padding:8px 12px; border:1px solid rgba(212,175,55,.35); background:transparent; color:var(--muted); font-size:.78rem; }
+        .preset:hover, .preset:focus-visible { color:var(--cream); border-color:var(--gold); }
+        .side-panel { padding:22px; }
+        .side-section + .side-section { margin-top:26px; padding-top:22px; border-top:1px solid rgba(212,175,55,.22); }
+        .side-heading { color:var(--gold); letter-spacing:.18em; text-transform:uppercase; font-size:.76rem; margin-bottom:13px; }
+        .setting { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:12px 0; color:var(--muted); font-size:.9rem; }
+        .toggle { position:relative; width:43px; height:23px; border:1px solid rgba(212,175,55,.45); background:#11131d; border-radius:20px; }
+        .toggle::after { content:""; position:absolute; width:15px; height:15px; top:3px; left:3px; border-radius:50%; background:var(--muted); transition:.2s ease; }
+        .toggle.on { background:rgba(212,175,55,.25); }
+        .toggle.on::after { left:23px; background:var(--gold); }
+        .range { width:100%; accent-color:var(--gold); }
+        .shortcut { display:flex; justify-content:space-between; color:var(--muted); margin:9px 0; font-size:.84rem; }
+        kbd { padding:3px 7px; border:1px solid rgba(212,175,55,.35); background:#11131d; color:var(--cream); font-family:inherit; }
+        .history-list { max-height:210px; overflow:auto; }
+        .history-item { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid rgba(212,175,55,.12); color:var(--muted); font-size:.82rem; }
+        .history-item strong { color:var(--cream); font-weight:normal; }
+        .empty { color:#777872; font-style:italic; font-size:.84rem; }
+        .clear-history { width:100%; margin-top:12px; padding:8px; border:1px solid rgba(212,175,55,.28); background:transparent; color:var(--muted); }
+        .laps { width:min(620px,100%); margin:25px auto 0; }
+        .laps.hidden { display:none; }
+        .laps table { width:100%; border-collapse:collapse; }
+        .laps th, .laps td { padding:9px; border-bottom:1px solid rgba(212,175,55,.16); text-align:left; font-variant-numeric:tabular-nums; }
+        .laps th { color:var(--gold); letter-spacing:.12em; text-transform:uppercase; font-size:.72rem; }
+        .laps td { color:var(--muted); }
+        .toast { position:fixed; right:22px; bottom:22px; padding:13px 18px; border:1px solid var(--gold); background:#11131d; color:var(--cream); box-shadow:0 12px 35px rgba(0,0,0,.55); transform:translateY(20px); opacity:0; pointer-events:none; transition:.25s ease; z-index:20; }
+        .toast.show { opacity:1; transform:translateY(0); }
+        footer { padding:18px 20px; border-top:1px solid rgba(212,175,55,.25); color:#8f8b83; text-align:center; font-size:.85rem; }
+        @media (max-width:900px) { .timer-layout { grid-template-columns:1fr; } .side-panel { display:grid; grid-template-columns:repeat(2,1fr); gap:22px; } .side-section + .side-section { margin-top:0; padding-top:0; border-top:0; } }
+        @media (max-width:700px) { header { flex-direction:column; gap:16px; } .mode-tabs { grid-template-columns:repeat(2,1fr); } .side-panel { grid-template-columns:1fr; } .side-section + .side-section { margin-top:20px; padding-top:20px; border-top:1px solid rgba(212,175,55,.22); } }
+        @media (max-width:430px) { main { padding-inline:12px; } .timer-panel { padding:18px 12px; } .control { min-width:100px; padding:11px 14px; } .field input { width:76px; } }
+        @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <a class="brand" href="#">Chronos</a>
+        <div class="header-actions">
+            <button class="icon-button" id="notifyButton" title="Enable notifications" aria-label="Enable notifications">⌁</button>
+            <button class="icon-button" id="soundButton" title="Toggle alarm sound" aria-label="Toggle alarm sound">♪</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="eyebrow">Precision & focus</p>
+            <h1>Every moment,<br>mastered.</h1>
+            <p class="hero-copy">A complete timer for countdowns, intervals, stopwatches and deep-work sessions.</p>
+        </section>
+
+        <div class="timer-layout">
+            <section class="timer-panel">
+                <div class="mode-tabs" role="tablist" aria-label="Timer mode">
+                    <button class="mode-tab active" data-mode="countdown" role="tab">Countdown</button>
+                    <button class="mode-tab" data-mode="stopwatch" role="tab">Stopwatch</button>
+                    <button class="mode-tab" data-mode="interval" role="tab">Intervals</button>
+                    <button class="mode-tab" data-mode="pomodoro" role="tab">Pomodoro</button>
+                </div>
+
+                <div class="timer-stage">
+                    <div class="ring" id="ring">
+                        <div class="ring-inner">
+                            <div class="phase-label" id="phaseLabel">Countdown</div>
+                            <div class="time-main" id="timeMain">00:10:00</div>
+                            <div class="time-fraction" id="timeFraction">.0</div>
+                        </div>
+                    </div>
+                    <div class="status" id="status">Ready</div>
+                    <div class="controls">
+                        <button class="control primary" id="startButton">Start</button>
+                        <button class="control" id="lapButton" disabled>Lap</button>
+                        <button class="control" id="addButton">+ 1 min</button>
+                        <button class="control danger" id="resetButton">Reset</button>
+                    </div>
+                </div>
+
+                <div class="setup" id="countdownSetup">
+                    <div class="setup-title">Set countdown</div>
+                    <div class="input-row">
+                        <label class="field">Hours<input id="cdHours" type="number" min="0" max="99" value="0"></label>
+                        <label class="field">Minutes<input id="cdMinutes" type="number" min="0" max="59" value="10"></label>
+                        <label class="field">Seconds<input id="cdSeconds" type="number" min="0" max="59" value="0"></label>
+                    </div>
+                    <div class="presets">
+                        <button class="preset" data-seconds="60">1 minute</button>
+                        <button class="preset" data-seconds="300">5 minutes</button>
+                        <button class="preset" data-seconds="600">10 minutes</button>
+                        <button class="preset" data-seconds="900">15 minutes</button>
+                        <button class="preset" data-seconds="1800">30 minutes</button>
+                    </div>
+                </div>
+
+                <div class="setup hidden" id="intervalSetup">
+                    <div class="setup-title">Build interval session</div>
+                    <div class="input-row">
+                        <label class="field">Work sec<input id="workSeconds" type="number" min="1" max="3600" value="30"></label>
+                        <label class="field">Rest sec<input id="restSeconds" type="number" min="1" max="3600" value="10"></label>
+                        <label class="field">Rounds<input id="rounds" type="number" min="1" max="99" value="8"></label>
+                    </div>
+                    <div class="presets">
+                        <button class="preset" data-work="30" data-rest="10" data-rounds="8">HIIT 30/10</button>
+                        <button class="preset" data-work="60" data-rest="20" data-rounds="6">60/20 × 6</button>
+                        <button class="preset" data-work="120" data-rest="60" data-rounds="4">2 min / 1 min</button>
+                    </div>
+                </div>
+
+                <div class="setup hidden" id="pomodoroSetup">
+                    <div class="setup-title">Focus rhythm</div>
+                    <div class="input-row">
+                        <label class="field">Focus min<input id="focusMinutes" type="number" min="1" max="180" value="25"></label>
+                        <label class="field">Short break<input id="shortMinutes" type="number" min="1" max="60" value="5"></label>
+                        <label class="field">Long break<input id="longMinutes" type="number" min="1" max="120" value="15"></label>
+                    </div>
+                    <div class="presets">
+                        <button class="preset" data-focus="25" data-short="5" data-long="15">Classic 25/5</button>
+                        <button class="preset" data-focus="50" data-short="10" data-long="20">Deep 50/10</button>
+                        <button class="preset" data-focus="15" data-short="3" data-long="10">Sprint 15/3</button>
+                    </div>
+                </div>
+
+                <div class="laps hidden" id="lapsSection">
+                    <table>
+                        <thead><tr><th>Lap</th><th>Lap time</th><th>Total</th></tr></thead>
+                        <tbody id="lapBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside class="side-panel">
+                <section class="side-section">
+                    <h2 class="side-heading">Alarm settings</h2>
+                    <div class="setting"><span>Sound alarm</span><button class="toggle on" id="soundToggle" aria-label="Toggle sound"></button></div>
+                    <div class="setting"><span>Browser notification</span><button class="toggle" id="notificationToggle" aria-label="Toggle notification"></button></div>
+                    <label class="setting">Volume</label>
+                    <input class="range" id="volume" type="range" min="0" max="100" value="70" aria-label="Alarm volume">
+                </section>
+
+                <section class="side-section">
+                    <h2 class="side-heading">Keyboard</h2>
+                    <div class="shortcut"><span>Start / pause</span><kbd>Space</kbd></div>
+                    <div class="shortcut"><span>Reset</span><kbd>R</kbd></div>
+                    <div class="shortcut"><span>Lap</span><kbd>L</kbd></div>
+                    <div class="shortcut"><span>Mute</span><kbd>M</kbd></div>
+                    <div class="shortcut"><span>Switch mode</span><kbd>1–4</kbd></div>
+                </section>
+
+                <section class="side-section">
+                    <h2 class="side-heading">Recent completions</h2>
+                    <div class="history-list" id="historyList"><p class="empty">No completed timers yet.</p></div>
+                    <button class="clear-history" id="clearHistory">Clear history</button>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer>Chronos • Precision timing for every kind of moment</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    const els = {
+        timeMain:$('timeMain'), timeFraction:$('timeFraction'), phaseLabel:$('phaseLabel'), status:$('status'),
+        ring:$('ring'), start:$('startButton'), lap:$('lapButton'), add:$('addButton'), reset:$('resetButton'),
+        laps:$('lapsSection'), lapBody:$('lapBody'), toast:$('toast'), history:$('historyList'),
+        soundToggle:$('soundToggle'), notificationToggle:$('notificationToggle'), volume:$('volume')
+    };
+
+    const states = {
+        countdown:{duration:600000,remaining:600000,running:false,deadline:0},
+        stopwatch:{elapsed:0,running:false,startTime:0,laps:[]},
+        interval:{work:30000,rest:10000,rounds:8,currentRound:1,phase:'work',remaining:30000,running:false,deadline:0},
+        pomodoro:{focus:1500000,short:300000,long:900000,phase:'focus',remaining:1500000,running:false,deadline:0,completed:0}
+    };
+    let mode='countdown', frame=0, audioContext=null, toastTimer=0;
+    let soundEnabled=true, notificationsEnabled=false;
+
+    const pad = n => String(n).padStart(2,'0');
+    const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+    function format(ms) {
+        ms=Math.max(0,ms);
+        const total=Math.floor(ms/1000);
+        const h=Math.floor(total/3600), m=Math.floor((total%3600)/60), s=total%60;
+        return {main:`${pad(h)}:${pad(m)}:${pad(s)}`, fraction:`.${Math.floor((ms%1000)/100)}`};
+    }
+    function state(){ return states[mode]; }
+    function toast(text) {
+        clearTimeout(toastTimer); els.toast.textContent=text; els.toast.classList.add('show');
+        toastTimer=setTimeout(()=>els.toast.classList.remove('show'),2300);
+    }
+    function saveSettings() {
+        try { localStorage.setItem('chronosSettings',JSON.stringify({soundEnabled,notificationsEnabled,volume:els.volume.value})); } catch(e){}
+    }
+    function loadSettings() {
+        try {
+            const s=JSON.parse(localStorage.getItem('chronosSettings')||'{}');
+            soundEnabled=s.soundEnabled!==false; notificationsEnabled=s.notificationsEnabled===true;
+            els.volume.value=s.volume||70;
+            els.soundToggle.classList.toggle('on',soundEnabled);
+            els.notificationToggle.classList.toggle('on',notificationsEnabled);
+        } catch(e){}
+    }
+    function getHistory() { try { return JSON.parse(localStorage.getItem('chronosHistory')||'[]'); } catch(e) { return []; } }
+    function saveHistory(item) {
+        try { const h=getHistory(); h.unshift(item); localStorage.setItem('chronosHistory',JSON.stringify(h.slice(0,12))); } catch(e){}
+        renderHistory();
+    }
+    function renderHistory() {
+        const h=getHistory();
+        if(!h.length){ els.history.innerHTML='<p class="empty">No completed timers yet.</p>'; return; }
+        els.history.innerHTML=h.map(x=>`<div class="history-item"><strong>${escapeHtml(x.title)}</strong><span>${escapeHtml(x.time)}</span></div>`).join('');
+    }
+    function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+    function alarm() {
+        if(soundEnabled) {
+            try {
+                audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+                const now=audioContext.currentTime, gain=audioContext.createGain();
+                gain.gain.setValueAtTime((Number(els.volume.value)/100)*.22,now);
+                gain.gain.exponentialRampToValueAtTime(.001,now+1.1); gain.connect(audioContext.destination);
+                [523.25,659.25,783.99].forEach((f,i)=>{ const o=audioContext.createOscillator(); o.type='sine'; o.frequency.value=f; o.connect(gain); o.start(now+i*.12); o.stop(now+1.1); });
+            } catch(e){}
+        }
+        if(notificationsEnabled && Notification.permission==='granted') new Notification('Chronos Timer',{body:'Your timer has finished.'});
+    }
+    function complete(title) {
+        alarm();
+        saveHistory({title,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+        toast(`${title} complete`);
+    }
+    function updateSetup() {
+        ['countdown','interval','pomodoro'].forEach(m=>$(m+'Setup').classList.toggle('hidden',mode!==m));
+        els.laps.classList.toggle('hidden',mode!=='stopwatch');
+        els.lap.disabled=mode!=='stopwatch'||!states.stopwatch.running;
+        els.add.disabled=mode==='stopwatch';
+        els.add.textContent=mode==='stopwatch'?'—':' + 1 min';
+    }
+    function phaseText() {
+        if(mode==='countdown') return 'Countdown';
+        if(mode==='stopwatch') return 'Stopwatch';
+        if(mode==='interval') return state().phase==='work' ? `Work • Round ${state().currentRound}/${state().rounds}` : `Rest • Round ${state().currentRound}/${state().rounds}`;
+        if(mode==='pomodoro') return state().phase==='focus' ? 'Focus session' : state().phase==='short' ? 'Short break' : 'Long break';
+    }
+    function currentMs() {
+        const s=state();
+        if(mode==='stopwatch') return s.elapsed;
+        return s.remaining;
+    }
+    function updateDisplay() {
+        const s=state(), f=format(currentMs());
+        els.timeMain.textContent=f.main; els.timeFraction.textContent=f.fraction; els.phaseLabel.textContent=phaseText();
+        els.start.textContent=s.running?'Pause':'Start';
+        els.status.textContent=s.running?'Timer running':(currentMs()===0?'Complete':'Ready');
+        let progress=0, duration=1;
+        if(mode==='countdown'){ duration=s.duration; progress=1-s.remaining/duration; }
+        else if(mode==='stopwatch'){ progress=(s.elapsed%60000)/60000; }
+        else if(mode==='interval'){ duration=s.phase==='work'?s.work:s.rest; progress=1-s.remaining/duration; }
+        else if(mode==='pomodoro'){ duration=s.phase==='focus'?s.focus:s.phase==='short'?s.short:s.long; progress=1-s.remaining/duration; }
+        els.ring.style.setProperty('--progress',`${clamp(progress,0,1)*360}deg`);
+        updateSetup();
+    }
+    function startPause() {
+        const s=state(), now=performance.now();
+        if(s.running){
+            if(mode==='stopwatch') s.elapsed=now-s.startTime;
+            else s.remaining=Math.max(0,s.deadline-now);
+            s.running=false;
+        } else {
+            if(mode==='stopwatch') s.startTime=now-s.elapsed;
+            else s.deadline=now+s.remaining;
+            s.running=true;
+            cancelAnimationFrame(frame); frame=requestAnimationFrame(tick);
+        }
+        updateDisplay();
+    }
+    function tick(now) {
+        const s=state();
+        if(!s.running) return;
+        if(mode==='stopwatch') s.elapsed=now-s.startTime;
+        else s.remaining=Math.max(0,s.deadline-now);
+        if(mode==='countdown' && s.remaining<=0){ s.running=false; complete('Countdown'); }
+        if(mode==='interval' && s.remaining<=0) advanceInterval();
+        if(mode==='pomodoro' && s.remaining<=0) advancePomodoro();
+        updateDisplay();
+        if(s.running) frame=requestAnimationFrame(tick);
+    }
+    function advanceInterval() {
+        const s=state();
+        if(s.phase==='work'){
+            s.phase='rest'; s.remaining=s.rest; s.deadline=performance.now()+s.rest;
+            toast('Rest phase');
+        } else {
+            if(s.currentRound>=s.rounds){ s.running=false; s.remaining=0; complete('Interval session'); return; }
+            s.currentRound++; s.phase='work'; s.remaining=s.work; s.deadline=performance.now()+s.work;
+            toast(`Round ${s.currentRound}`);
+        }
+    }
+    function advancePomodoro() {
+        const s=state();
+        if(s.phase==='focus'){
+            s.completed++; s.phase=s.completed%4===0?'long':'short'; s.remaining=s.phase==='long'?s.long:s.short;
+            toast(s.phase==='long'?'Long break':'Short break');
+        } else {
+            s.phase='focus'; s.remaining=s.focus; toast('Focus session');
+        }
+        s.deadline=performance.now()+s.remaining;
+        saveHistory({title:`Pomodoro ${s.completed} complete`,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+        renderHistory();
+    }
+    function reset() {
+        const s=state(); s.running=false; cancelAnimationFrame(frame);
+        if(mode==='countdown'){ s.remaining=s.duration; s.deadline=0; }
+        if(mode==='stopwatch'){ s.elapsed=0; s.laps=[]; renderLaps(); }
+        if(mode==='interval'){ s.currentRound=1; s.phase='work'; s.remaining=s.work; s.deadline=0; }
+        if(mode==='pomodoro'){ s.phase='focus'; s.remaining=s.focus; s.completed=0; s.deadline=0; }
+        updateDisplay(); toast('Timer reset');
+    }
+    function lap() {
+        const s=states.stopwatch; if(mode!=='stopwatch'||!s.running)return;
+        const total=s.elapsed, previous=s.laps.length?s.laps[s.laps.length-1].total:0;
+        s.laps.push({total,split:total-previous}); renderLaps();
+    }
+    function renderLaps(){
+        const laps=states.stopwatch.laps;
+        els.lapBody.innerHTML=laps.slice().reverse().map((x,i)=>`<tr><td>${laps.length-i}</td><td>${format(x.split).main}</td><td>${format(x.total).main}</td></tr>`).join('');
+    }
+    function setCountdown(seconds){
+        const s=states.countdown; s.duration=clamp(seconds*1000,1000,359999000); s.remaining=s.duration; s.running=false; cancelAnimationFrame(frame); updateDisplay();
+    }
+    function applyCountdownInputs(){
+        const h=clamp(Number($('cdHours').value)||0,0,99), m=clamp(Number($('cdMinutes').value)||0,0,59), sec=clamp(Number($('cdSeconds').value)||0,0,59);
+        setCountdown(h*3600+m*60+sec);
+    }
+    function applyInterval(){
+        const s=states.interval; s.work=clamp(Number($('workSeconds').value)||1,1,3600)*1000; s.rest=clamp(Number($('restSeconds').value)||1,1,3600)*1000; s.rounds=clamp(Number($('rounds').value)||1,1,99); s.currentRound=1; s.phase='work'; s.remaining=s.work; s.running=false; cancelAnimationFrame(frame); updateDisplay();
+    }
+    function applyPomodoro(){
+        const s=states.pomodoro; s.focus=clamp(Number($('focusMinutes').value)||1,1,180)*60000; s.short=clamp(Number($('shortMinutes').value)||1,1,60)*60000; s.long=clamp(Number($('longMinutes').value)||1,1,120)*60000; s.phase='focus'; s.remaining=s.focus; s.completed=0; s.running=false; cancelAnimationFrame(frame); updateDisplay();
+    }
+    function switchMode(next){
+        if(next===mode)return;
+        if(state().running) startPause();
+        mode=next; document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+        updateDisplay();
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(b=>b.addEventListener('click',()=>switchMode(b.dataset.mode)));
+    els.start.addEventListener('click',startPause); els.reset.addEventListener('click',reset); els.lap.addEventListener('click',lap);
+    els.add.addEventListener('click',()=>{ if(mode==='countdown'){states.countdown.remaining+=60000;states.countdown.duration+=60000;} else if(mode==='interval'){state().remaining+=60000;} else if(mode==='pomodoro'){state().remaining+=60000;} updateDisplay(); });
+    ['cdHours','cdMinutes','cdSeconds'].forEach(id=>$(id).addEventListener('change',applyCountdownInputs));
+    ['workSeconds','restSeconds','rounds'].forEach(id=>$(id).addEventListener('change',applyInterval));
+    ['focusMinutes','shortMinutes','longMinutes'].forEach(id=>$(id).addEventListener('change',applyPomodoro));
+    document.querySelectorAll('[data-seconds]').forEach(b=>b.addEventListener('click',()=>{ const sec=Number(b.dataset.seconds); $('cdHours').value=Math.floor(sec/3600); $('cdMinutes').value=Math.floor((sec%3600)/60); $('cdSeconds').value=sec%60; setCountdown(sec); }));
+    document.querySelectorAll('[data-work]').forEach(b=>b.addEventListener('click',()=>{ $('workSeconds').value=b.dataset.work; $('restSeconds').value=b.dataset.rest; $('rounds').value=b.dataset.rounds; applyInterval(); }));
+    document.querySelectorAll('[data-focus]').forEach(b=>b.addEventListener('click',()=>{ $('focusMinutes').value=b.dataset.focus; $('shortMinutes').value=b.dataset.short; $('longMinutes').value=b.dataset.long; applyPomodoro(); }));
+    els.soundToggle.addEventListener('click',()=>{ soundEnabled=!soundEnabled; els.soundToggle.classList.toggle('on',soundEnabled); saveSettings(); });
+    els.notificationToggle.addEventListener('click',async()=>{
+        if(Notification.permission==='default') await Notification.requestPermission();
+        notificationsEnabled=Notification.permission==='granted'; els.notificationToggle.classList.toggle('on',notificationsEnabled); saveSettings();
+        toast(notificationsEnabled?'Notifications enabled':'Notifications unavailable');
+    });
+    $('notifyButton').addEventListener('click',()=>els.notificationToggle.click());
+    $('soundButton').addEventListener('click',()=>els.soundToggle.click());
+    els.volume.addEventListener('input',saveSettings);
+    $('clearHistory').addEventListener('click',()=>{ try{localStorage.removeItem('chronosHistory');}catch(e){} renderHistory(); });
+    document.addEventListener('keydown',e=>{
+        if(['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+        if(e.code==='Space'){e.preventDefault();startPause();}
+        if(e.key.toLowerCase()==='r')reset();
+        if(e.key.toLowerCase()==='l')lap();
+        if(e.key.toLowerCase()==='m'){els.soundToggle.click();}
+        if(['1','2','3','4'].includes(e.key))switchMode(['countdown','stopwatch','interval','pomodoro'][Number(e.key)-1]);
+    });
+
+    loadSettings(); renderHistory(); updateDisplay();
+})();
+</script>
+</body>
+</html>

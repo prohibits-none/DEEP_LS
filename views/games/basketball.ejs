@@ -1,0 +1,1149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BASKETBALL | The Golden Court</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #f4e7c5;
+    background:
+        radial-gradient(circle at 50% 15%, rgba(77,91,128,.35), transparent 35%),
+        linear-gradient(135deg,#090b12,#171827 55%,#090b12);
+    overflow: hidden;
+}
+
+.page {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size: 32px 32px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px clamp(15px,5vw,65px);
+    border-bottom: 1px solid rgba(212,175,55,.35);
+}
+
+.brand {
+    color: #d4af37;
+    font-size: clamp(1rem,3vw,1.5rem);
+    letter-spacing: .16em;
+}
+
+.button {
+    padding: 10px 18px;
+    border: 1px solid #d4af37;
+    color: #f4e7c5;
+    background: transparent;
+    text-decoration: none;
+    font-family: inherit;
+    letter-spacing: .08em;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.button:hover {
+    background: #d4af37;
+    color: #11131d;
+}
+
+.button.primary {
+    background: #d4af37;
+    color: #11131d;
+    font-weight: bold;
+}
+
+main {
+    flex: 1;
+    min-height: 0;
+    width: min(1100px,100%);
+    margin: auto;
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.eyebrow {
+    color: #d4af37;
+    letter-spacing: .28em;
+    font-size: .75rem;
+    margin-bottom: 6px;
+}
+
+h1 {
+    font-size: clamp(2rem,5vw,3.5rem);
+    letter-spacing: .06em;
+}
+
+.subtitle {
+    color: #cbc7bd;
+    font-size: .9rem;
+    margin-top: 5px;
+}
+
+.game-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 18px;
+}
+
+.sidebar {
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stat {
+    padding: 16px;
+    background: rgba(9,11,18,.75);
+    border: 1px solid rgba(212,175,55,.4);
+}
+
+.stat-label {
+    color: #d4af37;
+    font-size: .7rem;
+    letter-spacing: .15em;
+    margin-bottom: 7px;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+}
+
+.stat small {
+    color: #aaa69c;
+}
+
+.game-container {
+    position: relative;
+    flex: 1;
+    max-width: 600px;
+    min-width: 0;
+    border: 2px solid rgba(212,175,55,.7);
+    background: #161b29;
+    overflow: hidden;
+    box-shadow: 0 15px 55px #0009;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    text-align: center;
+    background: rgba(9,11,18,.91);
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.overlay h2 {
+    color: #d4af37;
+    font-size: clamp(2rem,5vw,3rem);
+    margin-bottom: 12px;
+}
+
+.overlay p {
+    color: #cbc7bd;
+    max-width: 310px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.controls {
+    margin-top: 15px;
+    color: #aaa69c;
+    font-size: .78rem;
+    line-height: 1.9;
+}
+
+.controls strong {
+    color: #d4af37;
+}
+
+.shoot-btn {
+    display: none;
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    background: #d4af37;
+    color: #11131d;
+    border: none;
+    font-family: inherit;
+    font-weight: bold;
+    letter-spacing: .15em;
+    touch-action: manipulation;
+}
+
+footer {
+    padding: 10px;
+    border-top: 1px solid rgba(212,175,55,.25);
+    color: #8f8b83;
+    text-align: center;
+    font-size: .8rem;
+}
+
+@media(max-width:700px) {
+    header {
+        padding: 10px 14px;
+    }
+
+    main {
+        padding: 8px 10px;
+    }
+
+    .heading {
+        margin-bottom: 8px;
+    }
+
+    .eyebrow {
+        font-size: .62rem;
+    }
+
+    .game-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        gap: 6px;
+    }
+
+    .stat {
+        flex: 1;
+        padding: 7px 3px;
+        text-align: center;
+    }
+
+    .stat-label {
+        font-size: .55rem;
+        margin-bottom: 3px;
+    }
+
+    .stat-value {
+        font-size: 1.2rem;
+    }
+
+    .stat small {
+        font-size: .55rem;
+    }
+
+    .game-container {
+        width: 100%;
+        max-width: 430px;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .shoot-btn {
+        display: block;
+    }
+
+    .controls {
+        display: none;
+    }
+
+    footer {
+        padding: 5px;
+        font-size: .65rem;
+    }
+}
+
+@media(max-height:650px) and (min-width:701px) {
+    main { padding: 5px 15px; }
+    .heading { margin-bottom: 5px; }
+    .heading .eyebrow { display: none; }
+    h1 { font-size: 1.8rem; }
+    .stat { padding: 9px; }
+    .stat-value { font-size: 1.4rem; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<header>
+    <div class="brand">✦ THE GOLDEN COURT</div>
+    <a href="/" class="button">EXIT</a>
+</header>
+
+<main>
+
+    <div class="heading">
+        <div class="eyebrow">THE CHAMPIONSHIP CHALLENGE</div>
+        <h1>BASKETBALL</h1>
+        <p class="subtitle">Time your shots. Master the court. Become a legend.</p>
+    </div>
+
+    <div class="game-layout">
+
+        <div class="sidebar">
+
+            <div class="stat">
+                <div class="stat-label">SCORE</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">TIME LEFT</div>
+                <div class="stat-value" id="timer">60</div>
+                <small>SECONDS</small>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">SHOTS MADE</div>
+                <div class="stat-value" id="made">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">BEST SCORE</div>
+                <div class="stat-value" id="best">0</div>
+            </div>
+
+            <div class="controls">
+                <strong>HOW TO PLAY</strong><br>
+                HOLD SPACE / CLICK<br>
+                RELEASE TO SHOOT<br>
+                TIME YOUR SHOT!
+            </div>
+
+        </div>
+
+        <div class="game-container">
+
+            <canvas id="game"></canvas>
+
+            <div class="overlay" id="startScreen">
+                <div class="eyebrow">WELCOME TO THE COURT</div>
+                <h2>READY?</h2>
+                <p>Hold the shoot button to build power. Release at the perfect moment to score a basket!</p>
+                <button class="button primary" id="startBtn">START GAME</button>
+            </div>
+
+            <div class="overlay hidden" id="gameOver">
+                <div class="eyebrow">CHAMPIONSHIP COMPLETE</div>
+                <h2 id="resultTitle">TIME UP!</h2>
+                <p id="resultText"></p>
+                <button class="button primary" id="restartBtn">PLAY AGAIN</button>
+            </div>
+
+            <div class="overlay hidden" id="pauseScreen">
+                <div class="eyebrow">TAKE A BREAK</div>
+                <h2>PAUSED</h2>
+                <p>Your championship is waiting.</p>
+                <button class="button primary" id="resumeBtn">RESUME</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <button class="shoot-btn" id="shootBtn">HOLD TO SHOOT</button>
+
+</main>
+
+<footer>✦ THE GOLDEN COURT — EVERY SHOT COUNTS ✦</footer>
+
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+let W = 0;
+let H = 0;
+
+let score = 0;
+let made = 0;
+let missed = 0;
+let timeLeft = 60;
+let best = Number(localStorage.getItem("goldenCourtBest")) || 0;
+
+let running = false;
+let paused = false;
+let gameEnded = false;
+
+let charging = false;
+let power = 0;
+let chargeDirection = 1;
+
+let ball = null;
+let animationId = null;
+let lastTime = 0;
+let shotCooldown = 0;
+
+let hoop = {
+    x: 0,
+    y: 0,
+    width: 65,
+    direction: 1,
+    speed: 0
+};
+
+let effects = [];
+let message = "";
+let messageTime = 0;
+
+const scoreEl = $("score");
+const madeEl = $("made");
+const timerEl = $("timer");
+const bestEl = $("best");
+
+const startScreen = $("startScreen");
+const gameOverScreen = $("gameOver");
+const pauseScreen = $("pauseScreen");
+
+bestEl.textContent = best;
+
+// Resize canvas
+function resizeCanvas() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const oldW = W;
+
+    W = rect.width;
+    H = rect.height;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    hoop.width = Math.max(48, W * .15);
+
+    if (!hoop.x || !oldW) {
+        hoop.x = W / 2;
+    } else {
+        hoop.x = hoop.x / oldW * W;
+    }
+
+    hoop.y = H * .24;
+
+    if (!running) draw();
+}
+
+// Drawing helper
+function roundedRect(x, y, w, h, r) {
+
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+}
+
+// Draw court
+function drawCourt() {
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, H);
+
+    gradient.addColorStop(0, "#252e42");
+    gradient.addColorStop(1, "#151b2a");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    // Court lines
+    ctx.strokeStyle = "rgba(212,175,55,.23)";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.arc(W / 2, H * 1.03, W * .45, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(W * .12, H * .84);
+    ctx.lineTo(W * .88, H * .84);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(W / 2, H * .9, W * .2, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    // Center court markings
+    ctx.strokeStyle = "rgba(255,255,255,.06)";
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 0);
+    ctx.lineTo(W / 2, H);
+    ctx.stroke();
+
+    // Floor
+    ctx.fillStyle = "#423b31";
+    ctx.fillRect(0, H * .88, W, H * .12);
+
+    ctx.fillStyle = "#d4af37";
+    ctx.fillRect(0, H * .88, W, 2);
+}
+
+// Draw hoop
+function drawHoop() {
+
+    const x = hoop.x;
+    const y = hoop.y;
+    const w = hoop.width;
+
+    // Backboard
+    ctx.fillStyle = "#d8d7d0";
+    ctx.fillRect(x - w * .45, y - 60, w * .9, 5);
+
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - w * .45, y - 60, w * .9, 35);
+
+    // Backboard square
+    ctx.strokeStyle = "#c16d40";
+    ctx.strokeRect(x - 11, y - 47, 22, 15);
+
+    // Hoop
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+    ctx.ellipse(x, y, w * .43, 7, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Net
+    ctx.strokeStyle = "#e9e1cf";
+    ctx.lineWidth = 1.2;
+
+    for (let i = -3; i <= 3; i++) {
+
+        const startX = x + i * w * .12;
+        const endX = x + i * w * .07;
+
+        ctx.beginPath();
+        ctx.moveTo(startX, y + 5);
+        ctx.lineTo(endX, y + 37);
+        ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(x - w * .4, y + 14);
+    ctx.lineTo(x + w * .4, y + 14);
+    ctx.moveTo(x - w * .28, y + 27);
+    ctx.lineTo(x + w * .28, y + 27);
+    ctx.stroke();
+}
+
+// Draw basketball
+function drawBall(x, y, radius, rotation = 0) {
+
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+
+    ctx.fillStyle = "#c66b2d";
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#492416";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-radius, 0);
+    ctx.lineTo(radius, 0);
+    ctx.moveTo(0, -radius);
+    ctx.lineTo(0, radius);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-radius * .55, 0, radius * .8, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(radius * .55, 0, radius * .8, Math.PI / 2, Math.PI * 1.5);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// Draw player silhouette
+function drawPlayer() {
+
+    const x = W / 2;
+    const y = H * .82;
+
+    ctx.fillStyle = "#11131d";
+
+    // Head
+    ctx.beginPath();
+    ctx.arc(x, y - 65, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = "#d4af37";
+
+    ctx.fillRect(x - 15, y - 52, 30, 36);
+
+    // Legs
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - 17);
+    ctx.lineTo(x - 14, y + 4);
+    ctx.moveTo(x + 8, y - 17);
+    ctx.lineTo(x + 14, y + 4);
+    ctx.stroke();
+
+    // Arms
+    ctx.strokeStyle = "#c58c43";
+    ctx.lineWidth = 6;
+
+    ctx.beginPath();
+    ctx.moveTo(x - 13, y - 46);
+    ctx.lineTo(x - 28, y - 60);
+    ctx.moveTo(x + 13, y - 46);
+    ctx.lineTo(x + 28, y - 60);
+    ctx.stroke();
+}
+
+// Aim indicator
+function drawAim() {
+
+    if (!charging || !running) return;
+
+    const x = W / 2;
+    const y = H * .72;
+
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 5]);
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+
+    const targetX = hoop.x;
+    const targetY = hoop.y + 10;
+
+    ctx.lineTo(
+        x + (targetX - x) * (power / 100),
+        y - 40 - power * 1.2
+    );
+
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Power bar
+    const barWidth = W * .5;
+    const barX = (W - barWidth) / 2;
+    const barY = H * .94;
+
+    ctx.fillStyle = "#383b42";
+    roundedRect(barX, barY, barWidth, 10, 5);
+
+    ctx.fillStyle = power > 85 ? "#e9a64a" : "#d4af37";
+
+    if (power > 0) {
+        roundedRect(barX, barY, barWidth * power / 100, 10, 5);
+    }
+
+    ctx.fillStyle = "#f4e7c5";
+    ctx.font = "12px Georgia";
+    ctx.textAlign = "center";
+    ctx.fillText("SHOT POWER " + Math.floor(power) + "%", W / 2, barY - 9);
+}
+
+// Effects
+function drawEffects(dt) {
+
+    effects.forEach(effect => {
+
+        effect.y -= 35 * dt;
+        effect.life -= dt;
+
+        ctx.globalAlpha = Math.max(0, effect.life / .8);
+        ctx.fillStyle = "#d4af37";
+        ctx.font = "bold 22px Georgia";
+        ctx.textAlign = "center";
+
+        ctx.fillText(effect.text, effect.x, effect.y);
+    });
+
+    ctx.globalAlpha = 1;
+
+    effects = effects.filter(e => e.life > 0);
+}
+
+// Main drawing
+function draw() {
+
+    ctx.clearRect(0, 0, W, H);
+
+    drawCourt();
+    drawHoop();
+    drawPlayer();
+
+    if (ball) {
+        drawBall(ball.x, ball.y, ball.radius, ball.rotation);
+    } else {
+        drawBall(W / 2, H * .73, 16);
+    }
+
+    drawAim();
+    drawEffects(0);
+
+    if (messageTime > 0) {
+
+        ctx.fillStyle = "#d4af37";
+        ctx.font = "bold 25px Georgia";
+        ctx.textAlign = "center";
+        ctx.fillText(message, W / 2, H * .45);
+    }
+}
+
+// Start
+function startGame() {
+
+    if (animationId) cancelAnimationFrame(animationId);
+
+    score = 0;
+    made = 0;
+    missed = 0;
+    timeLeft = 60;
+
+    ball = null;
+    power = 0;
+    charging = false;
+
+    effects = [];
+    message = "";
+    messageTime = 0;
+    shotCooldown = 0;
+
+    hoop.x = W / 2;
+
+    running = true;
+    paused = false;
+    gameEnded = false;
+
+    startScreen.classList.add("hidden");
+    gameOverScreen.classList.add("hidden");
+    pauseScreen.classList.add("hidden");
+
+    updateUI();
+
+    lastTime = performance.now();
+
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+// Charge shot
+function startCharging() {
+
+    if (!running || paused || ball || shotCooldown > 0 || charging) return;
+
+    charging = true;
+    power = 0;
+    chargeDirection = 1;
+}
+
+// Release shot
+function releaseShot() {
+
+    if (!charging || !running || paused) return;
+
+    charging = false;
+
+    // Accuracy depends on power
+    const idealPower = 72;
+
+    const accuracy = Math.max(
+        0,
+        1 - Math.abs(power - idealPower) / 75
+    );
+
+    // The ball must reach the hoop at the right height
+    const startX = W / 2;
+    const startY = H * .73;
+
+    const targetX = hoop.x;
+    const targetY = hoop.y + 5;
+
+    const flightTime = .85 + (power / 100) * .25;
+
+    // Add a little natural aiming variation
+    const variation = (Math.random() - .5) * 28 * (1 - accuracy);
+
+    ball = {
+        x: startX,
+        y: startY,
+        startX,
+        startY,
+        targetX: targetX + variation,
+        targetY,
+        elapsed: 0,
+        duration: flightTime,
+        radius: 16,
+        rotation: 0,
+        scored: false
+    };
+
+    shotCooldown = .3;
+}
+
+// Update ball
+function updateBall(dt) {
+
+    if (!ball) return;
+
+    ball.elapsed += dt;
+
+    const t = Math.min(ball.elapsed / ball.duration, 1);
+
+    const dx = ball.targetX - ball.startX;
+    const dy = ball.targetY - ball.startY;
+
+    ball.x = ball.startX + dx * t;
+
+    ball.y = ball.startY + dy * t -
+        Math.sin(t * Math.PI) * (H * (.42 + power / 300));
+
+    ball.rotation += dt * 8;
+
+    // Check scoring as ball crosses hoop height
+    if (!ball.scored && t >= .88) {
+
+        ball.scored = true;
+
+        const horizontalError = Math.abs(ball.x - hoop.x);
+
+        const requiredAccuracy = Math.max(7, hoop.width * .15);
+
+        if (
+            horizontalError < requiredAccuracy &&
+            power >= 60 &&
+            power <= 88
+        ) {
+
+            made++;
+
+            const perfect = Math.abs(power - 72) < 5 &&
+                horizontalError < requiredAccuracy * .5;
+
+            const points = perfect ? 3 : 2;
+
+            score += points;
+
+            message = perfect ? "PERFECT SHOT! +3" : "BASKET! +2";
+
+            effects.push({
+                x: hoop.x,
+                y: hoop.y - 25,
+                text: message,
+                life: .8
+            });
+
+        } else {
+
+            missed++;
+
+            message = "MISSED!";
+
+            effects.push({
+                x: W / 2,
+                y: H * .5,
+                text: "MISSED!",
+                life: .8
+            });
+        }
+
+        messageTime = .8;
+
+        updateUI();
+    }
+
+    if (t >= 1) {
+
+        ball = null;
+    }
+}
+
+// Update
+function update(dt) {
+
+    timeLeft -= dt;
+
+    if (timeLeft <= 0) {
+        timeLeft = 0;
+        endGame();
+        return;
+    }
+
+    // Hoop movement increases over time
+    const difficulty = 1 + (60 - timeLeft) / 30;
+
+    hoop.speed = W * .10 * difficulty;
+
+    hoop.x += hoop.direction * hoop.speed * dt;
+
+    const limit = W * .18;
+
+    if (hoop.x > W / 2 + limit) {
+        hoop.x = W / 2 + limit;
+        hoop.direction = -1;
+    }
+
+    if (hoop.x < W / 2 - limit) {
+        hoop.x = W / 2 - limit;
+        hoop.direction = 1;
+    }
+
+    if (charging) {
+
+        power += chargeDirection * 115 * dt;
+
+        if (power >= 100) {
+            power = 100;
+            chargeDirection = -1;
+        }
+
+        if (power <= 0) {
+            power = 0;
+            chargeDirection = 1;
+        }
+    }
+
+    updateBall(dt);
+
+    if (shotCooldown > 0) {
+        shotCooldown -= dt;
+    }
+
+    if (messageTime > 0) {
+        messageTime -= dt;
+    }
+
+    effects.forEach(effect => {
+        effect.y -= 35 * dt;
+        effect.life -= dt;
+    });
+
+    effects = effects.filter(e => e.life > 0);
+
+    updateUI();
+}
+
+// UI
+function updateUI() {
+
+    scoreEl.textContent = score;
+    madeEl.textContent = made;
+    timerEl.textContent = Math.ceil(timeLeft);
+
+}
+
+// Game loop
+function gameLoop(timestamp) {
+
+    if (!running || paused) return;
+
+    const dt = Math.min((timestamp - lastTime) / 1000, .04);
+
+    lastTime = timestamp;
+
+    update(dt);
+
+    draw();
+
+    if (running && !paused) {
+        animationId = requestAnimationFrame(gameLoop);
+    }
+}
+
+// Game over
+function endGame() {
+
+    if (gameEnded) return;
+
+    gameEnded = true;
+    running = false;
+    charging = false;
+
+    cancelAnimationFrame(animationId);
+
+    if (score > best) {
+
+        best = score;
+
+        localStorage.setItem("goldenCourtBest", best);
+
+        bestEl.textContent = best;
+    }
+
+    $("resultTitle").textContent = "TIME UP!";
+
+    $("resultText").textContent =
+        `You scored ${score} points! You made ${made} baskets and missed ${missed} shots.`;
+
+    gameOverScreen.classList.remove("hidden");
+
+    draw();
+}
+
+// Pause
+function togglePause() {
+
+    if (!running || gameEnded) return;
+
+    paused = !paused;
+
+    charging = false;
+
+    if (paused) {
+
+        cancelAnimationFrame(animationId);
+        pauseScreen.classList.remove("hidden");
+
+    } else {
+
+        pauseScreen.classList.add("hidden");
+
+        lastTime = performance.now();
+
+        animationId = requestAnimationFrame(gameLoop);
+    }
+}
+
+// Keyboard
+document.addEventListener("keydown", e => {
+
+    if (e.code === "Space") {
+
+        e.preventDefault();
+
+        if (e.repeat) return;
+
+        if (paused) {
+            togglePause();
+            return;
+        }
+
+        startCharging();
+    }
+
+    if (e.code === "Escape") {
+        togglePause();
+    }
+
+});
+
+document.addEventListener("keyup", e => {
+
+    if (e.code === "Space") {
+        releaseShot();
+    }
+
+});
+
+window.addEventListener("blur", () => {
+
+    charging = false;
+
+});
+
+// Mouse / touch canvas
+canvas.addEventListener("pointerdown", e => {
+
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+
+    if (!running || paused) return;
+
+    startCharging();
+
+});
+
+window.addEventListener("pointerup", () => {
+    releaseShot();
+});
+
+window.addEventListener("pointercancel", () => {
+    charging = false;
+});
+
+// Mobile shoot button
+const shootBtn = $("shootBtn");
+
+shootBtn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    startCharging();
+});
+
+["pointerup", "pointercancel", "pointerleave"].forEach(event => {
+
+    shootBtn.addEventListener(event, e => {
+        e.preventDefault();
+        releaseShot();
+    });
+
+});
+
+// Buttons
+$("startBtn").addEventListener("click", startGame);
+$("restartBtn").addEventListener("click", startGame);
+$("resumeBtn").addEventListener("click", togglePause);
+
+window.addEventListener("resize", resizeCanvas);
+
+// Initial setup
+resizeCanvas();
+draw();
+
+</script>
+
+</body>
+</html>
