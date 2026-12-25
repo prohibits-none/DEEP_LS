@@ -452,8 +452,8 @@
       const MAX_SPEED = 112;
       const BOOST_EXTRA_SPEED = 46;
       const BOOST_DURATION = 4.2;
-      const JUMP_VELOCITY = 16.5;
-      const GRAVITY = 42;
+      const JUMP_VELOCITY = 14.5;
+      const GRAVITY = 64;
       const SPAWN_Z = -195;
       const DESPAWN_Z = 22;
 
@@ -515,6 +515,25 @@
           if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.45, this.ctx.currentTime, 0.04);
+          }
+        }
+
+        stop() {
+          if (!this.initialized || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (this.engineGain) {
+            this.engineGain.gain.setTargetAtTime(0, now, 0.03);
+          }
+          if (this.masterGain) {
+            this.masterGain.gain.setTargetAtTime(0, now, 0.03);
+          }
+          setTimeout(() => {
+            if (this.ctx && this.ctx.state === 'running') {
+              this.ctx.suspend().catch(() => {});
+            }
+          }, 80);
         }
 
         setMuted(muted) {
@@ -1780,6 +1799,12 @@
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Stop all audio when the page closes or is hidden (tab switch/background).
+      window.addEventListener('pagehide', () => sound.stop());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) sound.stop();
       });
 
       // Boot animation loop on window load
