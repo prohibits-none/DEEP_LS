@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AETHER DRIFT — 3D Hover Runner</title>
+  <title>AETHER DRIFT — Classic 3D Hover Runner</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -227,6 +227,145 @@
       pointer-events: none;
       transform: scale(0.98);
     }
+
+    /* Classic editorial theme overrides */
+    :root {
+      --classic-gold: #d4af37;
+      --classic-bronze: #8b5e34;
+      --classic-cream: #f4e7c5;
+      --classic-parchment: #cbc7bd;
+      --classic-ink: #090b12;
+      --classic-panel: #171827;
+    }
+
+    html, body {
+      background:
+        radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+        linear-gradient(135deg, #090b12, #171827 55%, #090b12) !important;
+      color: var(--classic-cream) !important;
+      font-family: Georgia, "Times New Roman", serif !important;
+    }
+
+    .font-display,
+    .key-cap {
+      font-family: Georgia, "Times New Roman", serif !important;
+      letter-spacing: .08em;
+    }
+
+    .glass {
+      background: rgba(9, 11, 18, .82) !important;
+      border: 1px solid rgba(212, 175, 55, .45) !important;
+      box-shadow: 0 12px 38px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(244, 231, 197, .08) !important;
+      backdrop-filter: blur(10px);
+    }
+
+    .glass-strong {
+      background: rgba(9, 11, 18, .94) !important;
+      border: 1px solid rgba(212, 175, 55, .65) !important;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .65) !important;
+    }
+
+    .glow-cyan,
+    .glow-pink,
+    .glow-title {
+      color: var(--classic-cream) !important;
+      text-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: var(--classic-gold) !important;
+      color: var(--classic-ink) !important;
+      border: 1px solid #f4e7c5 !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .45) !important;
+      transition: transform .15s ease, background .2s ease !important;
+    }
+
+    .btn-primary:hover {
+      background: #e0c05c !important;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .55) !important;
+    }
+
+    .btn-icon:hover {
+      background: rgba(212, 175, 55, .18) !important;
+      border-color: var(--classic-gold) !important;
+    }
+
+    .boost-fill,
+    .boost-fill.active {
+      background: linear-gradient(90deg, #8b5e34, #d4af37, #f4e7c5) !important;
+      background-size: 100% 100% !important;
+      box-shadow: none !important;
+    }
+
+    .boost-fill.ready {
+      animation: none !important;
+      box-shadow: 0 0 12px rgba(212, 175, 55, .55) !important;
+    }
+
+    .scanlines {
+      background: repeating-linear-gradient(0deg, rgba(244, 231, 197, .025) 0px, rgba(244, 231, 197, .025) 1px, transparent 1px, transparent 4px) !important;
+      opacity: .22 !important;
+    }
+
+    #speed-vignette {
+      background: radial-gradient(circle at center, transparent 48%, rgba(212, 175, 55, .22) 85%, rgba(139, 94, 52, .35) 100%) !important;
+    }
+
+    .touch-btn {
+      background: rgba(9, 11, 18, .82) !important;
+      border: 1px solid rgba(212, 175, 55, .55) !important;
+      color: var(--classic-cream) !important;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .45) !important;
+    }
+
+    .touch-btn:active,
+    .touch-btn.boost-btn-ready {
+      background: rgba(212, 175, 55, .22) !important;
+      border-color: var(--classic-gold) !important;
+      box-shadow: 0 0 16px rgba(212, 175, 55, .35) !important;
+    }
+
+    .key-cap {
+      background: rgba(212, 175, 55, .12) !important;
+      border: 1px solid rgba(212, 175, 55, .45) !important;
+      color: var(--classic-cream) !important;
+    }
+
+    .text-cyan-300,
+    .text-cyan-200,
+    .text-cyan-300\/80,
+    .text-cyan-200\/80,
+    .text-pink-300,
+    .text-pink-200,
+    .text-pink-400,
+    .text-amber-200 {
+      color: var(--classic-gold) !important;
+    }
+
+    .text-pink-300\/80,
+    .text-pink-400 {
+      color: #b88746 !important;
+    }
+
+    .bg-pink-500\/25,
+    .bg-amber-400\/20,
+    .bg-pink-500\/20,
+    .bg-cyan-500\/20 {
+      background: rgba(212, 175, 55, .16) !important;
+    }
+
+    .border-pink-400\/50,
+    .border-cyan-400\/30,
+    .border-amber-300\/60 {
+      border-color: rgba(212, 175, 55, .55) !important;
+    }
+
+    .text-white\/80,
+    .text-white\/60,
+    .text-white\/50,
+    .text-white\/90 {
+      color: var(--classic-parchment) !important;
+    }
   </style>
 </head>
 <body>
@@ -329,6 +468,7 @@
       <div class="glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-white/80">
         <span class="flex items-center gap-1.5"><span class="key-cap">A</span><span class="key-cap">D</span> Steer</span>
         <span class="flex items-center gap-1.5"><span class="key-cap">W</span> / <span class="key-cap">↑</span> Jump</span>
+        <span class="flex items-center gap-1.5"><span class="key-cap">S</span> / <span class="key-cap">↓</span> Fast Drop</span>
         <span class="flex items-center gap-1.5"><span class="key-cap">SPACE</span> Boost</span>
       </div>
 
@@ -396,8 +536,8 @@
   </section>
 
   <!-- MOBILE / TOUCH CONTROLS (Shown during gameplay on touch/small screens) -->
-  <div id="touch-controls" class="fixed bottom-4 left-0 right-0 z-30 px-4 flex items-end justify-between pointer-events-none opacity-0 transition-opacity duration-300 sm:hidden">
-    <div class="flex items-center gap-3 pointer-events-auto">
+  <div id="touch-controls" class="fixed bottom-4 left-0 right-0 z-30 px-2 flex items-end justify-between pointer-events-none opacity-0 transition-opacity duration-300 sm:hidden">
+    <div class="flex items-center gap-2 pointer-events-auto">
       <button id="t-left" class="touch-btn w-14 h-14 rounded-2xl flex items-center justify-center text-cyan-200" aria-label="Steer Left">
         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -410,12 +550,18 @@
       </button>
     </div>
 
-    <div class="flex items-center gap-3 pointer-events-auto">
+    <div class="flex items-center gap-2 pointer-events-auto">
       <button id="t-boost" class="touch-btn w-14 h-14 rounded-2xl flex flex-col items-center justify-center text-cyan-200 text-[9px] font-display font-bold tracking-wider" aria-label="Hyper Boost">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
         BST
+      </button>
+      <button id="t-down" class="touch-btn w-12 h-12 rounded-2xl flex flex-col items-center justify-center text-cyan-200 text-[9px] font-display font-bold tracking-wider" aria-label="Fast Drop">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7" />
+        </svg>
+        DROP
       </button>
       <button id="t-jump" class="touch-btn w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-pink-200 text-[9px] font-display font-bold tracking-wider" aria-label="Jump">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -735,6 +881,7 @@
       const tLeft = document.getElementById('t-left');
       const tRight = document.getElementById('t-right');
       const tJump = document.getElementById('t-jump');
+      const tDown = document.getElementById('t-down');
       const tBoost = document.getElementById('t-boost');
 
       // -----------------------------------------------------------------------
@@ -763,6 +910,7 @@
         playerY: 0.9,
         playerVelY: 0,
         isJumping: false,
+        isFastDropping: false,
         playerTiltZ: 0,
         playerPitchX: 0,
         shakeTime: 0,
@@ -771,14 +919,15 @@
         crystalTimer: 0,
         elapsed: 0,
         autopilotTimer: 0,
+        hudTimer: 0,
       };
 
       // -----------------------------------------------------------------------
       // 5. THREE.JS SCENE SETUP
       // -----------------------------------------------------------------------
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x090218);
-      scene.fog = new THREE.FogExp2(0x16052e, 0.0082);
+      scene.background = new THREE.Color(0x090b12);
+      scene.fog = new THREE.FogExp2(0x171827, 0.0082);
 
       const camera = new THREE.PerspectiveCamera(
         64,
@@ -792,24 +941,25 @@
         antialias: true,
         powerPreference: 'high-performance',
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      const pixelRatioCap = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 ? 1.25 : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioCap));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
       container.appendChild(renderer.domElement);
 
       // Lighting
-      const ambientLight = new THREE.AmbientLight(0x8855ff, 0.65);
+      const ambientLight = new THREE.AmbientLight(0xf4e7c5, 0.55);
       scene.add(ambientLight);
 
-      const hemiLight = new THREE.HemisphereLight(0x00f5ff, 0xff2a85, 0.85);
+      const hemiLight = new THREE.HemisphereLight(0xd4af37, 0x171827, 0.8);
       scene.add(hemiLight);
 
-      const dirLight = new THREE.DirectionalLight(0xff88cc, 1.3);
+      const dirLight = new THREE.DirectionalLight(0xf4e7c5, 1.15);
       dirLight.position.set(0, 28, -60);
       scene.add(dirLight);
 
-      const playerGlowLight = new THREE.PointLight(0x00f5ff, 2.2, 16);
+      const playerGlowLight = new THREE.PointLight(0xd4af37, 2.0, 16);
       scene.add(playerGlowLight);
 
       // -----------------------------------------------------------------------
@@ -822,10 +972,10 @@
         c.height = 512;
         const ctx = c.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0.0, '#fff3b0');
-        grad.addColorStop(0.28, '#ffbe0b');
-        grad.addColorStop(0.62, '#ff2a85');
-        grad.addColorStop(1.0, '#7209b7');
+        grad.addColorStop(0.0, '#f4e7c5');
+        grad.addColorStop(0.28, '#d4af37');
+        grad.addColorStop(0.62, '#8b5e34');
+        grad.addColorStop(1.0, '#3b2f24');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 512);
 
@@ -852,7 +1002,7 @@
       // Horizon glowing ring halo around sun
       const haloGeo = new THREE.RingGeometry(49, 53.5, 64);
       const haloMat = new THREE.MeshBasicMaterial({
-        color: 0xff2a85,
+        color: 0xd4af37,
         side: THREE.DoubleSide,
         transparent: true,
         opacity: 0.45,
@@ -873,7 +1023,7 @@
       const starGeo = new THREE.BufferGeometry();
       starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
       const starMat = new THREE.PointsMaterial({
-        color: 0xe6f9ff,
+        color: 0xf4e7c5,
         size: 0.75,
         transparent: true,
         opacity: 0.85,
@@ -882,17 +1032,17 @@
       const starField = new THREE.Points(starGeo, starMat);
       scene.add(starField);
 
-      // Moving Neon Grid Chasm below the highway
+      // Moving classic grid chasm below the highway
       const gridTextureCanvas = document.createElement('canvas');
       gridTextureCanvas.width = 256;
       gridTextureCanvas.height = 256;
       const gctx = gridTextureCanvas.getContext('2d');
-      gctx.fillStyle = '#090218';
+      gctx.fillStyle = '#090b12';
       gctx.fillRect(0, 0, 256, 256);
-      gctx.strokeStyle = '#ff2a85';
+      gctx.strokeStyle = '#d4af37';
       gctx.lineWidth = 4;
       gctx.strokeRect(0, 0, 256, 256);
-      gctx.strokeStyle = 'rgba(0, 245, 255, 0.35)';
+      gctx.strokeStyle = 'rgba(244, 231, 197, 0.35)';
       gctx.lineWidth = 2;
       gctx.beginPath();
       gctx.moveTo(128, 0);
@@ -917,24 +1067,24 @@
       chasmFloor.position.set(0, -14, -120);
       scene.add(chasmFloor);
 
-      // Suspended Neon Highway Deck
+      // Suspended classic highway deck
       const roadGeo = new THREE.PlaneGeometry(TRACK_WIDTH + 0.8, 300);
       const roadMat = new THREE.MeshStandardMaterial({
-        color: 0x100724,
+        color: 0x171827,
         metalness: 0.78,
         roughness: 0.28,
-        emissive: 0x120329,
-        emissiveIntensity: 0.7,
+        emissive: 0x2a2c3d,
+        emissiveIntensity: 0.55,
       });
       const roadMesh = new THREE.Mesh(roadGeo, roadMat);
       roadMesh.rotation.x = -Math.PI / 2;
       roadMesh.position.set(0, 0, -120);
       scene.add(roadMesh);
 
-      // Highway Side Rails (Glowing Neon Strips)
+      // Highway side rails
       const railGeo = new THREE.BoxGeometry(0.28, 0.45, 300);
-      const leftRailMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
-      const rightRailMat = new THREE.MeshBasicMaterial({ color: 0xff2a85 });
+      const leftRailMat = new THREE.MeshBasicMaterial({ color: 0xd4af37 });
+      const rightRailMat = new THREE.MeshBasicMaterial({ color: 0x8b5e34 });
       const leftRail = new THREE.Mesh(railGeo, leftRailMat);
       leftRail.position.set(-TRACK_WIDTH / 2 - 0.3, 0.22, -120);
       const rightRail = new THREE.Mesh(railGeo, rightRailMat);
@@ -945,7 +1095,7 @@
       const laneDashes = [];
       const dashGeo = new THREE.PlaneGeometry(0.14, 4.6);
       const dashMat = new THREE.MeshBasicMaterial({
-        color: 0x00f5ff,
+        color: 0xd4af37,
         transparent: true,
         opacity: 0.55,
       });
@@ -965,9 +1115,9 @@
         const group = new THREE.Group();
         const pillarGeo = new THREE.BoxGeometry(0.55, 11.5, 0.55);
         const pillarMat = new THREE.MeshStandardMaterial({
-          color: 0x1e0b3a,
-          emissive: 0x4cc9f0,
-          emissiveIntensity: 0.45,
+          color: 0x171827,
+          emissive: 0xd4af37,
+          emissiveIntensity: 0.35,
           metalness: 0.8,
           roughness: 0.2,
         });
@@ -978,7 +1128,7 @@
 
         const topBarGeo = new THREE.BoxGeometry(TRACK_WIDTH + 5.8, 0.45, 0.55);
         const topBarMat = new THREE.MeshBasicMaterial({
-          color: Math.random() > 0.5 ? 0x00f5ff : 0xff2a85,
+          color: Math.random() > 0.5 ? 0xd4af37 : 0x8b5e34,
         });
         const topBar = new THREE.Mesh(topBarGeo, topBarMat);
         topBar.position.set(0, 10.9, 0);
@@ -999,9 +1149,9 @@
       for (let i = 0; i < 18; i++) {
         const side = i % 2 === 0 ? -1 : 1;
         const mMat = new THREE.MeshStandardMaterial({
-          color: 0x120624,
-          emissive: side === -1 ? 0x7209b7 : 0x3a0ca3,
-          emissiveIntensity: 0.45,
+          color: 0x171827,
+          emissive: side === -1 ? 0x8b5e34 : 0x4a3b2b,
+          emissiveIntensity: 0.35,
           metalness: 0.6,
           roughness: 0.4,
         });
@@ -1028,22 +1178,22 @@
       const playerGroup = new THREE.Group();
 
       const bodyMat = new THREE.MeshStandardMaterial({
-        color: 0xe8f9ff,
+        color: 0xf4e7c5,
         metalness: 0.85,
         roughness: 0.2,
-        emissive: 0x0b2545,
-        emissiveIntensity: 0.35,
+        emissive: 0x3b2f24,
+        emissiveIntensity: 0.28,
       });
       const accentMat = new THREE.MeshStandardMaterial({
-        color: 0x00f5ff,
-        emissive: 0x00f5ff,
-        emissiveIntensity: 1.4,
+        color: 0xd4af37,
+        emissive: 0x8b5e34,
+        emissiveIntensity: 0.65,
         roughness: 0.15,
       });
       const cockpitMat = new THREE.MeshStandardMaterial({
-        color: 0x090418,
-        emissive: 0xff2a85,
-        emissiveIntensity: 0.55,
+        color: 0x090b12,
+        emissive: 0xd4af37,
+        emissiveIntensity: 0.35,
         metalness: 1,
         roughness: 0.08,
       });
@@ -1078,9 +1228,9 @@
       rightFin.rotation.z = -0.25;
       playerGroup.add(leftFin, rightFin);
 
-      // Twin Rear Thrusters
+      // Twin rear thrusters
       const thrusterGeo = new THREE.CylinderGeometry(0.19, 0.26, 0.55, 12);
-      const thrusterMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
+      const thrusterMat = new THREE.MeshBasicMaterial({ color: 0xd4af37 });
       const leftThruster = new THREE.Mesh(thrusterGeo, thrusterMat);
       leftThruster.rotation.x = Math.PI / 2;
       leftThruster.position.set(-0.46, 0.05, 1.05);
@@ -1089,10 +1239,10 @@
       rightThruster.position.set(0.46, 0.05, 1.05);
       playerGroup.add(leftThruster, rightThruster);
 
-      // Boost shield aura (visible only during Hyper-Boost)
+      // Boost shield aura (visible only during power boost)
       const shieldGeo = new THREE.SphereGeometry(1.75, 20, 16);
       const shieldMat = new THREE.MeshBasicMaterial({
-        color: 0x00f5ff,
+        color: 0xd4af37,
         wireframe: true,
         transparent: true,
         opacity: 0.0,
@@ -1142,36 +1292,36 @@
 
       const monolithGeo = new THREE.BoxGeometry(2.55, 4.4, 2.1);
       const monolithMat = new THREE.MeshStandardMaterial({
-        color: 0x1c0733,
-        emissive: 0xff2a85,
-        emissiveIntensity: 0.72,
+        color: 0x171827,
+        emissive: 0x8b5e34,
+        emissiveIntensity: 0.55,
         metalness: 0.7,
         roughness: 0.25,
       });
 
       const gateBarGeo = new THREE.BoxGeometry(TRACK_WIDTH - 0.4, 0.55, 0.65);
-      const gateBarMat = new THREE.MeshBasicMaterial({ color: 0xffbe0b });
+      const gateBarMat = new THREE.MeshBasicMaterial({ color: 0xd4af37 });
       const gatePostGeo = new THREE.BoxGeometry(0.45, 2.2, 0.65);
       const gatePostMat = new THREE.MeshStandardMaterial({
-        color: 0x200a3c,
-        emissive: 0xffbe0b,
-        emissiveIntensity: 0.55,
+        color: 0x171827,
+        emissive: 0xd4af37,
+        emissiveIntensity: 0.45,
       });
 
       const sweeperGeo = new THREE.BoxGeometry(3.2, 3.0, 1.5);
       const sweeperMat = new THREE.MeshStandardMaterial({
-        color: 0x16052c,
-        emissive: 0x9d4edd,
-        emissiveIntensity: 0.9,
+        color: 0x171827,
+        emissive: 0x8b5e34,
+        emissiveIntensity: 0.65,
         metalness: 0.85,
         roughness: 0.2,
       });
 
       const crystalGeo = new THREE.OctahedronGeometry(0.68, 0);
       const crystalMat = new THREE.MeshStandardMaterial({
-        color: 0x80ffdb,
-        emissive: 0x00f5ff,
-        emissiveIntensity: 1.5,
+        color: 0xf4e7c5,
+        emissive: 0xd4af37,
+        emissiveIntensity: 0.8,
         metalness: 0.9,
         roughness: 0.1,
       });
@@ -1286,9 +1436,20 @@
         if (state.mode !== 'playing') return;
         if (!state.isJumping) {
           state.isJumping = true;
+          state.isFastDropping = false;
           state.playerVelY = JUMP_VELOCITY;
           sound.playWhoosh(1.35);
-          spawnBurst(new THREE.Vector3(state.playerX, 0.2, 0.4), 0x00f5ff, 6, 5, 0.7);
+          spawnBurst(new THREE.Vector3(state.playerX, 0.2, 0.4), 0xd4af37, 6, 5, 0.7);
+        }
+      }
+
+      function fastDrop() {
+        if (state.mode !== 'playing') return;
+        if (state.isJumping && state.playerY > 0.9 && !state.isFastDropping) {
+          state.isFastDropping = true;
+          state.playerVelY = -42;
+          sound.playWhoosh(0.72);
+          triggerShake(0.22, 0.18);
         }
       }
 
@@ -1299,7 +1460,7 @@
           state.boostTimer = BOOST_DURATION;
           sound.playBoost();
           triggerShake(0.32, 0.3);
-          showPopup('HYPER-BOOST!', 'text-white glow-cyan');
+          showPopup('POWER BOOST!', 'text-white glow-cyan');
         }
       }
 
@@ -1329,6 +1490,7 @@
           if (e.code === 'ArrowLeft' || e.code === 'KeyA') steer(-1);
           if (e.code === 'ArrowRight' || e.code === 'KeyD') steer(1);
           if (e.code === 'ArrowUp' || e.code === 'KeyW') jump();
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') fastDrop();
           if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
             activateBoost();
           }
@@ -1369,6 +1531,7 @@
       tLeft.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); steer(-1); });
       tRight.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); steer(1); });
       tJump.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); jump(); });
+      tDown.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); fastDrop(); });
       tBoost.addEventListener('click', (e) => { e.stopPropagation(); sound.resume(); activateBoost(); });
 
       // -----------------------------------------------------------------------
@@ -1420,11 +1583,13 @@
         state.playerY = 0.9;
         state.playerVelY = 0;
         state.isJumping = false;
+        state.isFastDropping = false;
         state.playerTiltZ = 0;
         state.playerPitchX = 0;
         state.shakeTime = 0;
         state.spawnTimer = 0.9;
         state.crystalTimer = 0.6;
+        state.hudTimer = 0;
 
         playerGroup.visible = true;
         playerGroup.position.set(0, state.playerY, 0);
@@ -1475,8 +1640,8 @@
         triggerShake(1.1, 0.55);
 
         // Dramatic ship explosion burst
-        spawnBurst(playerGroup.position, 0x00f5ff, 28, 16, 1.5);
-        spawnBurst(playerGroup.position, 0xff2a85, 24, 14, 1.3);
+        spawnBurst(playerGroup.position, 0xd4af37, 28, 16, 1.5);
+        spawnBurst(playerGroup.position, 0x8b5e34, 24, 14, 1.3);
         playerGroup.visible = false;
 
         const finalScore = Math.floor(state.score);
@@ -1507,13 +1672,16 @@
       btnMute.addEventListener('click', toggleMute);
 
       // -----------------------------------------------------------------------
-      // 13. MAIN ANIMATION & GAME LOOP (Clamped Delta Time)
+      // 13. MAIN ANIMATION & GAME LOOP (Smoothed, Clamped Delta Time)
       // -----------------------------------------------------------------------
       let lastTime = performance.now();
+      let smoothedDelta = 1 / 60;
 
       function animate(now) {
         requestAnimationFrame(animate);
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        const rawDelta = Math.max(0.001, (now - lastTime) / 1000);
+        smoothedDelta += (Math.min(0.1, rawDelta) - smoothedDelta) * 0.18;
+        const dt = Math.min(0.05, Math.max(0.001, smoothedDelta));
         lastTime = now;
 
         if (state.mode === 'paused') {
@@ -1599,12 +1767,14 @@
         state.playerX += dx * Math.min(1, dt * 13.5);
 
         if (state.isJumping) {
-          state.playerVelY -= GRAVITY * dt;
+          const activeGravity = state.isFastDropping ? GRAVITY * 1.75 : GRAVITY;
+          state.playerVelY -= activeGravity * dt;
           state.playerY += state.playerVelY * dt;
           if (state.playerY <= 0.9) {
             state.playerY = 0.9;
             state.playerVelY = 0;
             state.isJumping = false;
+            state.isFastDropping = false;
           }
         } else {
           state.playerY = 0.9 + Math.sin(state.elapsed * 6.5) * 0.09;
@@ -1619,7 +1789,7 @@
         playerGroup.position.set(state.playerX, state.playerY, 0);
         playerGroup.rotation.set(state.playerPitchX, 0, state.playerTiltZ);
         playerGlowLight.position.set(state.playerX, state.playerY + 0.6, 1.2);
-        playerGlowLight.color.setHex(state.isBoosting ? 0xffffff : 0x00f5ff);
+        playerGlowLight.color.setHex(state.isBoosting ? 0xf4e7c5 : 0xd4af37);
 
         // Shield visual during boost
         shieldMat.opacity = state.isBoosting ? 0.35 + Math.sin(state.elapsed * 26) * 0.12 : 0;
@@ -1628,7 +1798,7 @@
 
         // Thruster exhaust particles
         if ((isPlaying || isMenu) && Math.random() < (state.isBoosting ? 0.98 : 0.65)) {
-          const exhaustColor = state.isBoosting ? 0xffffff : (Math.random() > 0.3 ? 0x00f5ff : 0xff2a85);
+          const exhaustColor = state.isBoosting ? 0xf4e7c5 : (Math.random() > 0.3 ? 0xd4af37 : 0x8b5e34);
           spawnParticle(
             new THREE.Vector3(state.playerX - 0.45, state.playerY, 1.25),
             new THREE.Vector3((Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 0.8, 12),
@@ -1683,7 +1853,7 @@
                   // Smash right through!
                   sound.playSmash();
                   triggerShake(0.35, 0.2);
-                  spawnBurst(o.mesh.position, 0x00f5ff, 18, 16, 1.3);
+                  spawnBurst(o.mesh.position, 0xd4af37, 18, 16, 1.3);
                   state.score += 200 * state.combo;
                   showPopup(`SMASH +${200 * state.combo}`, 'text-cyan-300 glow-cyan');
                   scene.remove(o.mesh);
@@ -1737,7 +1907,7 @@
                 state.boostEnergy = Math.min(100, state.boostEnergy + 12.5);
               }
               sound.playCrystal(state.combo);
-              spawnBurst(c.mesh.position, 0x00f5ff, 10, 9, 0.85);
+              spawnBurst(c.mesh.position, 0xd4af37, 10, 9, 0.85);
               scene.remove(c.mesh);
               crystals.splice(i, 1);
               continue;
@@ -1787,7 +1957,11 @@
         camera.rotation.z = state.playerTiltZ * 0.12;
 
         if (isPlaying) {
-          updateHUD();
+          state.hudTimer += dt;
+          if (state.hudTimer >= 1 / 30) {
+            updateHUD();
+            state.hudTimer = 0;
+          }
         }
 
         renderer.render(scene, camera);
@@ -1797,14 +1971,18 @@
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioCap));
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
       });
 
       // Stop all audio when the page closes or is hidden (tab switch/background).
       window.addEventListener('pagehide', () => sound.stop());
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) sound.stop();
+        if (document.hidden) {
+          sound.stop();
+          lastTime = performance.now();
+          smoothedDelta = 1 / 60;
+        }
       });
 
       // Boot animation loop on window load
