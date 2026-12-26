@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies &amp; Media Hub — The Index</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .game-card {
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .game-card:hover,
+        .game-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+
+        .image-wrap {
+            width: 100%;
+            height: 128px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(212, 175, 55, .28);
+            overflow: hidden;
+            background: #171827;
+        }
+
+        .game-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.88) contrast(1.05);
+            transition: transform .35s ease, filter .35s ease;
+        }
+
+        .game-card:hover .game-image,
+        .game-card:focus-visible .game-image {
+            transform: scale(1.06);
+            filter: brightness(1) contrast(1.08);
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-number {
+            color: #d4af37;
+            font-size: .78rem;
+            letter-spacing: .16em;
+        }
+
+        .game-tag {
+            color: #cbc7bd;
+            font-size: .7rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(212, 175, 55, .3);
+            padding: 2px 7px;
+        }
+
+        .game-card h2 {
+            margin: 12px 0 10px;
+            font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+            line-height: 1.1;
+        }
+
+        .game-card p {
+            color: #cbc7bd;
+            line-height: 1.55;
+            font-size: .9rem;
+        }
+
+        .game-link {
+            margin-top: 22px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="/" class="brand">The Index</a>
+            <nav>
+                <a href="/" class="button">&larr; Categories</a>
+                <a href="#movies" class="button primary">Watch Free</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="eyebrow">Category 08 &mdash; Free Movies &amp; Streaming</div>
+                <h1>Movies &amp; Media</h1>
+                <p>
+                    Watch full-length movies, documentaries, live TV channels, and classic cinema archives for free directly in your browser—no subscription or login needed.
+                </p>
+            </section>
+
+            <h2 class="section-heading" id="movies">Free Movie &amp; TV Platforms</h2>
+
+            <section class="game-grid">
+                <a href="https://watch.plex.tv/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80" alt="Cinema theater seats">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">01</span>
+                            <span class="game-tag">Free + Live TV</span>
+                        </div>
+                        <h2>Plex Free</h2>
+                        <p>Thousands of free ad-supported movies, documentaries, classic shows, and live TV channels worldwide.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://tubitv.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80" alt="Movie theater big screen">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">02</span>
+                            <span class="game-tag">Movies / TV</span>
+                        </div>
+                        <h2>Tubi TV</h2>
+                        <p>Large free streaming library covering action, comedy, drama, horror, and documentaries.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://pluto.tv/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=600&q=80" alt="Retro television broadcast aesthetic">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">03</span>
+                            <span class="game-tag">Live Channels</span>
+                        </div>
+                        <h2>Pluto TV</h2>
+                        <p>Free live TV channels and on-demand movies and series across entertainment, news, and sports.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://fawesome.tv/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=600&q=80" alt="Cinema projector beam">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">04</span>
+                            <span class="game-tag">No Sign-Up</span>
+                        </div>
+                        <h2>Fawesome TV</h2>
+                        <p>Global free HD movie and TV streaming platform across all genres with zero account required.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://filmzie.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=600&q=80" alt="Film reel and cinema strip">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">05</span>
+                            <span class="game-tag">Indie / HD</span>
+                        </div>
+                        <h2>Filmzie</h2>
+                        <p>Legal, subscription-free streaming focused on independent films, hidden gems, and TV series.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://stirr.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=600&q=80" alt="Cinema tickets and popcorn">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">06</span>
+                            <span class="game-tag">Live TV</span>
+                        </div>
+                        <h2>STIRR</h2>
+                        <p>Free ad-supported live TV, movies, and local news—press play and stream instantly with no signup.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://www.youtube.com/feed/storefront?bp=ogUCKAI%3D" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=600&q=80" alt="Video streaming play interface">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">07</span>
+                            <span class="game-tag">Official Free</span>
+                        </div>
+                        <h2>YouTube Movies</h2>
+                        <p>Extensive selection of free-with-ads full movies, classic cinema, and documentaries.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://archive.org/details/feature_films" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80" alt="Vintage film clapperboard">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">08</span>
+                            <span class="game-tag">Archive</span>
+                        </div>
+                        <h2>Internet Archive</h2>
+                        <p>Thousands of public-domain feature films, classic sci-fi, noir, and historical documentaries.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://www.justwatch.com/in/movies" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80" alt="Movie night theater screen">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">09</span>
+                            <span class="game-tag">Finder</span>
+                        </div>
+                        <h2>JustWatch</h2>
+                        <p>Filter any movie or show by genre, rating, or "Free" price to see where it streams in India.</p>
+                    </div>
+                    <span class="game-link">Open Guide &rarr;</span>
+                </a>
+
+                <a href="https://topdocumentaryfilms.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80" alt="Space and science documentary vibe">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">10</span>
+                            <span class="game-tag">Docs</span>
+                        </div>
+                        <h2>Top Documentary</h2>
+                        <p>Curated library of full-length free documentaries covering science, history, tech, and space.</p>
+                    </div>
+                    <span class="game-link">Watch Now &rarr;</span>
+                </a>
+
+                <a href="https://www.imdb.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=600&q=80" alt="Film reel lighting on set">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">11</span>
+                            <span class="game-tag">Database</span>
+                        </div>
+                        <h2>IMDb</h2>
+                        <p>Ratings, trailers, cast details, watchlists, and top-250 rankings for movies and web series.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://letterboxd.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=600&q=80" alt="Classic cinema camera lens">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">12</span>
+                            <span class="game-tag">Reviews</span>
+                        </div>
+                        <h2>Letterboxd</h2>
+                        <p>Discover curated film lists, community reviews, and cinema diaries without needing to log in.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+            </section>
+        </main>
+
+        <footer>
+            &copy; 2026 The Index &mdash; Movies &amp; Media Directory
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Hub — The Index</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .game-card {
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .game-card:hover,
+        .game-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+
+        .image-wrap {
+            width: 100%;
+            height: 128px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(212, 175, 55, .28);
+            overflow: hidden;
+            background: #171827;
+        }
+
+        .game-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.88) contrast(1.05);
+            transition: transform .35s ease, filter .35s ease;
+        }
+
+        .game-card:hover .game-image,
+        .game-card:focus-visible .game-image {
+            transform: scale(1.06);
+            filter: brightness(1) contrast(1.08);
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-number {
+            color: #d4af37;
+            font-size: .78rem;
+            letter-spacing: .16em;
+        }
+
+        .game-tag {
+            color: #cbc7bd;
+            font-size: .7rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(212, 175, 55, .3);
+            padding: 2px 7px;
+        }
+
+        .game-card h2 {
+            margin: 12px 0 10px;
+            font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+            line-height: 1.1;
+        }
+
+        .game-card p {
+            color: #cbc7bd;
+            line-height: 1.55;
+            font-size: .9rem;
+        }
+
+        .game-link {
+            margin-top: 22px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="/" class="brand">The Index</a>
+            <nav>
+                <a href="/websitehub" class="button">&larr; Categories</a>
+                <a href="#music" class="button primary">Listen &amp; Create</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="eyebrow">Category 05 &mdash; No Sign-In Required</div>
+                <h1>Music</h1>
+                <p>
+                    Explore free streaming radios, browser beat-makers, virtual instruments, ambient soundscapes, and music theory tools—all ready to use without an account.
+                </p>
+            </section>
+
+            <h2 class="section-heading" id="music">Free Music Websites &amp; Tools</h2>
+
+            <section class="game-grid">
+                <a href="https://radio.garden/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80" alt="Glowing Earth globe at night">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">01</span>
+                            <span class="game-tag">Live Radio</span>
+                        </div>
+                        <h2>Radio Garden</h2>
+                        <p>Spin an interactive 3D globe to tune into thousands of live local radio stations worldwide.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.bandlab.com/products/bandlab-studio" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=600&q=80" alt="Music production studio console">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">02</span>
+                            <span class="game-tag">Beat Maker</span>
+                        </div>
+                        <h2>BandLab Studio</h2>
+                        <p>Browser-based music workstation for layering beats, loops, synths, and vocal tracks.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://learningmusic.ableton.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80" alt="Studio microphone in warm lighting">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">03</span>
+                            <span class="game-tag">Interactive</span>
+                        </div>
+                        <h2>Ableton Learning</h2>
+                        <p>Hands-on interactive lessons for beats, basslines, chords, and song structure in your browser.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://musiclab.chromeexperiments.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80" alt="Colorful stage lights at concert">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">04</span>
+                            <span class="game-tag">Sandbox</span>
+                        </div>
+                        <h2>Chrome Music Lab</h2>
+                        <p>Playful experiments including Song Maker, Rhythm, Arpeggios, and Spectrogram tools.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.onlinepianist.com/virtual-piano" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=600&q=80" alt="Close-up of piano keys">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">05</span>
+                            <span class="game-tag">Instrument</span>
+                        </div>
+                        <h2>Virtual Piano</h2>
+                        <p>Play a realistic keyboard directly using your PC keys or touch screen with sustain and notes.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.bandcamp.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?auto=format&fit=crop&w=600&q=80" alt="Vinyl records on turntable">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">06</span>
+                            <span class="game-tag">Discovery</span>
+                        </div>
+                        <h2>Bandcamp</h2>
+                        <p>Stream full albums from independent artists across lo-fi, synthwave, rock, and ambient genres.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://poolsuite.net/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80" alt="DJ turntables in neon light">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">07</span>
+                            <span class="game-tag">Mixtapes</span>
+                        </div>
+                        <h2>Poolsuite FM</h2>
+                        <p>Retro-styled browser radio streaming curated summer, disco, and chill electronic playlists.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://mynoise.net/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" alt="Headphones on dark background">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">08</span>
+                            <span class="game-tag">Focus Audio</span>
+                        </div>
+                        <h2>myNoise</h2>
+                        <p>Customizable ambient sound generators—rain, cafés, brown noise, and atmospheric drones.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.musictheory.net/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=600&q=80" alt="Sheet music pages close-up">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">09</span>
+                            <span class="game-tag">Theory</span>
+                        </div>
+                        <h2>musictheory.net</h2>
+                        <p>Clear lessons and interactive trainers for scales, chords, intervals, and ear training.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://imslp.org/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80" alt="Acoustic guitars in dark studio">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">10</span>
+                            <span class="game-tag">Sheet Music</span>
+                        </div>
+                        <h2>IMSLP</h2>
+                        <p>Massive free library of public-domain classical scores, sheet music, and recordings.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.incredibox.com/demo/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=600&q=80" alt="Live band silhouette under lights">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">11</span>
+                            <span class="game-tag">Mixer</span>
+                        </div>
+                        <h2>Incredibox Demo</h2>
+                        <p>Drag-and-drop beatbox mixer where you layer vocals, bass, and melodies to build tracks.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://everynoise.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1461784121038-f088ca1e7714?auto=format&fit=crop&w=600&q=80" alt="Audio equalizer sound waves">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">12</span>
+                            <span class="game-tag">Archive</span>
+                        </div>
+                        <h2>Every Noise at Once</h2>
+                        <p>Interactive map of thousands of music genres with instant audio previews for every style.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+            </section>
+        </main>
+
+        <footer>
+            &copy; 2026 The Index &mdash; Music Directory
+        </footer>
+    </div>
+</body>
+</html>

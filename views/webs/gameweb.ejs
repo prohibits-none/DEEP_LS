@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming Hub — The Index</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .game-card {
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .game-card:hover,
+        .game-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+
+        .image-wrap {
+            width: 100%;
+            height: 128px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(212, 175, 55, .28);
+            overflow: hidden;
+            background: #171827;
+        }
+
+        .game-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.88) contrast(1.05);
+            transition: transform .35s ease, filter .35s ease;
+        }
+
+        .game-card:hover .game-image,
+        .game-card:focus-visible .game-image {
+            transform: scale(1.06);
+            filter: brightness(1) contrast(1.08);
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-number {
+            color: #d4af37;
+            font-size: .78rem;
+            letter-spacing: .16em;
+        }
+
+        .game-tag {
+            color: #cbc7bd;
+            font-size: .7rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(212, 175, 55, .3);
+            padding: 2px 7px;
+        }
+
+        .game-card h2 {
+            margin: 12px 0 10px;
+            font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+            line-height: 1.1;
+        }
+
+        .game-card p {
+            color: #cbc7bd;
+            line-height: 1.55;
+            font-size: .9rem;
+        }
+
+        .game-link {
+            margin-top: 22px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="index.html" class="brand">The Index</a>
+            <nav>
+                <a href="/websitehub" class="button">&larr; Categories</a>
+                <a href="#games" class="button primary">Instant Play</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="eyebrow">Category 01 &mdash; No Sign-In Required</div>
+                <h1>Gaming</h1>
+                <p>
+                    Jump straight into fast, free browser games and portals with zero downloads or accounts needed. Every site below launches directly in your browser.
+                </p>
+            </section>
+
+            <h2 class="section-heading" id="games">Playable Websites &amp; Portals</h2>
+
+            <section class="game-grid">
+                <a href="https://deadshot.io/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80" alt="FPS gaming setup">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">01</span>
+                            <span class="game-tag">FPS</span>
+                        </div>
+                        <h2>Deadshot.io</h2>
+                        <p>Fast-paced multiplayer first-person shooter with custom maps, weapons, and instant lobbies.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://poki.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80" alt="Arcade gaming lights">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">02</span>
+                            <span class="game-tag">Portal</span>
+                        </div>
+                        <h2>Poki</h2>
+                        <p>Massive library of instant web games spanning action, racing, .io shooters, and puzzles.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://www.crazygames.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=600&q=80" alt="Gaming controller in dark room">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">03</span>
+                            <span class="game-tag">Portal</span>
+                        </div>
+                        <h2>CrazyGames</h2>
+                        <p>Thousands of polished browser games including 3D shooters, driving sims, and multiplayer hits.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://krunker.io/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=600&q=80" alt="Competitive PC gaming">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">04</span>
+                            <span class="game-tag">FPS</span>
+                        </div>
+                        <h2>Krunker.io</h2>
+                        <p>Ultra-fast pixelated browser shooter with movement tech, custom servers, and instant matches.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://smashkarts.io/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=600&q=80" alt="Retro arcade racing">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">05</span>
+                            <span class="game-tag">Arena</span>
+                        </div>
+                        <h2>Smash Karts</h2>
+                        <p>Chaotic 3D multiplayer kart-battle arena packed with rockets, power-ups, and quick rounds.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://slither.io/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80" alt="Neon retro gaming vibe">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">06</span>
+                            <span class="game-tag">.io</span>
+                        </div>
+                        <h2>Slither.io</h2>
+                        <p>Classic multiplayer arena where you grow your glowing snake by outmaneuvering other players.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://skribbl.io/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80" alt="Drawing and sketching">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">07</span>
+                            <span class="game-tag">Party</span>
+                        </div>
+                        <h2>Skribbl.io</h2>
+                        <p>Free multiplayer drawing and guessing game—great for quick public lobbies or private rooms.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://www.geo-fs.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=80" alt="Aircraft flying above clouds">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">08</span>
+                            <span class="game-tag">Sim</span>
+                        </div>
+                        <h2>GeoFS</h2>
+                        <p>Free global flight simulator built on real satellite imagery right inside your web browser.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://lichess.org/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=600&q=80" alt="Classic wooden chess board">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">09</span>
+                            <span class="game-tag">Strategy</span>
+                        </div>
+                        <h2>Lichess</h2>
+                        <p>Ad-free, open-source chess platform with instant matchmaking, puzzles, and Stockfish analysis.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://shellshock.io/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=600&q=80" alt="Neon gaming monitor setup">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">10</span>
+                            <span class="game-tag">FPS</span>
+                        </div>
+                        <h2>Shell Shockers</h2>
+                        <p>Quirky 3D egg-themed multiplayer shooter featuring rifles, shotguns, and instant browser play.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://www.nytimes.com/games/wordle/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1611996575749-79a3a250f948?auto=format&fit=crop&w=600&q=80" alt="Board game tiles and puzzle pieces">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">11</span>
+                            <span class="game-tag">Puzzle</span>
+                        </div>
+                        <h2>Wordle</h2>
+                        <p>Daily five-letter word puzzle that plays cleanly in seconds with no login needed.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+
+                <a href="https://classic.minecraft.net/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1607853202273-797f1c22a38e?auto=format&fit=crop&w=600&q=80" alt="Abstract block-style gaming art">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">12</span>
+                            <span class="game-tag">Sandbox</span>
+                        </div>
+                        <h2>Minecraft Classic</h2>
+                        <p>Official browser-based creative mode running the original 2009 version with link sharing.</p>
+                    </div>
+                    <span class="game-link">Play Now &rarr;</span>
+                </a>
+            </section>
+        </main>
+
+        <footer>
+            &copy; 2026 The Index &mdash; Gaming Directory
+        </footer>
+    </div>
+</body>
+</html>

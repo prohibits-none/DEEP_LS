@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Categories Directory</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .category-card {
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .category-card:hover,
+        .category-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+
+        .image-wrap {
+            width: 100%;
+            height: 128px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(212, 175, 55, .28);
+            overflow: hidden;
+            background: #171827;
+        }
+
+        .category-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.88) contrast(1.05);
+            transition: transform .35s ease, filter .35s ease;
+        }
+
+        .category-card:hover .category-image,
+        .category-card:focus-visible .category-image {
+            transform: scale(1.06);
+            filter: brightness(1) contrast(1.08);
+        }
+
+        .category-number {
+            color: #d4af37;
+            font-size: .78rem;
+            letter-spacing: .16em;
+        }
+
+        .category-card h2 {
+            margin: 12px 0 10px;
+            font-size: clamp(1.4rem, 2.2vw, 1.7rem);
+            line-height: 1.1;
+        }
+
+        .category-card p {
+            color: #cbc7bd;
+            line-height: 1.55;
+            font-size: .92rem;
+        }
+
+        .category-link {
+            margin-top: 22px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) {
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="#" class="brand">The Index</a>
+            <nav>
+                <a href="#categories" class="button">Categories</a>
+                <a href="#top" class="button primary">Overview</a>
+            </nav>
+        </header>
+
+        <main id="top">
+            <section class="hero">
+                <div class="eyebrow">Curated Directory</div>
+                <h1>Web Categories</h1>
+                <p>
+                    Explore organized groups across the web. Select a category below to browse its dedicated section and resources.
+                </p>
+            </section>
+
+            <h2 class="section-heading" id="categories">Browse by Group</h2>
+
+            <section class="category-grid">
+                <a href="websitehub/gaming" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80" alt="Gaming setup">
+                        </div>
+                        <span class="category-number">01</span>
+                        <h2>Gaming</h2>
+                        <p>Action, strategy, indie releases, browser games, and esports communities.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/coding" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80" alt="Code on a screen">
+                        </div>
+                        <span class="category-number">02</span>
+                        <h2>Coding</h2>
+                        <p>Programming languages, web development, open-source tools, and documentation.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/anime" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80" alt="Neon Tokyo street aesthetic">
+                        </div>
+                        <span class="category-number">03</span>
+                        <h2>Anime</h2>
+                        <p>Seasonal series, classic animation, manga archives, and fan discussions.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/education" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80" alt="Classic library shelves">
+                        </div>
+                        <span class="category-number">04</span>
+                        <h2>Education</h2>
+                        <p>Courses, study materials, reference libraries, and interactive learning.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/music" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80" alt="Musical instruments in dark lighting">
+                        </div>
+                        <span class="category-number">05</span>
+                        <h2>Music</h2>
+                        <p>Streaming collections, instruments, production gear, and sheet notation.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/design" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80" alt="Art and painting supplies">
+                        </div>
+                        <span class="category-number">06</span>
+                        <h2>Design &amp; Art</h2>
+                        <p>Digital illustration, UI/UX inspiration, typography, and creative assets.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/utilities" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80" alt="Circuit board technology">
+                        </div>
+                        <span class="category-number">07</span>
+                        <h2>Tools &amp; Utilities</h2>
+                        <p>Productivity apps, file converters, cloud utilities, and everyday web tools.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/entertainment" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80" alt="Cinema theater seats">
+                        </div>
+                        <span class="category-number">08</span>
+                        <h2>Movies &amp; Media</h2>
+                        <p>Cinema, documentaries, video libraries, and entertainment reviews.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/news" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80" alt="Newspapers and global tech news">
+                        </div>
+                        <span class="category-number">09</span>
+                        <h2>News &amp; Tech</h2>
+                        <p>Global headlines, technology updates, hardware releases, and science journals.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/reading" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80" alt="Stack of books">
+                        </div>
+                        <span class="category-number">10</span>
+                        <h2>Books &amp; Reading</h2>
+                        <p>Digital libraries, novels, essays, research papers, and audiobooks.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/fitness" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80" alt="Dark modern gym equipment">
+                        </div>
+                        <span class="category-number">11</span>
+                        <h2>Fitness &amp; Health</h2>
+                        <p>Workout routines, nutrition guides, wellness tracking, and sports news.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+
+                <a href="websitehub/communities" class="category-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="category-image" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80" alt="People collaborating in a group">
+                        </div>
+                        <span class="category-number">12</span>
+                        <h2>Forums &amp; Social</h2>
+                        <p>Discussion boards, niche hobby groups, Q&amp;A hubs, and online communities.</p>
+                    </div>
+                    <span class="category-link">Open Category &rarr;</span>
+                </a>
+            </section>
+        </main>
+
+        <footer>
+            &copy; 2026 The Index &mdash; Web Categories Directory
+        </footer>
+    </div>
+</body>
+</html>

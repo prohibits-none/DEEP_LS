@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design &amp; Art Hub — The Index</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .game-card {
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .game-card:hover,
+        .game-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+
+        .image-wrap {
+            width: 100%;
+            height: 128px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(212, 175, 55, .28);
+            overflow: hidden;
+            background: #171827;
+        }
+
+        .game-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.88) contrast(1.05);
+            transition: transform .35s ease, filter .35s ease;
+        }
+
+        .game-card:hover .game-image,
+        .game-card:focus-visible .game-image {
+            transform: scale(1.06);
+            filter: brightness(1) contrast(1.08);
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-number {
+            color: #d4af37;
+            font-size: .78rem;
+            letter-spacing: .16em;
+        }
+
+        .game-tag {
+            color: #cbc7bd;
+            font-size: .7rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(212, 175, 55, .3);
+            padding: 2px 7px;
+        }
+
+        .game-card h2 {
+            margin: 12px 0 10px;
+            font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+            line-height: 1.1;
+        }
+
+        .game-card p {
+            color: #cbc7bd;
+            line-height: 1.55;
+            font-size: .9rem;
+        }
+
+        .game-link {
+            margin-top: 22px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="/" class="brand">The Index</a>
+            <nav>
+                <a href="/websitehub" class="button">&larr; Categories</a>
+                <a href="#design" class="button primary">Create Free</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="eyebrow">Category 06 &mdash; No Sign-In Required</div>
+                <h1>Design &amp; Art</h1>
+                <p>
+                    Open browser-based editors, sketchboards, color palette generators, free typography libraries, and UI inspiration hubs—no account needed to start creating.
+                </p>
+            </section>
+
+            <h2 class="section-heading" id="design">Free Creative Websites &amp; Tools</h2>
+
+            <section class="game-grid">
+                <a href="https://www.photopea.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=600&q=80" alt="Graphic design color swatches and layout">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">01</span>
+                            <span class="game-tag">Editor</span>
+                        </div>
+                        <h2>Photopea</h2>
+                        <p>Full-featured online image editor supporting PSD, XD, Sketch, layers, and masks free in-browser.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://excalidraw.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=600&q=80" alt="Wireframe sketching on desk">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">02</span>
+                            <span class="game-tag">Whiteboard</span>
+                        </div>
+                        <h2>Excalidraw</h2>
+                        <p>Hand-drawn-style virtual whiteboard for wireframes, diagrams, flowcharts, and quick sketches.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://kleki.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80" alt="Art paints and brushes">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">03</span>
+                            <span class="game-tag">Painting</span>
+                        </div>
+                        <h2>Kleki</h2>
+                        <p>Smooth browser painting studio with layers, brushes, blend modes, and pressure support.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://coolors.co/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=600&q=80" alt="Vibrant colorful abstract balloons">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">04</span>
+                            <span class="game-tag">Colors</span>
+                        </div>
+                        <h2>Coolors</h2>
+                        <p>Super-fast color palette generator with contrast checks, lockable swatches, and hex exports.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://fonts.google.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=600&q=80" alt="Typography and calligraphy pen">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">05</span>
+                            <span class="game-tag">Typography</span>
+                        </div>
+                        <h2>Google Fonts</h2>
+                        <p>Library of open-source web fonts with live previews, pairings, and instant CSS embeds.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.piskelapp.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80" alt="Retro pixel art gaming aesthetic">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">06</span>
+                            <span class="game-tag">Pixel Art</span>
+                        </div>
+                        <h2>Piskel</h2>
+                        <p>Free online sprite editor for pixel art, frame-by-frame animation, and GIF or spritesheet export.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://unsplash.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=600&q=80" alt="Vintage camera lens and photography">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">07</span>
+                            <span class="game-tag">Photos</span>
+                        </div>
+                        <h2>Unsplash</h2>
+                        <p>High-resolution, royalty-free photography from creators worldwide—ready for any project.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://lucide.dev/icons/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=600&q=80" alt="Minimalist UI design icons">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">08</span>
+                            <span class="game-tag">Icons</span>
+                        </div>
+                        <h2>Lucide Icons</h2>
+                        <p>Clean, consistent open-source SVG icon set with one-click copy and customizable stroke width.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.behance.net/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=600&q=80" alt="Abstract modern fluid art">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">09</span>
+                            <span class="game-tag">Showcase</span>
+                        </div>
+                        <h2>Behance</h2>
+                        <p>Browse portfolios and creative case studies across branding, 3D art, illustration, and UI/UX.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://svgwave.in/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=600&q=80" alt="Smooth dark gradient waves">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">10</span>
+                            <span class="game-tag">SVG</span>
+                        </div>
+                        <h2>SVG Wave</h2>
+                        <p>Generate smooth layered SVG wave dividers and gradients for modern web layouts in seconds.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://uiverse.io/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=600&q=80" alt="Modern web interface design">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">11</span>
+                            <span class="game-tag">UI Elements</span>
+                        </div>
+                        <h2>Uiverse</h2>
+                        <p>Open-source library of CSS and Tailwind buttons, cards, loaders, and inputs you can copy free.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+
+                <a href="https://www.vecteezy.com/free-vector" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=600&q=80" alt="Digital illustration workspace">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">12</span>
+                            <span class="game-tag">Vectors</span>
+                        </div>
+                        <h2>Vecteezy</h2>
+                        <p>Free vector art, illustrations, backgrounds, and graphic templates ready for design projects.</p>
+                    </div>
+                    <span class="game-link">Open Site &rarr;</span>
+                </a>
+            </section>
+        </main>
+
+        <footer>
+            &copy; 2026 The Index &mdash; Design &amp; Art Directory
+        </footer>
+    </div>
+</body>
+</html>

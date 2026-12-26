@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News &amp; Tech Hub — The Index</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            color: #f4e7c5;
+            text-decoration: none;
+            letter-spacing: .08em;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .hero {
+            padding: clamp(28px, 6vw, 48px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            font-size: clamp(2.4rem, 7vw, 4.5rem);
+            line-height: 1;
+            letter-spacing: .04em;
+        }
+
+        .hero p {
+            max-width: 720px;
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .game-card {
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 22px;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        .game-card:hover,
+        .game-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+
+        .image-wrap {
+            width: 100%;
+            height: 128px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(212, 175, 55, .28);
+            overflow: hidden;
+            background: #171827;
+        }
+
+        .game-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.88) contrast(1.05);
+            transition: transform .35s ease, filter .35s ease;
+        }
+
+        .game-card:hover .game-image,
+        .game-card:focus-visible .game-image {
+            transform: scale(1.06);
+            filter: brightness(1) contrast(1.08);
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-number {
+            color: #d4af37;
+            font-size: .78rem;
+            letter-spacing: .16em;
+        }
+
+        .game-tag {
+            color: #cbc7bd;
+            font-size: .7rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(212, 175, 55, .3);
+            padding: 2px 7px;
+        }
+
+        .game-card h2 {
+            margin: 12px 0 10px;
+            font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+            line-height: 1.1;
+        }
+
+        .game-card p {
+            color: #cbc7bd;
+            line-height: 1.55;
+            font-size: .9rem;
+        }
+
+        .game-link {
+            margin-top: 22px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .78rem;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="/" class="brand">The Index</a>
+            <nav>
+                <a href="/websitehub" class="button">&larr; Categories</a>
+                <a href="#news" class="button primary">Headlines</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="eyebrow">Category 09 &mdash; Free Headlines &amp; Tech</div>
+                <h1>News &amp; Tech</h1>
+                <p>
+                    Read breaking global reporting, AI and startup dispatches, hardware reviews, security advisories, and science stories without hitting a login wall.
+                </p>
+            </section>
+
+            <h2 class="section-heading" id="news">Free News &amp; Tech Outlets</h2>
+
+            <section class="game-grid">
+                <a href="https://apnews.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80" alt="Print newspapers and breaking headlines">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">01</span>
+                            <span class="game-tag">Wire</span>
+                        </div>
+                        <h2>AP News</h2>
+                        <p>Fast, straightforward global reporting and live dispatches directly from the Associated Press.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://www.bbc.com/news" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=600&q=80" alt="Editorial newsroom desk">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">02</span>
+                            <span class="game-tag">World</span>
+                        </div>
+                        <h2>BBC News</h2>
+                        <p>International coverage spanning politics, business, science, culture, and live broadcasts.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://www.aljazeera.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80" alt="Earth view at night representing world news">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">03</span>
+                            <span class="game-tag">Global</span>
+                        </div>
+                        <h2>Al Jazeera</h2>
+                        <p>In-depth world news, regional reporting, documentaries, and live video feeds.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://news.google.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=600&q=80" alt="Press microphones and broadcast coverage">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">04</span>
+                            <span class="game-tag">Aggregator</span>
+                        </div>
+                        <h2>Google News</h2>
+                        <p>Multi-publisher headline feed organized by local stories, world events, and tech topics.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://techcrunch.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80" alt="Hardware circuit board">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">05</span>
+                            <span class="game-tag">Startups / AI</span>
+                        </div>
+                        <h2>TechCrunch</h2>
+                        <p>Coverage of AI shifts, funding rounds, security incidents, gadgets, and emerging companies.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://www.theverge.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80" alt="Neon cybersecurity and hardware setup">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">06</span>
+                            <span class="game-tag">Tech / Culture</span>
+                        </div>
+                        <h2>The Verge</h2>
+                        <p>Reviews, product launches, policy reporting, and deep dives into consumer technology.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://arstechnica.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80" alt="Code and systems engineering screen">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">07</span>
+                            <span class="game-tag">Deep Tech</span>
+                        </div>
+                        <h2>Ars Technica</h2>
+                        <p>Technical reporting on operating systems, chips, spaceflight, security, and science.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://news.ycombinator.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=600&q=80" alt="Programming terminal monitor">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">08</span>
+                            <span class="game-tag">Hacker News</span>
+                        </div>
+                        <h2>Hacker News</h2>
+                        <p>Fast-moving link board and engineering discussions on open source, research, and startups.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://www.bleepingcomputer.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80" alt="Digital code stream for security news">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">09</span>
+                            <span class="game-tag">Security</span>
+                        </div>
+                        <h2>BleepingComputer</h2>
+                        <p>Timely advisories on vulnerabilities, malware campaigns, patches, and Windows/Linux issues.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://www.theregister.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80" alt="Data center server racks">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">10</span>
+                            <span class="game-tag">Enterprise</span>
+                        </div>
+                        <h2>The Register</h2>
+                        <p>Sharp IT and infrastructure journalism covering cloud outages, silicon, and software.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://www.engadget.com/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=600&q=80" alt="Laptops and consumer tech gear">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">11</span>
+                            <span class="game-tag">Gadgets</span>
+                        </div>
+                        <h2>Engadget</h2>
+                        <p>Hands-on impressions, hardware news, and guides across phones, laptops, and audio.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+
+                <a href="https://www.firstpost.com/tech/" target="_blank" rel="noopener noreferrer" class="game-card">
+                    <div>
+                        <div class="image-wrap">
+                            <img class="game-image" src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=600&q=80" alt="Tech desk and editorial monitor">
+                        </div>
+                        <div class="game-meta">
+                            <span class="game-number">12</span>
+                            <span class="game-tag">India Tech</span>
+                        </div>
+                        <h2>Firstpost Tech</h2>
+                        <p>Regional and global gadget launches, policy angles, and digital market updates.</p>
+                    </div>
+                    <span class="game-link">Read Now &rarr;</span>
+                </a>
+            </section>
+        </main>
+
+        <footer>
+            &copy; 2026 The Index &mdash; News &amp; Tech Directory
+        </footer>
+    </div>
+</body>
+</html>

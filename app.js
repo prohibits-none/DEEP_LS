@@ -270,6 +270,58 @@ app.get('/gamehub/drift-racing-3d',(req,res)=>{
     res.render('games/drift')
 })
 
+app.get('/websitehub',(req,res)=>{
+    res.render('websitehub')
+})
+
+app.get('/websitehub/gaming',(req,res)=>{
+    res.render('webs/gameweb')
+})
+
+app.get('/websitehub/coding',(req,res)=>{
+    res.render('webs/coding')
+})
+
+app.get('/websitehub/anime',(req,res)=>{
+    res.render('webs/anime')
+})
+
+app.get('/websitehub/education',(req,res)=>{
+    res.render('webs/education')
+})
+
+app.get('/websitehub/music',(req,res)=>{
+    res.render('webs/music')
+})
+
+app.get('/websitehub/design',(req,res)=>{
+    res.render('webs/design&art')
+})
+
+app.get('/websitehub/utilities',(req,res)=>{
+    res.render('webs/tools&utilities')
+})
+
+app.get('/websitehub/entertainment',(req,res)=>{
+    res.render('webs/entertainment')
+})
+
+app.get('/websitehub/news',(req,res)=>{
+    res.render('webs/news')
+})
+
+app.get('/websitehub/reading',(req,res)=>{
+    res.render('webs/reading')
+})
+
+app.get('/websitehub/fitness',(req,res)=>{
+    res.render('webs/fitness')
+})
+
+app.get('/websitehub/communities',(req,res)=>{
+    res.render('webs/communities')
+})
+
 
 const PORT = process.env.PORT || 3000;
 
