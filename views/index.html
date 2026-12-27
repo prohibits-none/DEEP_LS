@@ -11,7 +11,7 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code Compiler · DeepLS</title>
+    <title>Python Compiler · DeepLS</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -261,6 +261,12 @@
             nav { width: 100%; }
             nav .button { flex: 1; text-align: center; }
         }
+
+        .panel textarea#code { display: block; }
+        #stdin { display: block; flex: none; height: 110px; border-top: 0; }
+        #console { height: 430px; }
+        #status { color: #cbc7bd; }
+        .button:disabled { opacity: .45; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -275,448 +281,256 @@
 
         <main>
             <p class="eyebrow">Creator tools</p>
-            <h1>Code Compiler</h1>
+            <h1>Python Compiler</h1>
 
             <div class="toolbar">
-                <button type="button" class="button primary" id="run">▶ Run</button>
-                <button type="button" class="button" id="download">Download</button>
+                <a class="button" href="/compiler">← Compilers</a>
+                <button type="button" class="button primary" id="run" disabled>▶ Run</button>
+                <button type="button" class="button" id="stop" disabled>■ Stop</button>
+                <button type="button" class="button" id="download">Download .py</button>
                 <button type="button" class="button" id="reset">Reset</button>
-                <label><input type="checkbox" id="auto"> Auto-run</label>
+                <span id="status" role="status">Loading Python…</span>
             </div>
 
             <div class="workspace">
                 <section class="panel" aria-label="Code editor">
-                    <div class="panel-bar">
-                        <div>
-                            <button type="button" class="tab" data-target="html" aria-pressed="true">HTML</button>
-                            <button type="button" class="tab" data-target="css" aria-pressed="false">CSS</button>
-                            <button type="button" class="tab" data-target="js" aria-pressed="false">JS</button>
-                        </div>
-                    </div>
+                    <div class="panel-bar">main.py</div>
                     <div class="editor-wrap" id="wrap">
                         <div id="gutter" aria-hidden="true">1</div>
-                        <textarea id="html" class="is-active" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="HTML code"></textarea>
-                        <textarea id="css" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="CSS code"></textarea>
-                        <textarea id="js" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JavaScript code"></textarea>
+                        <textarea id="code" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python code"></textarea>
                         <ul id="suggestions" role="listbox" aria-label="Suggestions"></ul>
                     </div>
                     <div class="status-bar">
                         <span id="position">Ln 1, Col 1</span>
-                        <span>Tab: accept · Ctrl+Space: suggest · Ctrl+/: comment</span>
+                        <span>Tab: accept · Ctrl+Space: suggest · Ctrl+Enter: run · Ctrl+/: comment</span>
                     </div>
                 </section>
 
-                <section class="panel" aria-label="Output">
-                    <div class="panel-bar">Preview</div>
-                    <iframe id="preview" title="Code preview" sandbox="allow-scripts allow-modals"></iframe>
+                <section class="panel" aria-label="Program input and output">
+                    <div class="panel-bar">Input for input() · one value per line</div>
+                    <textarea id="stdin" class="is-active" spellcheck="false" aria-label="Program input"></textarea>
                     <div class="panel-bar console-bar">
-                        Console
+                        Output
                         <button type="button" class="clear" id="clear">Clear</button>
                     </div>
                     <div id="console" role="log"></div>
                 </section>
             </div>
-            <details class="help">
-                <summary>Snippets and shortcuts</summary>
-                <p><b>HTML:</b> <code>!</code> full boilerplate, <code>div.card</code>, <code>p#intro</code>, <code>li*3</code>, <code>ul&gt;li*3</code>, <code>link:css</code>, <code>script:src</code>, <code>form</code>, <code>table</code>, <code>nav</code></p>
-                <p><b>CSS:</b> <code>boiler</code>, <code>flexcenter</code>, <code>grid</code>, <code>media</code>, <code>keyframes</code>, <code>hover</code></p>
-                <p><b>JavaScript:</b> <code>log</code>, <code>fn</code>, <code>afn</code>, <code>for</code>, <code>forof</code>, <code>ife</code>, <code>qs</code>, <code>ael</code>, <code>fetch</code>, <code>class</code>, <code>try</code></p>
-                <p>Type a snippet name, then press Tab or Enter. Tags, brackets and quotes close on their own.</p>
-            </details>
         </main>
 
         <footer>© 2026 Game Hub · Play beyond limits</footer>
     </div>
 
     <script>
-        const editors = {
-            html: document.getElementById('html'),
-            css: document.getElementById('css'),
-            js: document.getElementById('js')
-        };
-        const preview = document.getElementById('preview');
-        const output = document.getElementById('console');
-        const auto = document.getElementById('auto');
-        const STORAGE_KEY = 'deepls-compiler';
+        const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.29.4/full/';
+        const byId = (id) => document.getElementById(id);
+        const editor = byId('code');
+        const stdin = byId('stdin');
+        const output = byId('console');
+        const list = byId('suggestions');
+        const gutter = byId('gutter');
+        const wrap = byId('wrap');
+        const runButton = byId('run');
+        const stopButton = byId('stop');
+        const status = byId('status');
+        const STORAGE_KEY = 'deepls-python';
+        const STARTER = 'name = input("Your name: ")\nprint(f"Hello, {name}!")\n\nfor i in range(1, 6):\n    print(i, "squared is", i ** 2)\n';
 
-        // "$0" marks where the cursor lands after a snippet is inserted
-        const BOILERPLATE = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    $0
-    <script src="script.js"><\/script>
-</body>
-</html>`;
+        // Python that runs your program with a fresh set of variables each time
+        const RUNNER = `
+import builtins, sys, traceback
 
-        const starter = {
-            html: BOILERPLATE.replace('$0', '<h1>Hello, DeepLS!</h1>\n    <button id="btn">Click me</button>'),
-            css: '* {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n}\n\nbody {\n    font-family: system-ui, sans-serif;\n    text-align: center;\n    padding: 40px;\n}',
-            js: 'document.getElementById("btn").addEventListener("click", () => {\n    console.log("Button clicked!");\n});'
-        };
+def run_program(code, text):
+    lines = iter(text.splitlines())
 
-        function load() {
-            let saved = null;
-            try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
-            for (const key in editors) editors[key].value = (saved || starter)[key] || '';
-            return saved !== null;
-        }
+    def read_input(prompt=""):
+        print(prompt, end="")
+        try:
+            value = next(lines)
+        except StopIteration:
+            raise EOFError("No more input. Add one line in the Input box for each input() call.") from None
+        print(value)
+        return value
 
-        function save() {
-            const data = {};
-            for (const key in editors) data[key] = editors[key].value;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
-        }
+    builtins.input = read_input
+    try:
+        exec(compile(code, "main.py", "exec"), {"__name__": "__main__"})
+    except SystemExit:
+        pass
+    except BaseException as error:
+        traceback.print_exception(type(error), error, error.__traceback__.tb_next, file=sys.stderr)
+    finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
+`;
 
-        // Runs inside the preview and sends console messages to this page
-        function bridge() {
-            const send = (type, args) => parent.postMessage({
-                type,
-                text: args.map((a) => {
-                    if (typeof a === 'string') return a;
-                    try { return JSON.stringify(a) || String(a); } catch (e) { return String(a); }
-                }).join(' ')
-            }, '*');
-
-            ['log', 'info', 'warn', 'error'].forEach((type) => {
-                console[type] = (...args) => send(type, args);
-            });
-            window.addEventListener('error', (e) => send('error', [e.message]));
-            window.addEventListener('unhandledrejection', (e) => send('error', [String(e.reason)]));
-        };
-
-        function buildDocument(includeBridge) {
-            const css = editors.css.value.replace(/<\/style/gi, '<\\/style');
-            const js = editors.js.value.replace(/<\/script/gi, '<\\/script');
-            const hook = includeBridge ? '<script>(' + bridge.toString() + ')();<\/script>\n' : '';
-            const style = '<style>\n' + css + '\n</style>\n';
-            const script = '<script>\n' + js + '\n<\/script>\n';
-
-            // style.css and script.js are the CSS and JS tabs, so drop the file links
-            let html = editors.html.value
-                .replace(/<link[^>]*href=["']style\.css["'][^>]*>/gi, '')
-                .replace(/<script[^>]*src=["']script\.js["'][^>]*>\s*<\/script>/gi, '');
-
-            if (!/<html[\s>]|<head[\s>]|<body[\s>]/i.test(html)) {
-                html = '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n</head>\n<body>\n' + html + '\n</body>\n</html>';
-            }
-
-            // Functions are used as replacements so "$" in user code is kept as typed
-            const insert = (pattern, code, after) => {
-                if (!pattern.test(html)) return false;
-                html = html.replace(pattern, (tag) => after ? tag + '\n' + code : code + tag);
-                return true;
+        // Runs in a background worker, so Stop can end an endless loop
+        function workerMain(url, runner) {
+            const LIMIT = 100000;
+            let used = 0;
+            const writer = (type) => {
+                const decoder = new TextDecoder();
+                return {
+                    write(buffer) {
+                        if (used < LIMIT) {
+                            const text = decoder.decode(buffer, { stream: true });
+                            used += text.length;
+                            postMessage({ type, text });
+                            if (used >= LIMIT) postMessage({ type: 'error', text: '\n[Output limit reached. Press Stop if the program is still running.]\n' });
+                        }
+                        return buffer.length;
+                    }
+                };
             };
 
-            if (!insert(/<\/head>/i, style)) html = style + html;
-            if (!insert(/<\/body>/i, script)) html += script;
-            if (hook && !insert(/<head(\s[^>]*)?>/i, hook, true)) html = hook + html;
-            return html;
+            const ready = (async () => {
+                importScripts(url + 'pyodide.js');
+                const python = await loadPyodide({ indexURL: url });
+                python.setStdout(writer('out'));
+                python.setStderr(writer('error'));
+                python.runPython(runner);
+                postMessage({ type: 'ready' });
+                return python;
+            })();
+            ready.catch((error) => postMessage({ type: 'failed', text: String(error) }));
+
+            onmessage = async (event) => {
+                const python = await ready;
+                used = 0;
+                try {
+                    await python.loadPackagesFromImports(event.data.code);
+                    const run = python.globals.get('run_program');
+                    run(event.data.code, event.data.input);
+                    run.destroy();
+                } catch (error) {
+                    postMessage({ type: 'error', text: String(error) + '\n' });
+                }
+                postMessage({ type: 'done' });
+            };
+        }
+
+        let worker;
+        let ready = false;
+        let running = false;
+
+        function setState(text) {
+            status.textContent = text;
+            runButton.disabled = !ready || running;
+            stopButton.disabled = !running;
+        }
+
+        function print(text, type) {
+            const part = document.createElement('span');
+            part.className = type === 'error' ? 'error' : '';
+            part.textContent = text;
+            output.appendChild(part);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function startWorker() {
+            ready = false;
+            running = false;
+            setState('Loading Python…');
+            const source = '(' + workerMain + ')(' + JSON.stringify(PYODIDE_URL) + ',' + JSON.stringify(RUNNER) + ');';
+            worker = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })));
+            worker.onmessage = ({ data }) => {
+                if (data.type === 'ready') { ready = true; setState('Ready'); }
+                else if (data.type === 'done') { running = false; setState('Finished'); }
+                else if (data.type === 'failed') {
+                    setState('Python did not load');
+                    print('Could not load Python. Check your internet connection and refresh.\n' + data.text + '\n', 'error');
+                } else print(data.text, data.type);
+            };
         }
 
         function run() {
+            if (!ready || running) return;
+            hide();
             output.textContent = '';
-            preview.srcdoc = buildDocument(true);
+            running = true;
+            setState('Running…');
+            worker.postMessage({ code: editor.value, input: stdin.value });
         }
 
-        window.addEventListener('message', (event) => {
-            if (event.source !== preview.contentWindow || !event.data) return;
-            const line = document.createElement('div');
-            line.className = event.data.type;
-            line.textContent = '> ' + event.data.text;
-            output.appendChild(line);
-            output.scrollTop = output.scrollHeight;
-        });
+        // ---------- Suggestions and snippets ----------
+        const WORDS = ('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield ' +
+            'abs all any bin bool chr dict dir divmod enumerate filter float format frozenset hex id input int isinstance iter len list map max min next object oct open ord pow print range repr reversed round set slice sorted str sum super tuple type zip ' +
+            'append capitalize clear copy count extend find index insert items join keys lower pop remove replace reverse sort split startswith strip title update upper values ' +
+            'Exception ValueError TypeError KeyError IndexError ZeroDivisionError math random datetime collections').split(' ');
 
-        document.querySelectorAll('.tab').forEach((tab) => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-                for (const key in editors) editors[key].classList.toggle('is-active', key === tab.dataset.target);
-                editors[tab.dataset.target].focus();
-            });
-        });
-
-        // ---------- Snippets ----------
         const SNIPPETS = {
-            html: {
-                '!': BOILERPLATE,
-                'html:5': BOILERPLATE,
-                'link:css': '<link rel="stylesheet" href="$0">',
-                'script:src': '<script src="$0"><\/script>',
-                'a': '<a href="$0"></a>',
-                'img': '<img src="$0" alt="">',
-                'input': '<input type="text" name="$0">',
-                'btn': '<button type="button">$0</button>',
-                'form': '<form action="$0" method="post">\n    <label for="name">Name</label>\n    <input type="text" id="name" name="name">\n    <button type="submit">Send</button>\n</form>',
-                'table': '<table>\n    <thead>\n        <tr>\n            <th>$0</th>\n        </tr>\n    </thead>\n    <tbody>\n        <tr>\n            <td></td>\n        </tr>\n    </tbody>\n</table>',
-                'nav': '<nav>\n    <a href="#">$0</a>\n    <a href="#"></a>\n</nav>',
-                'select': '<select name="$0">\n    <option value=""></option>\n</select>'
-            },
-            css: {
-                'boiler': '* {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n}\n\nbody {\n    min-height: 100vh;\n    font-family: system-ui, sans-serif;\n    line-height: 1.6;\n}\n\nimg {\n    max-width: 100%;\n    display: block;\n}\n$0',
-                'flexcenter': 'display: flex;\njustify-content: center;\nalign-items: center;$0',
-                'grid': 'display: grid;\ngrid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\ngap: 16px;$0',
-                'media': '@media (max-width: 700px) {\n    $0\n}',
-                'keyframes': '@keyframes fade {\n    from { opacity: 0; }\n    to { opacity: 1; }\n}$0',
-                'hover': '&:hover {\n    $0\n}'
-            },
-            js: {
-                'log': 'console.log($0);',
-                'fn': 'function name($0) {\n    \n}',
-                'afn': 'const name = ($0) => {\n    \n};',
-                'for': 'for (let i = 0; i < $0; i++) {\n    \n}',
-                'forof': 'for (const item of $0) {\n    \n}',
-                'if': 'if ($0) {\n    \n}',
-                'ife': 'if ($0) {\n    \n} else {\n    \n}',
-                'qs': "document.querySelector('$0')",
-                'qsa': "document.querySelectorAll('$0')",
-                'ael': "addEventListener('click', (event) => {\n    $0\n});",
-                'fetch': "fetch('$0')\n    .then((response) => response.json())\n    .then((data) => console.log(data))\n    .catch((error) => console.error(error));",
-                'class': 'class Name {\n    constructor($0) {\n        \n    }\n}',
-                'try': 'try {\n    $0\n} catch (error) {\n    console.error(error);\n}',
-                'timeout': 'setTimeout(() => {\n    $0\n}, 1000);',
-                'interval': 'setInterval(() => {\n    $0\n}, 1000);'
-            }
+            main: 'def main():\n    $0\n\n\nif __name__ == "__main__":\n    main()',
+            def: 'def name($0):\n    pass',
+            cls: 'class Name:\n    def __init__(self$0):\n        pass',
+            fori: 'for i in range($0):\n    pass',
+            ifelse: 'if $0:\n    pass\nelse:\n    pass',
+            wh: 'while $0:\n    pass',
+            tryx: 'try:\n    $0\nexcept Exception as error:\n    print(error)',
+            inp: 'value = int(input("$0"))'
         };
 
-        // ---------- Keywords ----------
-        const words = (text) => text.split(' ');
-        const VOID_TAGS = words('area base br col embed hr img input link meta source track wbr');
-        const TAGS = words('a abbr address article aside audio b blockquote body br button canvas caption cite code col data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hr html i iframe img input ins kbd label legend li link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress q s samp script section select slot small source span strong style sub summary sup svg table tbody td template textarea tfoot th thead time title tr track u ul var video wbr');
-        const ATTRIBUTES = words('accept action alt aria-label autocomplete autofocus autoplay charset checked class cols colspan content controls data- disabled download draggable for height hidden href id lang loading loop max maxlength method min multiple muted name onchange onclick oninput onsubmit pattern placeholder readonly rel required role rows rowspan selected src srcset step style tabindex target title type value width');
-        const CSS_PROPS = words('align-content align-items align-self animation animation-delay animation-duration aspect-ratio backdrop-filter background background-color background-image background-position background-size border border-bottom border-collapse border-color border-left border-radius border-right border-top bottom box-shadow box-sizing caret-color clip-path color column-gap columns content cursor display filter flex flex-basis flex-direction flex-grow flex-shrink flex-wrap float font font-family font-size font-style font-weight gap grid grid-area grid-column grid-row grid-template-areas grid-template-columns grid-template-rows height justify-content justify-items justify-self left letter-spacing line-height list-style margin margin-bottom margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity order outline overflow overflow-x overflow-y padding padding-bottom padding-left padding-right padding-top place-content place-items pointer-events position resize right row-gap scroll-behavior text-align text-decoration text-overflow text-shadow text-transform top transform transition user-select vertical-align visibility white-space width word-break z-index');
-        const CSS_VALUES = words('absolute auto baseline block bold border-box center column contain cover dashed dotted ease ease-in ease-out fixed flex flex-end flex-start grid hidden inherit initial inline inline-block inline-flex italic linear none normal nowrap pointer relative repeat() rgba() row scroll solid space-around space-between space-evenly sticky stretch transparent underline uppercase var() visible wrap');
-        const JS_WORDS = words('addEventListener alert appendChild Array async await boolean break case catch classList class clearInterval clearTimeout confirm console const constructor continue createElement Date debugger default delete document else entries export extends false fetch filter finally find findIndex for forEach from function getElementById if import in includes indexOf innerHTML instanceof join JSON keys length let localStorage map Math new null Number Object of parseFloat parseInt preventDefault Promise prompt push querySelector querySelectorAll random reduce remove replace return setAttribute setInterval setTimeout slice sort splice split static String stringify super switch textContent this throw toFixed toLowerCase toUpperCase true try typeof undefined value values var void while window yield');
-
-        // ---------- Editing helpers ----------
-        const gutter = document.getElementById('gutter');
-        const list = document.getElementById('suggestions');
-        const wrap = document.getElementById('wrap');
-        const position = document.getElementById('position');
-        let current = editors.html;
         let items = [];
         let selected = 0;
         let replaceStart = 0;
-        let timer;
         let accepting = false;
 
-        // execCommand keeps Ctrl+Z working
+        const lineBefore = () => {
+            const before = editor.value.slice(0, editor.selectionStart);
+            return before.slice(before.lastIndexOf('\n') + 1);
+        };
+
+        // Is the cursor in normal code, a string or a comment?
+        function stateAtCursor() {
+            const code = editor.value.slice(0, editor.selectionStart);
+            const pattern = /#[^\n]*|("""|'{3})(?:\\[\s\S]|(?!\1)[\s\S])*(\1)?|(["'])(?:\\.|(?!\3)[^\\\n])*(\3)?/g;
+            for (const match of code.matchAll(pattern)) {
+                if (match.index + match[0].length !== code.length) continue;
+                if (match[0][0] === '#') return 'comment';
+                if (!(match[1] ? match[2] : match[4])) return 'string';
+            }
+            return 'code';
+        }
+
         function insertText(text) {
-            const editor = current;
-            const ok = text
-                ? document.execCommand('insertText', false, text)
-                : document.execCommand('delete');
+            const ok = text ? document.execCommand('insertText', false, text) : document.execCommand('delete');
             if (!ok) {
                 editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
-                editor.dispatchEvent(new Event('input', { bubbles: true }));
+                editor.dispatchEvent(new Event('input'));
             }
         }
 
-        function lineBefore() {
-            const before = current.value.slice(0, current.selectionStart);
-            return before.slice(before.lastIndexOf('\n') + 1);
-        }
-
         function insertSnippet(snippet, start) {
-            current.setSelectionRange(start, current.selectionStart);
+            editor.setSelectionRange(start, editor.selectionStart);
             const indent = lineBefore().match(/^\s*/)[0];
             const text = snippet.replace(/\n/g, '\n' + indent);
             const marker = text.indexOf('$0');
             insertText(text.replace('$0', ''));
-            if (marker !== -1) current.setSelectionRange(start + marker, start + marker);
-        }
-
-        // Small Emmet: tag.class#id*3 and parent>child
-        function expandAbbreviation(abbreviation) {
-            const parts = abbreviation.split('>').map((part) => {
-                const match = part.match(/^([a-z][a-z0-9]*)?((?:[.#][\w-]+)*)(?:\*(\d+))?$/i);
-                if (!match || (!match[1] && !match[2])) return null;
-                const tag = (match[1] || 'div').toLowerCase();
-                if (!TAGS.includes(tag)) return null;
-                const id = (match[2].match(/#([\w-]+)/) || [])[1];
-                const classes = (match[2].match(/\.[\w-]+/g) || []).map((c) => c.slice(1));
-                const attributes = (id ? ' id="' + id + '"' : '') +
-                    (classes.length ? ' class="' + classes.join(' ') + '"' : '');
-                return { tag, attributes, count: Math.min(Number(match[3] || 1), 50) };
-            });
-            if (parts.includes(null)) return null;
-
-            let placed = false;
-            const build = (depth, indent) => {
-                const { tag, attributes, count } = parts[depth];
-                const rows = [];
-                for (let i = 0; i < count; i++) {
-                    const open = indent + '<' + tag + attributes + '>';
-                    if (VOID_TAGS.includes(tag)) {
-                        rows.push(open);
-                    } else if (depth < parts.length - 1) {
-                        rows.push(open + '\n' + build(depth + 1, indent + '    ') + '\n' + indent + '</' + tag + '>');
-                    } else {
-                        rows.push(open + (placed ? '' : '$0') + '</' + tag + '>');
-                        placed = true;
-                    }
-                }
-                return rows.join('\n');
-            };
-            return build(0, '');
-        }
-
-        // ---------- Suggestions ----------
-        const BOOLEAN_ATTRIBUTES = words('autofocus autoplay checked controls disabled download draggable hidden loop multiple muted readonly required selected');
-        const NO_PAIR = { string: true, comment: true };
-
-        // Which language the cursor is in (the HTML tab can hold <style> and <script>)
-        function languageAt() {
-            if (current.id !== 'html') return { language: current.id, code: current.value.slice(0, current.selectionStart) };
-            const before = current.value.slice(0, current.selectionStart);
-            const open = before.match(/<(style|script)\b[^>]*>(?![\s\S]*<\/\1\s*>)/i);
-            if (!open) return { language: 'html', code: before };
-            return {
-                language: open[1].toLowerCase() === 'style' ? 'css' : 'js',
-                code: before.slice(open.index + open[0].length)
-            };
-        }
-
-        // Reads the code before the cursor: inside a string or comment? which CSS block?
-        function scan(language, code) {
-            let state = 'code';
-            let quote = '';
-            const blocks = [];
-            let header = '';
-            for (let i = 0; i < code.length; i++) {
-                const c = code[i];
-                const pair = c + (code[i + 1] || '');
-                if (state === 'string') {
-                    if (c === '\\') i++;
-                    else if (c === quote || (c === '\n' && quote !== '`')) state = 'code';
-                } else if (state === 'comment') {
-                    if (quote === '//' && c === '\n') state = 'code';
-                    else if (quote === '/*' && pair === '*/') { state = 'code'; i++; }
-                } else if (pair === '/*' || (language === 'js' && pair === '//')) {
-                    state = 'comment';
-                    quote = pair;
-                    i++;
-                } else if (c === '"' || c === "'" || c === '`') {
-                    state = 'string';
-                    quote = c;
-                } else if (c === '{') {
-                    blocks.push(header.trim());
-                    header = '';
-                } else if (c === '}') {
-                    blocks.pop();
-                    header = '';
-                } else if (c === ';') {
-                    header = '';
-                } else {
-                    header += c;
-                }
-            }
-            return { state, blocks, statement: header };
-        }
-
-        // Where the cursor is: html text / tag name / attribute / string, or css / js
-        function whereAmI() {
-            const { language, code } = languageAt();
-            if (language !== 'html') return { language, ...scan(language, code) };
-
-            const open = code.lastIndexOf('<');
-            if (code.lastIndexOf('<!--') > code.lastIndexOf('-->')) return { language, state: 'comment' };
-            if (open === -1) return { language, state: 'text' };
-
-            const tag = code.slice(open);
-            if (/^<\/?[a-z0-9]*$/i.test(tag)) return { language, state: 'name' };
-            // A ">" inside quotes does not end the tag
-            const bare = tag.replace(/"[^"]*"|'[^']*'/g, '""');
-            if (!/^<[a-z]/i.test(bare) || bare.includes('>')) return { language, state: 'text' };
-            return { language, state: /["']/.test(bare.replace(/""/g, '')) ? 'string' : 'attribute' };
-        }
-
-        function getContext(forced) {
-            const line = lineBefore();
-            const here = whereAmI();
-            const context = { language: here.language, token: '', pool: [], kind: 'word', snippets: false };
-
-            if (here.state === 'comment' || here.state === 'string') return context;
-
-            if (here.language === 'html') {
-                if (here.state === 'name') {
-                    context.token = line.match(/[a-z0-9]*$/i)[0];
-                    context.pool = TAGS;
-                    context.kind = 'tag';
-                } else if (here.state === 'attribute') {
-                    context.token = line.match(/[a-z-]*$/i)[0];
-                    context.pool = ATTRIBUTES;
-                    context.kind = 'attribute';
-                } else if (forced || /^\s*[^\s<>]*$/.test(line)) {
-                    // Plain page text only gets suggestions at the start of a line
-                    context.token = line.match(/[^\s<>]*$/)[0];
-                    context.pool = TAGS;
-                    context.kind = 'tag';
-                    context.snippets = true;
-                }
-            } else if (here.language === 'css') {
-                const inRule = here.blocks.length && !here.blocks[here.blocks.length - 1].startsWith('@');
-                context.token = line.match(/[a-z0-9!-]*$/i)[0];
-                if (inRule && here.statement.includes(':')) {
-                    context.pool = CSS_VALUES;
-                    context.kind = 'value';
-                } else if (inRule) {
-                    context.pool = CSS_PROPS;
-                    context.kind = 'property';
-                    context.snippets = true;
-                } else {
-                    context.pool = TAGS;
-                    context.kind = 'selector';
-                    context.snippets = true;
-                }
-            } else {
-                const match = line.match(/[A-Za-z_$][\w$]*$/);
-                context.token = match ? match[0] : '';
-                // Words from your own code, without the one being typed
-                const start = current.selectionStart;
-                const rest = current.value.slice(0, start - context.token.length) + ' ' + current.value.slice(start);
-                context.pool = [...new Set(JS_WORDS.concat(rest.match(/[A-Za-z_$][\w$]{2,}/g) || []))];
-                context.kind = 'keyword';
-                // No snippets after a dot: "obj.log" must not become "obj.console.log()"
-                context.snippets = !line.slice(0, line.length - context.token.length).endsWith('.');
-            }
-            return context;
+            if (marker !== -1) editor.setSelectionRange(start + marker, start + marker);
         }
 
         function suggest(forced) {
-            const { language, token, pool, kind, snippets } = getContext(forced);
-            if (!token && !forced) return hide();
+            const match = lineBefore().match(/[A-Za-z_]\w*$/);
+            const token = match ? match[0] : '';
+            if ((!token && !forced) || stateAtCursor() !== 'code') return hide();
 
             const lower = token.toLowerCase();
-            const found = !snippets ? [] : Object.keys(SNIPPETS[language])
-                .filter((name) => name.toLowerCase().startsWith(lower))
-                .map((name) => ({ label: name, kind: 'snippet', language }));
+            const afterDot = lineBefore().slice(0, lineBefore().length - token.length).endsWith('.');
+            const rest = editor.value.slice(0, editor.selectionStart - token.length) + ' ' + editor.value.slice(editor.selectionStart);
+            const pool = [...new Set(WORDS.concat(rest.match(/[A-Za-z_]\w{2,}/g) || []))];
 
-            const matches = pool
-                .filter((word) => word.toLowerCase().startsWith(lower) &&
-                    !found.some((item) => item.label === word))
-                .map((word) => ({ label: word, kind, language }));
+            const snippets = afterDot ? [] : Object.keys(SNIPPETS)
+                .filter((name) => name.startsWith(lower))
+                .map((label) => ({ label, kind: 'snippet' }));
+            const words = pool
+                .filter((word) => word.toLowerCase().startsWith(lower))
+                .map((label) => ({ label, kind: 'word' }));
 
-            // An exact match comes first, then the shortest words
-            const rank = (item) => (item.label.toLowerCase() === lower ? -1000 : 0) + item.label.length;
-            items = found.concat(matches).sort((a, b) => rank(a) - rank(b)).slice(0, 80);
+            const rank = (item) => (item.label === token ? -1000 : 0) + item.label.length;
+            items = snippets.concat(words).sort((a, b) => rank(a) - rank(b)).slice(0, 60);
             if (!items.length) return hide();
-
-            replaceStart = current.selectionStart - token.length;
+            replaceStart = editor.selectionStart - token.length;
             selected = 0;
             render();
-        }
-
-        // True when choosing the item would change nothing, so Enter should make a new line
-        function alreadyTyped() {
-            const item = items[selected];
-            return ['value', 'keyword', 'selector'].includes(item.kind) &&
-                current.value.slice(replaceStart, current.selectionStart) === item.label;
         }
 
         function render() {
@@ -726,13 +540,11 @@
                 li.setAttribute('role', 'option');
                 li.setAttribute('aria-selected', String(index === selected));
                 if (index === selected) li.className = 'selected';
-
                 const label = document.createElement('span');
                 label.textContent = item.label;
                 const kind = document.createElement('small');
                 kind.textContent = item.kind;
                 li.append(label, kind);
-
                 li.addEventListener('mousedown', (event) => {
                     event.preventDefault();
                     selected = index;
@@ -749,14 +561,12 @@
             }
         }
 
-        // Puts the list next to the text cursor
         const measure = document.createElement('canvas').getContext('2d');
         function place() {
-            const line = lineBefore().replace(/\t/g, '    ');
-            const row = current.value.slice(0, current.selectionStart).split('\n').length;
+            const row = editor.value.slice(0, editor.selectionStart).split('\n').length;
             measure.font = '14px Consolas, Monaco, monospace';
-            const x = gutter.offsetWidth + 16 + measure.measureText(line).width - current.scrollLeft;
-            let y = 16 + row * 22 - current.scrollTop;
+            const x = gutter.offsetWidth + 16 + measure.measureText(lineBefore()).width - editor.scrollLeft;
+            let y = 16 + row * 22 - editor.scrollTop;
             if (y + list.offsetHeight > wrap.clientHeight) y = Math.max(0, y - 22 - list.offsetHeight);
             list.style.left = Math.max(0, Math.min(x, wrap.clientWidth - list.offsetWidth)) + 'px';
             list.style.top = y + 'px';
@@ -767,131 +577,47 @@
             list.style.display = 'none';
         }
 
-        function moveBy(offset) {
-            const cursor = current.selectionStart + offset;
-            current.setSelectionRange(cursor, cursor);
-        }
-
         function accept() {
             const item = items[selected];
             hide();
             accepting = true;
-            applySuggestion(item);
+            if (item.kind === 'snippet') insertSnippet(SNIPPETS[item.label], replaceStart);
+            else {
+                editor.setSelectionRange(replaceStart, editor.selectionStart);
+                insertText(item.label);
+            }
             accepting = false;
-            hide();
         }
 
-        function applySuggestion(item) {
-            if (item.kind === 'snippet') {
-                return insertSnippet(SNIPPETS[item.language][item.label], replaceStart);
-            }
-
-            const before = current.value.slice(0, replaceStart);
-            const after = current.value.slice(current.selectionStart);
-            const name = item.label;
-            // insertSnippet selects the typed letters itself
-            if (item.kind === 'tag' && !/<\/?$/.test(before)) {
-                return insertSnippet(expandAbbreviation(name), replaceStart);
-            }
-            current.setSelectionRange(replaceStart, current.selectionStart);
-
-            if (item.kind === 'tag') {
-                if (before.endsWith('</')) {
-                    insertText(name + (after.startsWith('>') ? '' : '>'));
-                } else if (/^[\s>\/]/.test(after) && after.split('\n')[0].includes('>')) {
-                    insertText(name);   // renaming a tag that already exists
-                } else if (VOID_TAGS.includes(name)) {
-                    insertText(name + '>');
-                } else {
-                    insertText(name + '></' + name + '>');
-                    moveBy(-(name.length + 3));
-                }
-            } else if (item.kind === 'attribute') {
-                if (after.startsWith('=') || name === 'data-' || BOOLEAN_ATTRIBUTES.includes(name)) {
-                    insertText(name);
-                } else {
-                    insertText(name + '=""');
-                    moveBy(-1);
-                }
-            } else if (item.kind === 'property') {
-                if (/^\s*:/.test(after)) {
-                    insertText(name);
-                } else {
-                    insertText(name + ': ;');
-                    moveBy(-1);
-                }
-            } else {
-                insertText(name);
-                if (name.endsWith('()')) moveBy(-1);
-            }
+        // ---------- Editor ----------
+        function updatePosition() {
+            const rows = editor.value.slice(0, editor.selectionStart).split('\n');
+            byId('position').textContent = 'Ln ' + rows.length + ', Col ' + (rows[rows.length - 1].length + 1);
         }
 
-        // The last tag before the cursor that has no closing tag yet
-        function openTag() {
-            const code = current.value.slice(0, current.selectionStart)
-                .replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-            const stack = [];
-            for (const match of code.matchAll(/<(\/?)([a-z][a-z0-9-]*)(?:"[^"]*"|'[^']*'|[^<>"'])*?(\/?)>/gi)) {
-                const [, closing, name, selfClosed] = match;
-                if (closing) {
-                    const index = stack.lastIndexOf(name.toLowerCase());
-                    if (index !== -1) stack.length = index;
-                } else if (!selfClosed && !VOID_TAGS.includes(name.toLowerCase())) {
-                    stack.push(name.toLowerCase());
-                }
-            }
-            return stack[stack.length - 1];
-        }
-
-        // ---------- Line numbers ----------
         function refresh() {
-            const total = current.value.split('\n').length;
-            gutter.textContent = Array.from({ length: total }, (_, i) => i + 1).join('\n');
-            gutter.scrollTop = current.scrollTop;
+            gutter.textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n');
+            gutter.scrollTop = editor.scrollTop;
             updatePosition();
         }
 
-        function updatePosition() {
-            const rows = current.value.slice(0, current.selectionStart).split('\n');
-            position.textContent = 'Ln ' + rows.length + ', Col ' + (rows[rows.length - 1].length + 1);
-        }
-
-        // ---------- Comment and indent ----------
-        function selectLines() {
-            const value = current.value;
-            const start = value.lastIndexOf('\n', current.selectionStart - 1) + 1;
-            let end = value.indexOf('\n', current.selectionEnd);
-            if (end === -1) end = value.length;
-            current.setSelectionRange(start, end);
-            return value.slice(start, end);
+        function save() {
+            try { localStorage.setItem(STORAGE_KEY, editor.value); } catch (e) {}
         }
 
         function replaceLines(change) {
-            const text = change(selectLines());
-            const start = current.selectionStart;
+            const start = editor.value.lastIndexOf('\n', editor.selectionStart - 1) + 1;
+            let end = editor.value.indexOf('\n', editor.selectionEnd);
+            if (end === -1) end = editor.value.length;
+            const text = change(editor.value.slice(start, end));
+            editor.setSelectionRange(start, end);
             insertText(text);
-            current.setSelectionRange(start, start + text.length);
+            editor.setSelectionRange(start, start + text.length);
         }
 
-        function toggleComment() {
-            const { language } = languageAt();
-            const [open, close] = language === 'html' ? ['<!-- ', ' -->'] :
-                language === 'css' ? ['/* ', ' */'] : ['// ', ''];
-            replaceLines((text) => text.split('\n').map((line) => {
-                const [, indent, body] = line.match(/^(\s*)(.*)$/);
-                if (!body) return line;
-                if (body.startsWith(open) && body.endsWith(close)) {
-                    return indent + body.slice(open.length, body.length - close.length);
-                }
-                return indent + open + body + close;
-            }).join('\n'));
-        }
+        const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
 
-        // ---------- Keyboard ----------
-        const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
-
-        function onKeydown(event) {
-            const editor = current;
+        editor.addEventListener('keydown', (event) => {
             const key = event.key;
             const mod = event.ctrlKey || event.metaKey;
             const start = editor.selectionStart;
@@ -906,9 +632,10 @@
                     selected = (selected + (key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
                     return render();
                 }
-                if (key === 'Enter' && !mod && alreadyTyped()) {
-                    hide();
-                } else if ((key === 'Enter' && !mod) || (key === 'Tab' && !event.shiftKey)) {
+                // Enter on a word that is already complete just starts a new line
+                const done = items[selected].kind === 'word' && editor.value.slice(replaceStart, start) === items[selected].label;
+                if (key === 'Enter' && done) hide();
+                else if ((key === 'Enter' && !mod) || (key === 'Tab' && !event.shiftKey)) {
                     event.preventDefault();
                     return accept();
                 }
@@ -918,173 +645,108 @@
 
             if (mod && key === 'Enter') { event.preventDefault(); return run(); }
             if (mod && key === ' ') { event.preventDefault(); return suggest(true); }
-            if (mod && key === '/') { event.preventDefault(); return toggleComment(); }
             if (mod && key.toLowerCase() === 's') { event.preventDefault(); return save(); }
+            if (mod && key === '/') {
+                event.preventDefault();
+                return replaceLines((text) => text.split('\n').map((line) =>
+                    /^\s*# ?/.test(line) ? line.replace(/# ?/, '') : line.replace(/^(\s*)(?=\S)/, '$1# ')).join('\n'));
+            }
             if (mod) return;
             if (key === 'Escape') return editor.blur();
 
             if (key === 'Tab') {
                 event.preventDefault();
                 if (event.shiftKey) return replaceLines((text) => text.replace(/^ {1,4}/gm, ''));
-                if (editor.value.slice(start, end).includes('\n')) {
-                    return replaceLines((text) => text.replace(/^/gm, '    '));
-                }
-                const abbreviation = lineBefore().match(/[^\s]*$/)[0];
-                const from = start - abbreviation.length;
-                const here = whereAmI();
-                const allowed = here.language === 'html' ? here.state === 'text' :
-                    here.state === 'code' && !(here.language === 'css' && here.statement.includes(':'));
-                const snippet = SNIPPETS[here.language][abbreviation];
-                if (allowed && snippet) return insertSnippet(snippet, from);
-                if (allowed && here.language === 'html' && abbreviation && !abbreviation.includes('<')) {
-                    const expanded = expandAbbreviation(abbreviation);
-                    if (expanded) return insertSnippet(expanded, from);
-                }
+                if (editor.value.slice(start, end).includes('\n')) return replaceLines((text) => text.replace(/^/gm, '    '));
+                const word = lineBefore().trim();
+                if (Object.hasOwn(SNIPPETS, word) && stateAtCursor() === 'code') return insertSnippet(SNIPPETS[word], start - word.length);
                 return insertText('    ');
             }
 
             if (key === 'Enter') {
                 event.preventDefault();
-                const indent = lineBefore().match(/^\s*/)[0];
-                const opens = /[{[(]$/.test(lineBefore()) || /<(?!\/|!)[^<>]*[^/]>$/.test(lineBefore());
-                const closes = /^([}\])]|<\/)/.test(editor.value.slice(end));
-                const tag = (lineBefore().match(/<([a-z0-9]+)[^<>]*>$/i) || [])[1];
-                const deeper = opens && !(tag && VOID_TAGS.includes(tag.toLowerCase()));
-                insertText('\n' + indent + (deeper ? '    ' : ''));
-                if (deeper && closes) {
+                const line = lineBefore();
+                let indent = line.match(/^\s*/)[0];
+                const opens = /[:([{]\s*(#.*)?$/.test(line);
+                if (opens) indent += '    ';
+                else if (/^\s*(return|pass|break|continue|raise)\b/.test(line)) indent = indent.slice(4);
+                insertText('\n' + indent);
+                if (/[([{]$/.test(line) && /^[)\]}]/.test(editor.value.slice(editor.selectionStart))) {
                     const cursor = editor.selectionStart;
-                    insertText('\n' + indent);
+                    insertText('\n' + indent.slice(4));
                     editor.setSelectionRange(cursor, cursor);
                 }
                 return hide();
             }
 
-            if (key === 'Backspace' && start === end && PAIRS[previous] === next && next) {
+            if (key === 'Backspace' && start === end && next && PAIRS[previous] === next) {
                 event.preventDefault();
                 editor.setSelectionRange(start - 1, start + 1);
                 return insertText('');
             }
 
-            const here = whereAmI();
-
-            // Step over a closing character that is already there
-            if (start === end && next === key && (')]}"\'`;'.includes(key) ||
-                (key === '>' && here.language === 'html' && here.state === 'attribute'))) {
+            if (start === end && next === key && ')]}"\''.includes(key)) {
                 event.preventDefault();
                 return editor.setSelectionRange(start + 1, start + 1);
             }
 
             if (PAIRS[key]) {
-                const isQuote = PAIRS[key] === key;
-                const chosen = editor.value.slice(start, end);
+                const quote = PAIRS[key] === key;
                 if (start === end) {
-                    // Nothing is paired inside strings and comments, except ${ } in templates
-                    if (NO_PAIR[here.state] && !(key === '{' && previous === '$')) return;
-                    // Quotes in ordinary page text are just punctuation
-                    if (isQuote && here.language === 'html' && !(here.state === 'attribute' && previous === '=')) return;
-                    if (isQuote && /\w/.test(previous)) return;
-                    if (/[\w$]/.test(next)) return;
+                    if (stateAtCursor() !== 'code' || /\w/.test(next)) return;
+                    // f"..." and r"..." still pair; a third quote is typed as is
+                    if (quote && (previous === key || /\w{2,}$/.test(lineBefore()))) return;
                 }
                 event.preventDefault();
+                const chosen = editor.value.slice(start, end);
                 insertText(key + chosen + PAIRS[key]);
                 editor.setSelectionRange(start + 1, start + 1 + chosen.length);
-                return;
             }
-
-            if (here.language !== 'html' || start !== end) return;
-
-            // Typing "</" finishes the closing tag
-            if (key === '/' && previous === '<') {
-                const name = openTag();
-                if (name) {
-                    event.preventDefault();
-                    const closing = '</' + name + '>';
-                    if (editor.value.slice(start).startsWith(closing)) {
-                        // It was closed automatically: drop the "<" and step over it
-                        editor.setSelectionRange(start - 1, start);
-                        insertText('');
-                        moveBy(closing.length);
-                    } else {
-                        insertText('/' + name + '>');
-                    }
-                    hide();
-                }
-                return;
-            }
-
-            // Auto close HTML tags
-            if (key === '>' && here.state !== 'string' && here.state !== 'comment') {
-                const match = lineBefore().match(/<([a-z][a-z0-9-]*)(?:\s+(?:"[^"]*"|'[^']*'|[^<>"'])*)?$/i);
-                if (match && !lineBefore().endsWith('/') && !VOID_TAGS.includes(match[1].toLowerCase())) {
-                    event.preventDefault();
-                    insertText('></' + match[1] + '>');
-                    editor.setSelectionRange(start + 1, start + 1);
-                    hide();
-                }
-            }
-        }
-
-        Object.values(editors).forEach((editor) => {
-            editor.addEventListener('keydown', onKeydown);
-            editor.addEventListener('input', (event) => {
-                save();
-                refresh();
-                // Suggest while typing, and keep an open list up to date on Backspace
-                const typed = event.inputType === 'insertText' && event.data && /^[\w!<-]$/.test(event.data);
-                const erased = event.inputType === 'deleteContentBackward' && items.length;
-                if (!accepting && (typed || erased)) {
-                    suggest(false);
-                } else {
-                    hide();
-                }
-                clearTimeout(timer);
-                if (auto.checked) timer = setTimeout(run, 700);
-            });
-            editor.addEventListener('scroll', () => {
-                gutter.scrollTop = editor.scrollTop;
-                if (items.length) place();   // long lines scroll while typing
-            });
-            editor.addEventListener('click', () => { hide(); updatePosition(); });
-            editor.addEventListener('keyup', updatePosition);
-            editor.addEventListener('blur', hide);
         });
 
-        document.querySelectorAll('.tab').forEach((tab) => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-                for (const key in editors) editors[key].classList.toggle('is-active', key === tab.dataset.target);
-                current = editors[tab.dataset.target];
-                current.focus();
-                hide();
-                refresh();
-            });
+        editor.addEventListener('input', (event) => {
+            save();
+            refresh();
+            const typed = event.inputType === 'insertText' && event.data && /^\w$/.test(event.data);
+            const erased = event.inputType === 'deleteContentBackward' && items.length;
+            if (!accepting && (typed || erased)) suggest(false);
+            else hide();
         });
+        editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; if (items.length) place(); });
+        editor.addEventListener('click', () => { hide(); updatePosition(); });
+        editor.addEventListener('keyup', updatePosition);
+        editor.addEventListener('blur', hide);
 
-        document.getElementById('run').addEventListener('click', run);
-        document.getElementById('clear').addEventListener('click', () => { output.textContent = ''; });
-
-        document.getElementById('reset').addEventListener('click', () => {
+        runButton.addEventListener('click', run);
+        stopButton.addEventListener('click', () => {
+            worker.terminate();
+            print('\n[Program stopped]\n', 'error');
+            startWorker();
+        });
+        byId('clear').addEventListener('click', () => { output.textContent = ''; });
+        byId('reset').addEventListener('click', () => {
             if (!confirm('Replace your code with the starter example?')) return;
-            for (const key in editors) editors[key].value = starter[key];
+            editor.value = STARTER;
+            stdin.value = 'DeepLS';
             save();
             hide();
             refresh();
-            run();
         });
-
-        document.getElementById('download').addEventListener('click', () => {
-            const url = URL.createObjectURL(new Blob([buildDocument(false)], { type: 'text/html' }));
+        byId('download').addEventListener('click', () => {
+            const url = URL.createObjectURL(new Blob([editor.value], { type: 'text/x-python' }));
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'project.html';
+            link.download = 'main.py';
             link.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         });
 
-        // Saved code waits for Run, so an endless loop cannot freeze the page on reload
-        const hadSaved = load();
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        editor.value = saved === null ? STARTER : saved;
+        stdin.value = 'DeepLS';
         refresh();
-        if (!hadSaved) run();
+        startWorker();
     </script>
 </body>
 </html>

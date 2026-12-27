@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3482492230570536"
+     crossorigin="anonymous"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T3SC7S6D"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose a Compiler · DeepLS</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav { display: flex; gap: 12px; }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            background: transparent;
+            color: #f4e7c5;
+            font: inherit;
+            text-decoration: none;
+            letter-spacing: .08em;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible { background: #d4af37; color: #11131d; }
+
+        .button.primary { background: #d4af37; color: #11131d; font-weight: bold; }
+
+        main {
+            flex: 1;
+            width: min(1400px, 100%);
+            margin: 0 auto;
+            padding: 36px 20px;
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: .04em; }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .toolbar label { color: #cbc7bd; cursor: pointer; }
+        input[type="checkbox"] { accent-color: #d4af37; }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .panel {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .panel-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+            color: #d4af37;
+            font-size: .82rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .tab {
+            padding: 6px 14px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #cbc7bd;
+            font: inherit;
+            letter-spacing: .12em;
+            cursor: pointer;
+        }
+
+        .tab[aria-pressed="true"] { border-color: #d4af37; color: #d4af37; }
+
+        .editor-wrap {
+            position: relative;
+            display: flex;
+            overflow: hidden;
+            background: #0b0d15;
+        }
+
+        #gutter {
+            flex: none;
+            width: 48px;
+            height: 540px;
+            overflow: hidden;
+            padding: 16px 10px 16px 0;
+            border-right: 1px solid rgba(212, 175, 55, .2);
+            color: #6f6b63;
+            font: 14px/22px Consolas, Monaco, monospace;
+            text-align: right;
+            white-space: pre;
+        }
+
+        #suggestions {
+            position: absolute;
+            z-index: 5;
+            display: none;
+            width: 270px;
+            max-height: 220px;
+            overflow: auto;
+            list-style: none;
+            border: 1px solid #d4af37;
+            background: #171827;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .6);
+            font: 13px/1.4 Consolas, Monaco, monospace;
+        }
+
+        #suggestions li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        #suggestions li.selected { background: #d4af37; color: #11131d; }
+        #suggestions small { opacity: .7; }
+
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 14px;
+            border-top: 1px solid rgba(212, 175, 55, .35);
+            color: #8f8b83;
+            font-size: .8rem;
+        }
+
+        .help { margin-top: 22px; color: #cbc7bd; line-height: 1.8; }
+        .help summary { color: #d4af37; cursor: pointer; }
+        .help code { color: #f4e7c5; }
+
+        textarea {
+            display: none;
+            flex: 1;
+            min-width: 0;
+            height: 540px;
+            padding: 16px;
+            resize: none;
+            border: 0;
+            background: #0b0d15;
+            color: #f4e7c5;
+            font: 14px/22px Consolas, Monaco, monospace;
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        textarea.is-active { display: block; }
+
+        textarea:focus-visible,
+        .tab:focus-visible { outline: 2px solid #d4af37; outline-offset: -2px; }
+
+        iframe { width: 100%; height: 360px; border: 0; background: #fff; }
+
+        .console-bar { border-top: 1px solid rgba(212, 175, 55, .35); }
+
+        #console {
+            height: 138px;
+            overflow: auto;
+            padding: 10px 14px;
+            background: #0b0d15;
+            font: 13px/1.6 Consolas, Monaco, monospace;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        #console .error { color: #ff8a80; }
+        #console .warn { color: #ffd166; }
+
+        .clear {
+            border: 0;
+            background: none;
+            color: #cbc7bd;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 850px) {
+            .workspace { grid-template-columns: 1fr; }
+            textarea, #gutter { height: 380px; }
+        }
+
+        @media (max-width: 700px) {
+            header { flex-direction: column; gap: 18px; }
+            nav { width: 100%; }
+            nav .button { flex: 1; text-align: center; }
+        }
+
+        .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin: 32px 0; }
+        .action-card {
+            min-height: 290px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(26px, 5vw, 42px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            color: #f4e7c5;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+        .action-card:hover, .action-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
+        }
+        .action-number { color: #d4af37; font-size: .82rem; letter-spacing: .16em; }
+        .action-card h2 { margin: 28px 0 12px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
+        .action-card p { color: #cbc7bd; line-height: 1.6; }
+        .action-link { margin-top: 32px; color: #d4af37; letter-spacing: .12em; text-transform: uppercase; font-size: .88rem; }
+        @media (max-width: 700px) { .choices { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a class="brand" href="/">DeepLS</a>
+            <nav aria-label="Account navigation">
+                <a class="button primary" href="/profile">Profile</a>
+                <a class="button" href="/logout?logout" onclick="return confirm('Are you sure you want to log out?')">Log Out</a>
+            </nav>
+        </header>
+
+        <main>
+            <p class="eyebrow">Creator tools</p>
+            <h1>Choose your compiler</h1>
+            <section class="choices" aria-label="Compilers">
+                <a class="action-card" href="/compiler/web">
+                    <div>
+                        <span class="action-number">01 / WEB</span>
+                        <h2>HTML · CSS · JS</h2>
+                        <p>Build web pages with a live preview, console and code suggestions.</p>
+                    </div>
+                    <span class="action-link">Open web compiler →</span>
+                </a>
+                <a class="action-card" href="/compiler/python">
+                    <div>
+                        <span class="action-number">02 / PYTHON</span>
+                        <h2>Python</h2>
+                        <p>Write and run Python programs right in your browser.</p>
+                    </div>
+                    <span class="action-link">Open Python compiler →</span>
+                </a>
+            </section>
+            <a class="button" href="/profile">← Back to profile</a>
+        </main>
+
+        <footer>© 2026 Game Hub · Play beyond limits</footer>
+    </div>
+</body>
+</html>

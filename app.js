@@ -323,7 +323,15 @@ app.get('/websitehub/communities',(req,res)=>{
 })
 
 app.get('/compiler',(req,res)=>{
-    res.render('compiler')
+    res.render('pyorjs')
+})
+
+app.get('/compiler/web',(req,res)=>{
+    res.render('compilers/html')
+})
+
+app.get('/compiler/python',(req,res)=>{
+    res.render('compilers/python')
 })
 
 
