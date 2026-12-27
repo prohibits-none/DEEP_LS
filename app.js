@@ -322,6 +322,10 @@ app.get('/websitehub/communities',(req,res)=>{
     res.render('webs/communities')
 })
 
+app.get('/compiler',(req,res)=>{
+    res.render('compiler')
+})
+
 
 const PORT = process.env.PORT || 3000;
 

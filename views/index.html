@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3482492230570536"
+     crossorigin="anonymous"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T3SC7S6D"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Compiler · DeepLS</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4e7c5;
+            background:
+                radial-gradient(circle at 50% 15%, rgba(77, 91, 128, .35), transparent 35%),
+                linear-gradient(135deg, #090b12, #171827 55%, #090b12);
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 6vw, 80px);
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+        }
+
+        .brand {
+            color: #d4af37;
+            font-size: clamp(1.25rem, 3vw, 1.65rem);
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        nav { display: flex; gap: 12px; }
+
+        .button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: 1px solid #d4af37;
+            background: transparent;
+            color: #f4e7c5;
+            font: inherit;
+            text-decoration: none;
+            letter-spacing: .08em;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible { background: #d4af37; color: #11131d; }
+
+        .button.primary { background: #d4af37; color: #11131d; font-weight: bold; }
+
+        main {
+            flex: 1;
+            width: min(1400px, 100%);
+            margin: 0 auto;
+            padding: 36px 20px;
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #d4af37;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            font-size: .82rem;
+        }
+
+        h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: .04em; }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .toolbar label { color: #cbc7bd; cursor: pointer; }
+        input[type="checkbox"] { accent-color: #d4af37; }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .panel {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .panel-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(212, 175, 55, .35);
+            color: #d4af37;
+            font-size: .82rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .tab {
+            padding: 6px 14px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #cbc7bd;
+            font: inherit;
+            letter-spacing: .12em;
+            cursor: pointer;
+        }
+
+        .tab[aria-pressed="true"] { border-color: #d4af37; color: #d4af37; }
+
+        .editor-wrap {
+            position: relative;
+            display: flex;
+            overflow: hidden;
+            background: #0b0d15;
+        }
+
+        #gutter {
+            flex: none;
+            width: 48px;
+            height: 540px;
+            overflow: hidden;
+            padding: 16px 10px 16px 0;
+            border-right: 1px solid rgba(212, 175, 55, .2);
+            color: #6f6b63;
+            font: 14px/22px Consolas, Monaco, monospace;
+            text-align: right;
+            white-space: pre;
+        }
+
+        #suggestions {
+            position: absolute;
+            z-index: 5;
+            display: none;
+            width: 270px;
+            max-height: 220px;
+            overflow: auto;
+            list-style: none;
+            border: 1px solid #d4af37;
+            background: #171827;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .6);
+            font: 13px/1.4 Consolas, Monaco, monospace;
+        }
+
+        #suggestions li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        #suggestions li.selected { background: #d4af37; color: #11131d; }
+        #suggestions small { opacity: .7; }
+
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 14px;
+            border-top: 1px solid rgba(212, 175, 55, .35);
+            color: #8f8b83;
+            font-size: .8rem;
+        }
+
+        .help { margin-top: 22px; color: #cbc7bd; line-height: 1.8; }
+        .help summary { color: #d4af37; cursor: pointer; }
+        .help code { color: #f4e7c5; }
+
+        textarea {
+            display: none;
+            flex: 1;
+            min-width: 0;
+            height: 540px;
+            padding: 16px;
+            resize: none;
+            border: 0;
+            background: #0b0d15;
+            color: #f4e7c5;
+            font: 14px/22px Consolas, Monaco, monospace;
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        textarea.is-active { display: block; }
+
+        textarea:focus-visible,
+        .tab:focus-visible { outline: 2px solid #d4af37; outline-offset: -2px; }
+
+        iframe { width: 100%; height: 360px; border: 0; background: #fff; }
+
+        .console-bar { border-top: 1px solid rgba(212, 175, 55, .35); }
+
+        #console {
+            height: 138px;
+            overflow: auto;
+            padding: 10px 14px;
+            background: #0b0d15;
+            font: 13px/1.6 Consolas, Monaco, monospace;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        #console .error { color: #ff8a80; }
+        #console .warn { color: #ffd166; }
+
+        .clear {
+            border: 0;
+            background: none;
+            color: #cbc7bd;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        footer {
+            padding: 18px 20px;
+            border-top: 1px solid rgba(212, 175, 55, .25);
+            color: #8f8b83;
+            text-align: center;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 850px) {
+            .workspace { grid-template-columns: 1fr; }
+            textarea, #gutter { height: 380px; }
+        }
+
+        @media (max-width: 700px) {
+            header { flex-direction: column; gap: 18px; }
+            nav { width: 100%; }
+            nav .button { flex: 1; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a class="brand" href="/">DeepLS</a>
+            <nav aria-label="Account navigation">
+                <a class="button primary" href="/profile">Profile</a>
+                <a class="button" href="/logout?logout" onclick="return confirm('Are you sure you want to log out?')">Log Out</a>
+            </nav>
+        </header>
+
+        <main>
+            <p class="eyebrow">Creator tools</p>
+            <h1>Code Compiler</h1>
+
+            <div class="toolbar">
+                <button type="button" class="button primary" id="run">▶ Run</button>
+                <button type="button" class="button" id="download">Download</button>
+                <button type="button" class="button" id="reset">Reset</button>
+                <label><input type="checkbox" id="auto"> Auto-run</label>
+            </div>
+
+            <div class="workspace">
+                <section class="panel" aria-label="Code editor">
+                    <div class="panel-bar">
+                        <div>
+                            <button type="button" class="tab" data-target="html" aria-pressed="true">HTML</button>
+                            <button type="button" class="tab" data-target="css" aria-pressed="false">CSS</button>
+                            <button type="button" class="tab" data-target="js" aria-pressed="false">JS</button>
+                        </div>
+                    </div>
+                    <div class="editor-wrap" id="wrap">
+                        <div id="gutter" aria-hidden="true">1</div>
+                        <textarea id="html" class="is-active" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="HTML code"></textarea>
+                        <textarea id="css" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="CSS code"></textarea>
+                        <textarea id="js" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JavaScript code"></textarea>
+                        <ul id="suggestions" role="listbox" aria-label="Suggestions"></ul>
+                    </div>
+                    <div class="status-bar">
+                        <span id="position">Ln 1, Col 1</span>
+                        <span>Tab: accept · Ctrl+Space: suggest · Ctrl+/: comment</span>
+                    </div>
+                </section>
+
+                <section class="panel" aria-label="Output">
+                    <div class="panel-bar">Preview</div>
+                    <iframe id="preview" title="Code preview" sandbox="allow-scripts allow-modals"></iframe>
+                    <div class="panel-bar console-bar">
+                        Console
+                        <button type="button" class="clear" id="clear">Clear</button>
+                    </div>
+                    <div id="console" role="log"></div>
+                </section>
+            </div>
+            <details class="help">
+                <summary>Snippets and shortcuts</summary>
+                <p><b>HTML:</b> <code>!</code> full boilerplate, <code>div.card</code>, <code>p#intro</code>, <code>li*3</code>, <code>ul&gt;li*3</code>, <code>link:css</code>, <code>script:src</code>, <code>form</code>, <code>table</code>, <code>nav</code></p>
+                <p><b>CSS:</b> <code>boiler</code>, <code>flexcenter</code>, <code>grid</code>, <code>media</code>, <code>keyframes</code>, <code>hover</code></p>
+                <p><b>JavaScript:</b> <code>log</code>, <code>fn</code>, <code>afn</code>, <code>for</code>, <code>forof</code>, <code>ife</code>, <code>qs</code>, <code>ael</code>, <code>fetch</code>, <code>class</code>, <code>try</code></p>
+                <p>Type a snippet name, then press Tab or Enter. Tags, brackets and quotes close on their own.</p>
+            </details>
+        </main>
+
+        <footer>© 2026 Game Hub · Play beyond limits</footer>
+    </div>
+
+    <script>
+        const editors = {
+            html: document.getElementById('html'),
+            css: document.getElementById('css'),
+            js: document.getElementById('js')
+        };
+        const preview = document.getElementById('preview');
+        const output = document.getElementById('console');
+        const auto = document.getElementById('auto');
+        const STORAGE_KEY = 'deepls-compiler';
+
+        // "$0" marks where the cursor lands after a snippet is inserted
+        const BOILERPLATE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    $0
+    <script src="script.js"><\/script>
+</body>
+</html>`;
+
+        const starter = {
+            html: BOILERPLATE.replace('$0', '<h1>Hello, DeepLS!</h1>\n    <button id="btn">Click me</button>'),
+            css: '* {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n}\n\nbody {\n    font-family: system-ui, sans-serif;\n    text-align: center;\n    padding: 40px;\n}',
+            js: 'document.getElementById("btn").addEventListener("click", () => {\n    console.log("Button clicked!");\n});'
+        };
+
+        function load() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+            for (const key in editors) editors[key].value = (saved || starter)[key] || '';
+            return saved !== null;
+        }
+
+        function save() {
+            const data = {};
+            for (const key in editors) data[key] = editors[key].value;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+        }
+
+        // Runs inside the preview and sends console messages to this page
+        function bridge() {
+            const send = (type, args) => parent.postMessage({
+                type,
+                text: args.map((a) => {
+                    if (typeof a === 'string') return a;
+                    try { return JSON.stringify(a) || String(a); } catch (e) { return String(a); }
+                }).join(' ')
+            }, '*');
+
+            ['log', 'info', 'warn', 'error'].forEach((type) => {
+                console[type] = (...args) => send(type, args);
+            });
+            window.addEventListener('error', (e) => send('error', [e.message]));
+            window.addEventListener('unhandledrejection', (e) => send('error', [String(e.reason)]));
+        };
+
+        function buildDocument(includeBridge) {
+            const css = editors.css.value.replace(/<\/style/gi, '<\\/style');
+            const js = editors.js.value.replace(/<\/script/gi, '<\\/script');
+            const hook = includeBridge ? '<script>(' + bridge.toString() + ')();<\/script>\n' : '';
+            const style = '<style>\n' + css + '\n</style>\n';
+            const script = '<script>\n' + js + '\n<\/script>\n';
+
+            // style.css and script.js are the CSS and JS tabs, so drop the file links
+            let html = editors.html.value
+                .replace(/<link[^>]*href=["']style\.css["'][^>]*>/gi, '')
+                .replace(/<script[^>]*src=["']script\.js["'][^>]*>\s*<\/script>/gi, '');
+
+            if (!/<html[\s>]|<head[\s>]|<body[\s>]/i.test(html)) {
+                html = '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n</head>\n<body>\n' + html + '\n</body>\n</html>';
+            }
+
+            // Functions are used as replacements so "$" in user code is kept as typed
+            const insert = (pattern, code, after) => {
+                if (!pattern.test(html)) return false;
+                html = html.replace(pattern, (tag) => after ? tag + '\n' + code : code + tag);
+                return true;
+            };
+
+            if (!insert(/<\/head>/i, style)) html = style + html;
+            if (!insert(/<\/body>/i, script)) html += script;
+            if (hook && !insert(/<head(\s[^>]*)?>/i, hook, true)) html = hook + html;
+            return html;
+        }
+
+        function run() {
+            output.textContent = '';
+            preview.srcdoc = buildDocument(true);
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.source !== preview.contentWindow || !event.data) return;
+            const line = document.createElement('div');
+            line.className = event.data.type;
+            line.textContent = '> ' + event.data.text;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        });
+
+        document.querySelectorAll('.tab').forEach((tab) => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+                for (const key in editors) editors[key].classList.toggle('is-active', key === tab.dataset.target);
+                editors[tab.dataset.target].focus();
+            });
+        });
+
+        // ---------- Snippets ----------
+        const SNIPPETS = {
+            html: {
+                '!': BOILERPLATE,
+                'html:5': BOILERPLATE,
+                'link:css': '<link rel="stylesheet" href="$0">',
+                'script:src': '<script src="$0"><\/script>',
+                'a': '<a href="$0"></a>',
+                'img': '<img src="$0" alt="">',
+                'input': '<input type="text" name="$0">',
+                'btn': '<button type="button">$0</button>',
+                'form': '<form action="$0" method="post">\n    <label for="name">Name</label>\n    <input type="text" id="name" name="name">\n    <button type="submit">Send</button>\n</form>',
+                'table': '<table>\n    <thead>\n        <tr>\n            <th>$0</th>\n        </tr>\n    </thead>\n    <tbody>\n        <tr>\n            <td></td>\n        </tr>\n    </tbody>\n</table>',
+                'nav': '<nav>\n    <a href="#">$0</a>\n    <a href="#"></a>\n</nav>',
+                'select': '<select name="$0">\n    <option value=""></option>\n</select>'
+            },
+            css: {
+                'boiler': '* {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n}\n\nbody {\n    min-height: 100vh;\n    font-family: system-ui, sans-serif;\n    line-height: 1.6;\n}\n\nimg {\n    max-width: 100%;\n    display: block;\n}\n$0',
+                'flexcenter': 'display: flex;\njustify-content: center;\nalign-items: center;$0',
+                'grid': 'display: grid;\ngrid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\ngap: 16px;$0',
+                'media': '@media (max-width: 700px) {\n    $0\n}',
+                'keyframes': '@keyframes fade {\n    from { opacity: 0; }\n    to { opacity: 1; }\n}$0',
+                'hover': '&:hover {\n    $0\n}'
+            },
+            js: {
+                'log': 'console.log($0);',
+                'fn': 'function name($0) {\n    \n}',
+                'afn': 'const name = ($0) => {\n    \n};',
+                'for': 'for (let i = 0; i < $0; i++) {\n    \n}',
+                'forof': 'for (const item of $0) {\n    \n}',
+                'if': 'if ($0) {\n    \n}',
+                'ife': 'if ($0) {\n    \n} else {\n    \n}',
+                'qs': "document.querySelector('$0')",
+                'qsa': "document.querySelectorAll('$0')",
+                'ael': "addEventListener('click', (event) => {\n    $0\n});",
+                'fetch': "fetch('$0')\n    .then((response) => response.json())\n    .then((data) => console.log(data))\n    .catch((error) => console.error(error));",
+                'class': 'class Name {\n    constructor($0) {\n        \n    }\n}',
+                'try': 'try {\n    $0\n} catch (error) {\n    console.error(error);\n}',
+                'timeout': 'setTimeout(() => {\n    $0\n}, 1000);',
+                'interval': 'setInterval(() => {\n    $0\n}, 1000);'
+            }
+        };
+
+        // ---------- Keywords ----------
+        const words = (text) => text.split(' ');
+        const VOID_TAGS = words('area base br col embed hr img input link meta source track wbr');
+        const TAGS = words('a abbr address article aside audio b blockquote body br button canvas caption cite code col data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hr html i iframe img input ins kbd label legend li link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress q s samp script section select slot small source span strong style sub summary sup svg table tbody td template textarea tfoot th thead time title tr track u ul var video wbr');
+        const ATTRIBUTES = words('accept action alt aria-label autocomplete autofocus autoplay charset checked class cols colspan content controls data- disabled download draggable for height hidden href id lang loading loop max maxlength method min multiple muted name onchange onclick oninput onsubmit pattern placeholder readonly rel required role rows rowspan selected src srcset step style tabindex target title type value width');
+        const CSS_PROPS = words('align-content align-items align-self animation animation-delay animation-duration aspect-ratio backdrop-filter background background-color background-image background-position background-size border border-bottom border-collapse border-color border-left border-radius border-right border-top bottom box-shadow box-sizing caret-color clip-path color column-gap columns content cursor display filter flex flex-basis flex-direction flex-grow flex-shrink flex-wrap float font font-family font-size font-style font-weight gap grid grid-area grid-column grid-row grid-template-areas grid-template-columns grid-template-rows height justify-content justify-items justify-self left letter-spacing line-height list-style margin margin-bottom margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity order outline overflow overflow-x overflow-y padding padding-bottom padding-left padding-right padding-top place-content place-items pointer-events position resize right row-gap scroll-behavior text-align text-decoration text-overflow text-shadow text-transform top transform transition user-select vertical-align visibility white-space width word-break z-index');
+        const CSS_VALUES = words('absolute auto baseline block bold border-box center column contain cover dashed dotted ease ease-in ease-out fixed flex flex-end flex-start grid hidden inherit initial inline inline-block inline-flex italic linear none normal nowrap pointer relative repeat() rgba() row scroll solid space-around space-between space-evenly sticky stretch transparent underline uppercase var() visible wrap');
+        const JS_WORDS = words('addEventListener alert appendChild Array async await boolean break case catch classList class clearInterval clearTimeout confirm console const constructor continue createElement Date debugger default delete document else entries export extends false fetch filter finally find findIndex for forEach from function getElementById if import in includes indexOf innerHTML instanceof join JSON keys length let localStorage map Math new null Number Object of parseFloat parseInt preventDefault Promise prompt push querySelector querySelectorAll random reduce remove replace return setAttribute setInterval setTimeout slice sort splice split static String stringify super switch textContent this throw toFixed toLowerCase toUpperCase true try typeof undefined value values var void while window yield');
+
+        // ---------- Editing helpers ----------
+        const gutter = document.getElementById('gutter');
+        const list = document.getElementById('suggestions');
+        const wrap = document.getElementById('wrap');
+        const position = document.getElementById('position');
+        let current = editors.html;
+        let items = [];
+        let selected = 0;
+        let replaceStart = 0;
+        let timer;
+        let accepting = false;
+
+        // execCommand keeps Ctrl+Z working
+        function insertText(text) {
+            const editor = current;
+            const ok = text
+                ? document.execCommand('insertText', false, text)
+                : document.execCommand('delete');
+            if (!ok) {
+                editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
+                editor.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+
+        function lineBefore() {
+            const before = current.value.slice(0, current.selectionStart);
+            return before.slice(before.lastIndexOf('\n') + 1);
+        }
+
+        function insertSnippet(snippet, start) {
+            current.setSelectionRange(start, current.selectionStart);
+            const indent = lineBefore().match(/^\s*/)[0];
+            const text = snippet.replace(/\n/g, '\n' + indent);
+            const marker = text.indexOf('$0');
+            insertText(text.replace('$0', ''));
+            if (marker !== -1) current.setSelectionRange(start + marker, start + marker);
+        }
+
+        // Small Emmet: tag.class#id*3 and parent>child
+        function expandAbbreviation(abbreviation) {
+            const parts = abbreviation.split('>').map((part) => {
+                const match = part.match(/^([a-z][a-z0-9]*)?((?:[.#][\w-]+)*)(?:\*(\d+))?$/i);
+                if (!match || (!match[1] && !match[2])) return null;
+                const tag = (match[1] || 'div').toLowerCase();
+                if (!TAGS.includes(tag)) return null;
+                const id = (match[2].match(/#([\w-]+)/) || [])[1];
+                const classes = (match[2].match(/\.[\w-]+/g) || []).map((c) => c.slice(1));
+                const attributes = (id ? ' id="' + id + '"' : '') +
+                    (classes.length ? ' class="' + classes.join(' ') + '"' : '');
+                return { tag, attributes, count: Math.min(Number(match[3] || 1), 50) };
+            });
+            if (parts.includes(null)) return null;
+
+            let placed = false;
+            const build = (depth, indent) => {
+                const { tag, attributes, count } = parts[depth];
+                const rows = [];
+                for (let i = 0; i < count; i++) {
+                    const open = indent + '<' + tag + attributes + '>';
+                    if (VOID_TAGS.includes(tag)) {
+                        rows.push(open);
+                    } else if (depth < parts.length - 1) {
+                        rows.push(open + '\n' + build(depth + 1, indent + '    ') + '\n' + indent + '</' + tag + '>');
+                    } else {
+                        rows.push(open + (placed ? '' : '$0') + '</' + tag + '>');
+                        placed = true;
+                    }
+                }
+                return rows.join('\n');
+            };
+            return build(0, '');
+        }
+
+        // ---------- Suggestions ----------
+        const BOOLEAN_ATTRIBUTES = words('autofocus autoplay checked controls disabled download draggable hidden loop multiple muted readonly required selected');
+        const NO_PAIR = { string: true, comment: true };
+
+        // Which language the cursor is in (the HTML tab can hold <style> and <script>)
+        function languageAt() {
+            if (current.id !== 'html') return { language: current.id, code: current.value.slice(0, current.selectionStart) };
+            const before = current.value.slice(0, current.selectionStart);
+            const open = before.match(/<(style|script)\b[^>]*>(?![\s\S]*<\/\1\s*>)/i);
+            if (!open) return { language: 'html', code: before };
+            return {
+                language: open[1].toLowerCase() === 'style' ? 'css' : 'js',
+                code: before.slice(open.index + open[0].length)
+            };
+        }
+
+        // Reads the code before the cursor: inside a string or comment? which CSS block?
+        function scan(language, code) {
+            let state = 'code';
+            let quote = '';
+            const blocks = [];
+            let header = '';
+            for (let i = 0; i < code.length; i++) {
+                const c = code[i];
+                const pair = c + (code[i + 1] || '');
+                if (state === 'string') {
+                    if (c === '\\') i++;
+                    else if (c === quote || (c === '\n' && quote !== '`')) state = 'code';
+                } else if (state === 'comment') {
+                    if (quote === '//' && c === '\n') state = 'code';
+                    else if (quote === '/*' && pair === '*/') { state = 'code'; i++; }
+                } else if (pair === '/*' || (language === 'js' && pair === '//')) {
+                    state = 'comment';
+                    quote = pair;
+                    i++;
+                } else if (c === '"' || c === "'" || c === '`') {
+                    state = 'string';
+                    quote = c;
+                } else if (c === '{') {
+                    blocks.push(header.trim());
+                    header = '';
+                } else if (c === '}') {
+                    blocks.pop();
+                    header = '';
+                } else if (c === ';') {
+                    header = '';
+                } else {
+                    header += c;
+                }
+            }
+            return { state, blocks, statement: header };
+        }
+
+        // Where the cursor is: html text / tag name / attribute / string, or css / js
+        function whereAmI() {
+            const { language, code } = languageAt();
+            if (language !== 'html') return { language, ...scan(language, code) };
+
+            const open = code.lastIndexOf('<');
+            if (code.lastIndexOf('<!--') > code.lastIndexOf('-->')) return { language, state: 'comment' };
+            if (open === -1) return { language, state: 'text' };
+
+            const tag = code.slice(open);
+            if (/^<\/?[a-z0-9]*$/i.test(tag)) return { language, state: 'name' };
+            // A ">" inside quotes does not end the tag
+            const bare = tag.replace(/"[^"]*"|'[^']*'/g, '""');
+            if (!/^<[a-z]/i.test(bare) || bare.includes('>')) return { language, state: 'text' };
+            return { language, state: /["']/.test(bare.replace(/""/g, '')) ? 'string' : 'attribute' };
+        }
+
+        function getContext(forced) {
+            const line = lineBefore();
+            const here = whereAmI();
+            const context = { language: here.language, token: '', pool: [], kind: 'word', snippets: false };
+
+            if (here.state === 'comment' || here.state === 'string') return context;
+
+            if (here.language === 'html') {
+                if (here.state === 'name') {
+                    context.token = line.match(/[a-z0-9]*$/i)[0];
+                    context.pool = TAGS;
+                    context.kind = 'tag';
+                } else if (here.state === 'attribute') {
+                    context.token = line.match(/[a-z-]*$/i)[0];
+                    context.pool = ATTRIBUTES;
+                    context.kind = 'attribute';
+                } else if (forced || /^\s*[^\s<>]*$/.test(line)) {
+                    // Plain page text only gets suggestions at the start of a line
+                    context.token = line.match(/[^\s<>]*$/)[0];
+                    context.pool = TAGS;
+                    context.kind = 'tag';
+                    context.snippets = true;
+                }
+            } else if (here.language === 'css') {
+                const inRule = here.blocks.length && !here.blocks[here.blocks.length - 1].startsWith('@');
+                context.token = line.match(/[a-z0-9!-]*$/i)[0];
+                if (inRule && here.statement.includes(':')) {
+                    context.pool = CSS_VALUES;
+                    context.kind = 'value';
+                } else if (inRule) {
+                    context.pool = CSS_PROPS;
+                    context.kind = 'property';
+                    context.snippets = true;
+                } else {
+                    context.pool = TAGS;
+                    context.kind = 'selector';
+                    context.snippets = true;
+                }
+            } else {
+                const match = line.match(/[A-Za-z_$][\w$]*$/);
+                context.token = match ? match[0] : '';
+                // Words from your own code, without the one being typed
+                const start = current.selectionStart;
+                const rest = current.value.slice(0, start - context.token.length) + ' ' + current.value.slice(start);
+                context.pool = [...new Set(JS_WORDS.concat(rest.match(/[A-Za-z_$][\w$]{2,}/g) || []))];
+                context.kind = 'keyword';
+                // No snippets after a dot: "obj.log" must not become "obj.console.log()"
+                context.snippets = !line.slice(0, line.length - context.token.length).endsWith('.');
+            }
+            return context;
+        }
+
+        function suggest(forced) {
+            const { language, token, pool, kind, snippets } = getContext(forced);
+            if (!token && !forced) return hide();
+
+            const lower = token.toLowerCase();
+            const found = !snippets ? [] : Object.keys(SNIPPETS[language])
+                .filter((name) => name.toLowerCase().startsWith(lower))
+                .map((name) => ({ label: name, kind: 'snippet', language }));
+
+            const matches = pool
+                .filter((word) => word.toLowerCase().startsWith(lower) &&
+                    !found.some((item) => item.label === word))
+                .map((word) => ({ label: word, kind, language }));
+
+            // An exact match comes first, then the shortest words
+            const rank = (item) => (item.label.toLowerCase() === lower ? -1000 : 0) + item.label.length;
+            items = found.concat(matches).sort((a, b) => rank(a) - rank(b)).slice(0, 80);
+            if (!items.length) return hide();
+
+            replaceStart = current.selectionStart - token.length;
+            selected = 0;
+            render();
+        }
+
+        // True when choosing the item would change nothing, so Enter should make a new line
+        function alreadyTyped() {
+            const item = items[selected];
+            return ['value', 'keyword', 'selector'].includes(item.kind) &&
+                current.value.slice(replaceStart, current.selectionStart) === item.label;
+        }
+
+        function render() {
+            list.textContent = '';
+            items.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.setAttribute('role', 'option');
+                li.setAttribute('aria-selected', String(index === selected));
+                if (index === selected) li.className = 'selected';
+
+                const label = document.createElement('span');
+                label.textContent = item.label;
+                const kind = document.createElement('small');
+                kind.textContent = item.kind;
+                li.append(label, kind);
+
+                li.addEventListener('mousedown', (event) => {
+                    event.preventDefault();
+                    selected = index;
+                    accept();
+                });
+                list.appendChild(li);
+            });
+            list.style.display = 'block';
+            place();
+            const active = list.children[selected];
+            if (active.offsetTop < list.scrollTop) list.scrollTop = active.offsetTop;
+            else if (active.offsetTop + active.offsetHeight > list.scrollTop + list.clientHeight) {
+                list.scrollTop = active.offsetTop + active.offsetHeight - list.clientHeight;
+            }
+        }
+
+        // Puts the list next to the text cursor
+        const measure = document.createElement('canvas').getContext('2d');
+        function place() {
+            const line = lineBefore().replace(/\t/g, '    ');
+            const row = current.value.slice(0, current.selectionStart).split('\n').length;
+            measure.font = '14px Consolas, Monaco, monospace';
+            const x = gutter.offsetWidth + 16 + measure.measureText(line).width - current.scrollLeft;
+            let y = 16 + row * 22 - current.scrollTop;
+            if (y + list.offsetHeight > wrap.clientHeight) y = Math.max(0, y - 22 - list.offsetHeight);
+            list.style.left = Math.max(0, Math.min(x, wrap.clientWidth - list.offsetWidth)) + 'px';
+            list.style.top = y + 'px';
+        }
+
+        function hide() {
+            items = [];
+            list.style.display = 'none';
+        }
+
+        function moveBy(offset) {
+            const cursor = current.selectionStart + offset;
+            current.setSelectionRange(cursor, cursor);
+        }
+
+        function accept() {
+            const item = items[selected];
+            hide();
+            accepting = true;
+            applySuggestion(item);
+            accepting = false;
+            hide();
+        }
+
+        function applySuggestion(item) {
+            if (item.kind === 'snippet') {
+                return insertSnippet(SNIPPETS[item.language][item.label], replaceStart);
+            }
+
+            const before = current.value.slice(0, replaceStart);
+            const after = current.value.slice(current.selectionStart);
+            const name = item.label;
+            // insertSnippet selects the typed letters itself
+            if (item.kind === 'tag' && !/<\/?$/.test(before)) {
+                return insertSnippet(expandAbbreviation(name), replaceStart);
+            }
+            current.setSelectionRange(replaceStart, current.selectionStart);
+
+            if (item.kind === 'tag') {
+                if (before.endsWith('</')) {
+                    insertText(name + (after.startsWith('>') ? '' : '>'));
+                } else if (/^[\s>\/]/.test(after) && after.split('\n')[0].includes('>')) {
+                    insertText(name);   // renaming a tag that already exists
+                } else if (VOID_TAGS.includes(name)) {
+                    insertText(name + '>');
+                } else {
+                    insertText(name + '></' + name + '>');
+                    moveBy(-(name.length + 3));
+                }
+            } else if (item.kind === 'attribute') {
+                if (after.startsWith('=') || name === 'data-' || BOOLEAN_ATTRIBUTES.includes(name)) {
+                    insertText(name);
+                } else {
+                    insertText(name + '=""');
+                    moveBy(-1);
+                }
+            } else if (item.kind === 'property') {
+                if (/^\s*:/.test(after)) {
+                    insertText(name);
+                } else {
+                    insertText(name + ': ;');
+                    moveBy(-1);
+                }
+            } else {
+                insertText(name);
+                if (name.endsWith('()')) moveBy(-1);
+            }
+        }
+
+        // The last tag before the cursor that has no closing tag yet
+        function openTag() {
+            const code = current.value.slice(0, current.selectionStart)
+                .replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+            const stack = [];
+            for (const match of code.matchAll(/<(\/?)([a-z][a-z0-9-]*)(?:"[^"]*"|'[^']*'|[^<>"'])*?(\/?)>/gi)) {
+                const [, closing, name, selfClosed] = match;
+                if (closing) {
+                    const index = stack.lastIndexOf(name.toLowerCase());
+                    if (index !== -1) stack.length = index;
+                } else if (!selfClosed && !VOID_TAGS.includes(name.toLowerCase())) {
+                    stack.push(name.toLowerCase());
+                }
+            }
+            return stack[stack.length - 1];
+        }
+
+        // ---------- Line numbers ----------
+        function refresh() {
+            const total = current.value.split('\n').length;
+            gutter.textContent = Array.from({ length: total }, (_, i) => i + 1).join('\n');
+            gutter.scrollTop = current.scrollTop;
+            updatePosition();
+        }
+
+        function updatePosition() {
+            const rows = current.value.slice(0, current.selectionStart).split('\n');
+            position.textContent = 'Ln ' + rows.length + ', Col ' + (rows[rows.length - 1].length + 1);
+        }
+
+        // ---------- Comment and indent ----------
+        function selectLines() {
+            const value = current.value;
+            const start = value.lastIndexOf('\n', current.selectionStart - 1) + 1;
+            let end = value.indexOf('\n', current.selectionEnd);
+            if (end === -1) end = value.length;
+            current.setSelectionRange(start, end);
+            return value.slice(start, end);
+        }
+
+        function replaceLines(change) {
+            const text = change(selectLines());
+            const start = current.selectionStart;
+            insertText(text);
+            current.setSelectionRange(start, start + text.length);
+        }
+
+        function toggleComment() {
+            const { language } = languageAt();
+            const [open, close] = language === 'html' ? ['<!-- ', ' -->'] :
+                language === 'css' ? ['/* ', ' */'] : ['// ', ''];
+            replaceLines((text) => text.split('\n').map((line) => {
+                const [, indent, body] = line.match(/^(\s*)(.*)$/);
+                if (!body) return line;
+                if (body.startsWith(open) && body.endsWith(close)) {
+                    return indent + body.slice(open.length, body.length - close.length);
+                }
+                return indent + open + body + close;
+            }).join('\n'));
+        }
+
+        // ---------- Keyboard ----------
+        const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
+
+        function onKeydown(event) {
+            const editor = current;
+            const key = event.key;
+            const mod = event.ctrlKey || event.metaKey;
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const next = editor.value[end] || '';
+            const previous = editor.value[start - 1] || '';
+            if (event.isComposing) return;
+
+            if (items.length) {
+                if (key === 'ArrowDown' || key === 'ArrowUp') {
+                    event.preventDefault();
+                    selected = (selected + (key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+                    return render();
+                }
+                if (key === 'Enter' && !mod && alreadyTyped()) {
+                    hide();
+                } else if ((key === 'Enter' && !mod) || (key === 'Tab' && !event.shiftKey)) {
+                    event.preventDefault();
+                    return accept();
+                }
+                if (key === 'Escape') return hide();
+                if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) hide();
+            }
+
+            if (mod && key === 'Enter') { event.preventDefault(); return run(); }
+            if (mod && key === ' ') { event.preventDefault(); return suggest(true); }
+            if (mod && key === '/') { event.preventDefault(); return toggleComment(); }
+            if (mod && key.toLowerCase() === 's') { event.preventDefault(); return save(); }
+            if (mod) return;
+            if (key === 'Escape') return editor.blur();
+
+            if (key === 'Tab') {
+                event.preventDefault();
+                if (event.shiftKey) return replaceLines((text) => text.replace(/^ {1,4}/gm, ''));
+                if (editor.value.slice(start, end).includes('\n')) {
+                    return replaceLines((text) => text.replace(/^/gm, '    '));
+                }
+                const abbreviation = lineBefore().match(/[^\s]*$/)[0];
+                const from = start - abbreviation.length;
+                const here = whereAmI();
+                const allowed = here.language === 'html' ? here.state === 'text' :
+                    here.state === 'code' && !(here.language === 'css' && here.statement.includes(':'));
+                const snippet = SNIPPETS[here.language][abbreviation];
+                if (allowed && snippet) return insertSnippet(snippet, from);
+                if (allowed && here.language === 'html' && abbreviation && !abbreviation.includes('<')) {
+                    const expanded = expandAbbreviation(abbreviation);
+                    if (expanded) return insertSnippet(expanded, from);
+                }
+                return insertText('    ');
+            }
+
+            if (key === 'Enter') {
+                event.preventDefault();
+                const indent = lineBefore().match(/^\s*/)[0];
+                const opens = /[{[(]$/.test(lineBefore()) || /<(?!\/|!)[^<>]*[^/]>$/.test(lineBefore());
+                const closes = /^([}\])]|<\/)/.test(editor.value.slice(end));
+                const tag = (lineBefore().match(/<([a-z0-9]+)[^<>]*>$/i) || [])[1];
+                const deeper = opens && !(tag && VOID_TAGS.includes(tag.toLowerCase()));
+                insertText('\n' + indent + (deeper ? '    ' : ''));
+                if (deeper && closes) {
+                    const cursor = editor.selectionStart;
+                    insertText('\n' + indent);
+                    editor.setSelectionRange(cursor, cursor);
+                }
+                return hide();
+            }
+
+            if (key === 'Backspace' && start === end && PAIRS[previous] === next && next) {
+                event.preventDefault();
+                editor.setSelectionRange(start - 1, start + 1);
+                return insertText('');
+            }
+
+            const here = whereAmI();
+
+            // Step over a closing character that is already there
+            if (start === end && next === key && (')]}"\'`;'.includes(key) ||
+                (key === '>' && here.language === 'html' && here.state === 'attribute'))) {
+                event.preventDefault();
+                return editor.setSelectionRange(start + 1, start + 1);
+            }
+
+            if (PAIRS[key]) {
+                const isQuote = PAIRS[key] === key;
+                const chosen = editor.value.slice(start, end);
+                if (start === end) {
+                    // Nothing is paired inside strings and comments, except ${ } in templates
+                    if (NO_PAIR[here.state] && !(key === '{' && previous === '$')) return;
+                    // Quotes in ordinary page text are just punctuation
+                    if (isQuote && here.language === 'html' && !(here.state === 'attribute' && previous === '=')) return;
+                    if (isQuote && /\w/.test(previous)) return;
+                    if (/[\w$]/.test(next)) return;
+                }
+                event.preventDefault();
+                insertText(key + chosen + PAIRS[key]);
+                editor.setSelectionRange(start + 1, start + 1 + chosen.length);
+                return;
+            }
+
+            if (here.language !== 'html' || start !== end) return;
+
+            // Typing "</" finishes the closing tag
+            if (key === '/' && previous === '<') {
+                const name = openTag();
+                if (name) {
+                    event.preventDefault();
+                    const closing = '</' + name + '>';
+                    if (editor.value.slice(start).startsWith(closing)) {
+                        // It was closed automatically: drop the "<" and step over it
+                        editor.setSelectionRange(start - 1, start);
+                        insertText('');
+                        moveBy(closing.length);
+                    } else {
+                        insertText('/' + name + '>');
+                    }
+                    hide();
+                }
+                return;
+            }
+
+            // Auto close HTML tags
+            if (key === '>' && here.state !== 'string' && here.state !== 'comment') {
+                const match = lineBefore().match(/<([a-z][a-z0-9-]*)(?:\s+(?:"[^"]*"|'[^']*'|[^<>"'])*)?$/i);
+                if (match && !lineBefore().endsWith('/') && !VOID_TAGS.includes(match[1].toLowerCase())) {
+                    event.preventDefault();
+                    insertText('></' + match[1] + '>');
+                    editor.setSelectionRange(start + 1, start + 1);
+                    hide();
+                }
+            }
+        }
+
+        Object.values(editors).forEach((editor) => {
+            editor.addEventListener('keydown', onKeydown);
+            editor.addEventListener('input', (event) => {
+                save();
+                refresh();
+                // Suggest while typing, and keep an open list up to date on Backspace
+                const typed = event.inputType === 'insertText' && event.data && /^[\w!<-]$/.test(event.data);
+                const erased = event.inputType === 'deleteContentBackward' && items.length;
+                if (!accepting && (typed || erased)) {
+                    suggest(false);
+                } else {
+                    hide();
+                }
+                clearTimeout(timer);
+                if (auto.checked) timer = setTimeout(run, 700);
+            });
+            editor.addEventListener('scroll', () => {
+                gutter.scrollTop = editor.scrollTop;
+                if (items.length) place();   // long lines scroll while typing
+            });
+            editor.addEventListener('click', () => { hide(); updatePosition(); });
+            editor.addEventListener('keyup', updatePosition);
+            editor.addEventListener('blur', hide);
+        });
+
+        document.querySelectorAll('.tab').forEach((tab) => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+                for (const key in editors) editors[key].classList.toggle('is-active', key === tab.dataset.target);
+                current = editors[tab.dataset.target];
+                current.focus();
+                hide();
+                refresh();
+            });
+        });
+
+        document.getElementById('run').addEventListener('click', run);
+        document.getElementById('clear').addEventListener('click', () => { output.textContent = ''; });
+
+        document.getElementById('reset').addEventListener('click', () => {
+            if (!confirm('Replace your code with the starter example?')) return;
+            for (const key in editors) editors[key].value = starter[key];
+            save();
+            hide();
+            refresh();
+            run();
+        });
+
+        document.getElementById('download').addEventListener('click', () => {
+            const url = URL.createObjectURL(new Blob([buildDocument(false)], { type: 'text/html' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'project.html';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        // Saved code waits for Run, so an endless loop cannot freeze the page on reload
+        const hadSaved = load();
+        refresh();
+        if (!hadSaved) run();
+    </script>
+</body>
+</html>
