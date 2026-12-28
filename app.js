@@ -8,6 +8,8 @@ const jwt = require('jsonwebtoken')
 const JWT_SECRET = process.env.JWT_SECRET 
 const JWT_MAX_AGE = 7 * 24 * 60 * 60 * 1000
 
+const { router: friendRoutes, getFriendData } = require('./routes/friends')
+
 const path = require('path');
 
 app.use('/qr-library', express.static(
@@ -17,7 +19,7 @@ app.use('/qr-library', express.static(
 app.set('view engine','ejs')
 app.use(express.urlencoded({extended:true}))
 
-// Google Tag Manager
+app.use('/friends', requireAuth, friendRoutes)
 
 
 function getToken(req){
@@ -99,7 +101,16 @@ app.get('/profile', requireAuth, async (req, res) => {
         return res.redirect('/login')
     }
 
-    res.render('profile', { user })
+    const messages = {
+    sent: 'Request sent.', notfound: 'No player with that username.',
+    self: "You can't add yourself.", exists: 'You are already friends or a request is pending.',
+    accepted: 'Friend added.', removed: 'Removed.'
+    }
+    res.render('profile', {
+    user,
+    ...await getFriendData(user._id),
+    message: messages[req.query.msg] || ''
+})
 })
 
 app.get('/login',(req,res)=>{
