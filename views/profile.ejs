@@ -99,16 +99,69 @@
             box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
         }
 
+        .avatar-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
         .avatar {
             width: clamp(84px, 12vw, 112px);
             aspect-ratio: 1;
             display: grid;
             place-items: center;
+            overflow: hidden;
             border: 1px solid #d4af37;
             border-radius: 50%;
             background: radial-gradient(circle, #2c3042, #11131d 70%);
             color: #d4af37;
             font-size: clamp(2rem, 6vw, 3.2rem);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-controls {
+            display: grid;
+            gap: 8px;
+        }
+
+        .photo-button {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid #d4af37;
+            background: transparent;
+            color: #f4e7c5;
+            font: inherit;
+            font-size: .78rem;
+            letter-spacing: .08em;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .photo-button:hover,
+        .photo-button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .photo-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+        }
+
+        .photo-status {
+            max-width: 130px;
+            color: #cbc7bd;
+            font-size: .72rem;
+            line-height: 1.35;
         }
 
         .eyebrow {
@@ -328,7 +381,18 @@
 
         <main>
             <section class="profile-card" aria-labelledby="profile-title">
-                <div class="avatar" aria-hidden="true"><%= user.username[0] %></div>
+                <div class="avatar-area">
+                    <div class="avatar" aria-label="Profile photo">
+                        <img id="profile-photo" alt="" hidden>
+                        <span id="avatar-initial" aria-hidden="true"><%= user.username[0] %></span>
+                    </div>
+                    <div class="photo-controls">
+                        <label class="photo-button" for="profile-photo-input">Choose photo</label>
+                        <input class="photo-input" id="profile-photo-input" type="file" accept="image/*">
+                        <button class="photo-button" id="remove-photo" type="button" hidden>Remove photo</button>
+                        <span class="photo-status" id="photo-status" role="status" aria-live="polite"></span>
+                    </div>
+                </div>
                 <div>
                     <p class="eyebrow">Player profile</p>
                     <h1 id="profile-title">Welcome, <%= user.username %></h1>
@@ -396,6 +460,76 @@
         const popup = document.getElementById('logout-popup');
         const cancelButton = document.getElementById('cancel-logout');
         const confirmButton = document.getElementById('confirm-logout');
+        const photoInput = document.getElementById('profile-photo-input');
+        const profilePhoto = document.getElementById('profile-photo');
+        const avatarInitial = document.getElementById('avatar-initial');
+        const removePhotoButton = document.getElementById('remove-photo');
+        const photoStatus = document.getElementById('photo-status');
+        const profilePhotoKey = 'deepls-profile-photo-' + encodeURIComponent(<%= JSON.stringify(user.username) %>);
+
+        function showSavedPhoto(photo) {
+            profilePhoto.src = photo;
+            profilePhoto.hidden = false;
+            avatarInitial.hidden = true;
+            removePhotoButton.hidden = false;
+        }
+
+        function resetPhoto() {
+            profilePhoto.removeAttribute('src');
+            profilePhoto.hidden = true;
+            avatarInitial.hidden = false;
+            removePhotoButton.hidden = true;
+        }
+
+        function resizePhoto(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Unable to read this image.'));
+                reader.onload = () => {
+                    const image = new Image();
+                    image.onerror = () => reject(new Error('Please choose a valid image.'));
+                    image.onload = () => {
+                        const scale = Math.min(1, 512 / Math.max(image.width, image.height));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(image.width * scale);
+                        canvas.height = Math.round(image.height * scale);
+                        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', .82));
+                    };
+                    image.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        const savedPhoto = localStorage.getItem(profilePhotoKey);
+        if (savedPhoto) showSavedPhoto(savedPhoto);
+
+        photoInput.addEventListener('change', async () => {
+            const file = photoInput.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                photoStatus.textContent = 'Choose an image smaller than 5 MB.';
+                photoInput.value = '';
+                return;
+            }
+
+            try {
+                const photo = await resizePhoto(file);
+                localStorage.setItem(profilePhotoKey, photo);
+                showSavedPhoto(photo);
+                photoStatus.textContent = 'Profile photo saved.';
+            } catch (error) {
+                photoStatus.textContent = error.message;
+            }
+            photoInput.value = '';
+        });
+
+        removePhotoButton.addEventListener('click', () => {
+            localStorage.removeItem(profilePhotoKey);
+            resetPhoto();
+            photoStatus.textContent = 'Profile photo removed.';
+        });
 
         function closePopup() {
             popup.classList.remove('is-open');
