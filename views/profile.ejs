@@ -368,7 +368,7 @@
         <header>
             <a class="brand" href="/">DeepLS</a>
             <nav aria-label="Account navigation">
-                <a class="button primary" href="/profile"><%= user.username %></a>
+                <a class="button primary" href="/profile"><%= user.username %>'s Profile</a>
                 <a class="button" id="logout-link" href="/logout?logout">Log Out</a>
             </nav>
         </header>
@@ -389,7 +389,7 @@
                 </div>
                 <div>
                     <p class="eyebrow">Player profile</p>
-                    <h1 id="profile-title">Welcome, <span id="username">Player</span></h1>
+                    <h1 id="profile-title">Welcome, <span id="username"><%= user.username %></span></h1>
                     <p class="profile-meta">Choose where your next adventure begins.</p>
                 </div>
                 <span class="status">Online</span>
