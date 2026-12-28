@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3482492230570536"
      crossorigin="anonymous"></script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T3SC7S6D"></script>
     <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     </script>
-    <meta charset="UTF-8">
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T3SC7S6D"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile · DeepLS</title>
     <style>
@@ -17,6 +16,10 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         body {
@@ -261,29 +264,20 @@
             font-size: .85rem;
         }
 
-        .popup-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            display: none;
-            place-items: center;
-            padding: 20px;
-            background: rgba(4, 5, 9, .82);
-            backdrop-filter: blur(6px);
-        }
-
-        .popup-backdrop.is-open {
-            display: grid;
-        }
-
         .popup {
-            width: min(460px, 100%);
+            width: min(460px, calc(100% - 40px));
+            margin: auto;
             padding: clamp(26px, 6vw, 42px);
             border: 1px solid #d4af37;
             background: linear-gradient(145deg, #171827, #090b12);
             box-shadow: 0 24px 80px rgba(0, 0, 0, .7);
             color: #f4e7c5;
             text-align: center;
+        }
+
+        .popup::backdrop {
+            background: rgba(4, 5, 9, .82);
+            backdrop-filter: blur(6px);
         }
 
         .popup h2 {
@@ -384,7 +378,7 @@
                 <div class="avatar-area">
                     <div class="avatar" aria-label="Profile photo">
                         <img id="profile-photo" alt="" hidden>
-                        <span id="avatar-initial" aria-hidden="true"><%= user.username[0] %></span>
+                        <span id="avatar-initial" aria-hidden="true">P</span>
                     </div>
                     <div class="photo-controls">
                         <label class="photo-button" for="profile-photo-input">Choose photo</label>
@@ -395,7 +389,7 @@
                 </div>
                 <div>
                     <p class="eyebrow">Player profile</p>
-                    <h1 id="profile-title">Welcome, <%= user.username %></h1>
+                    <h1 id="profile-title">Welcome, <span id="username">Player</span></h1>
                     <p class="profile-meta">Choose where your next adventure begins.</p>
                 </div>
                 <span class="status">Online</span>
@@ -444,118 +438,156 @@
         <footer>© 2026 Game Hub · Play beyond limits</footer>
     </div>
 
-    <div class="popup-backdrop" id="logout-popup" role="dialog" aria-modal="true" aria-labelledby="logout-title" aria-hidden="true">
-        <div class="popup">
-            <h2 id="logout-title">Leave the arena?</h2>
-            <p>Are you sure you want to log out of your DeepLS profile?</p>
-            <div class="popup-actions">
-                <button type="button" id="cancel-logout">Stay</button>
-                <button type="button" class="confirm" id="confirm-logout">Log Out</button>
-            </div>
+    <dialog class="popup" id="logout-popup" aria-labelledby="logout-title">
+        <h2 id="logout-title">Leave the arena?</h2>
+        <p>Are you sure you want to log out of your DeepLS profile?</p>
+        <div class="popup-actions">
+            <button type="button" id="cancel-logout" autofocus>Stay</button>
+            <button type="button" class="confirm" id="confirm-logout">Log Out</button>
         </div>
-    </div>
+    </dialog>
 
     <script>
-        const logoutLink = document.getElementById('logout-link');
-        const popup = document.getElementById('logout-popup');
-        const cancelButton = document.getElementById('cancel-logout');
-        const confirmButton = document.getElementById('confirm-logout');
-        const photoInput = document.getElementById('profile-photo-input');
-        const profilePhoto = document.getElementById('profile-photo');
-        const avatarInitial = document.getElementById('avatar-initial');
-        const removePhotoButton = document.getElementById('remove-photo');
-        const photoStatus = document.getElementById('photo-status');
-        const profilePhotoKey = 'deepls-profile-photo-' + encodeURIComponent(<%= JSON.stringify(user.username) %>);
+    (() => {
+        'use strict';
 
-        function showSavedPhoto(photo) {
-            profilePhoto.src = photo;
-            profilePhoto.hidden = false;
-            avatarInitial.hidden = true;
-            removePhotoButton.hidden = false;
+        const $ = (id) => document.getElementById(id);
+        const logoutLink = $('logout-link');
+        const popup = $('logout-popup');
+        const photoInput = $('profile-photo-input');
+        const profilePhoto = $('profile-photo');
+        const avatarInitial = $('avatar-initial');
+        const removeButton = $('remove-photo');
+        const photoStatus = $('photo-status');
+
+        // Storage can throw (blocked, private mode, full), so every call is guarded.
+        const store = {
+            get(key) {
+                try { return localStorage.getItem(key); } catch { return null; }
+            },
+            set(key, value) {
+                try { localStorage.setItem(key, value); return true; } catch { return false; }
+            },
+            remove(key) {
+                try { localStorage.removeItem(key); return true; } catch { return false; }
+            }
+        };
+
+        // Your login page should save this: localStorage.setItem('deepls-username', name)
+        const username = (store.get('deepls-username') || '').trim() || 'Player';
+        const photoKey = 'deepls-profile-photo-' + encodeURIComponent(username);
+
+        $('username').textContent = username;
+        avatarInitial.textContent = Array.from(username)[0].toUpperCase();
+
+        function showPhoto(photo) {
+            const hasPhoto = Boolean(photo);
+            if (hasPhoto) profilePhoto.src = photo;
+            else profilePhoto.removeAttribute('src');
+            profilePhoto.hidden = !hasPhoto;
+            avatarInitial.hidden = hasPhoto;
+            removeButton.hidden = !hasPhoto;
         }
 
-        function resetPhoto() {
-            profilePhoto.removeAttribute('src');
-            profilePhoto.hidden = true;
-            avatarInitial.hidden = false;
-            removePhotoButton.hidden = true;
-        }
-
-        function resizePhoto(file) {
+        function loadImage(file) {
             return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onerror = () => reject(new Error('Unable to read this image.'));
-                reader.onload = () => {
-                    const image = new Image();
-                    image.onerror = () => reject(new Error('Please choose a valid image.'));
-                    image.onload = () => {
-                        const scale = Math.min(1, 512 / Math.max(image.width, image.height));
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.round(image.width * scale);
-                        canvas.height = Math.round(image.height * scale);
-                        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', .82));
-                    };
-                    image.src = reader.result;
+                const url = URL.createObjectURL(file);
+                const image = new Image();
+                image.onload = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(image);
                 };
-                reader.readAsDataURL(file);
+                image.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Please choose a valid image.'));
+                };
+                image.src = url;
             });
         }
 
-        const savedPhoto = localStorage.getItem(profilePhotoKey);
-        if (savedPhoto) showSavedPhoto(savedPhoto);
+        // Center-crop to a square (max 512px) so the saved photo stays small.
+        async function resizePhoto(file) {
+            const image = await loadImage(file);
+            const side = Math.min(image.naturalWidth, image.naturalHeight);
+            if (!side) throw new Error('Please choose a valid image.');
+
+            const size = Math.min(512, side);
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#11131d'; // transparent areas would turn black in JPEG
+            context.fillRect(0, 0, size, size);
+            context.drawImage(
+                image,
+                (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side,
+                0, 0, size, size
+            );
+            return canvas.toDataURL('image/jpeg', 0.85);
+        }
 
         photoInput.addEventListener('change', async () => {
             const file = photoInput.files[0];
+            photoInput.value = ''; // lets the same file be picked again
             if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                photoStatus.textContent = 'Please choose an image file.';
+                return;
+            }
             if (file.size > 5 * 1024 * 1024) {
                 photoStatus.textContent = 'Choose an image smaller than 5 MB.';
-                photoInput.value = '';
                 return;
             }
 
             try {
                 const photo = await resizePhoto(file);
-                localStorage.setItem(profilePhotoKey, photo);
-                showSavedPhoto(photo);
-                photoStatus.textContent = 'Profile photo saved.';
+                showPhoto(photo);
+                photoStatus.textContent = store.set(photoKey, photo)
+                    ? 'Profile photo saved.'
+                    : 'Photo shown, but your browser could not save it.';
             } catch (error) {
                 photoStatus.textContent = error.message;
             }
-            photoInput.value = '';
         });
 
-        removePhotoButton.addEventListener('click', () => {
-            localStorage.removeItem(profilePhotoKey);
-            resetPhoto();
-            photoStatus.textContent = 'Profile photo removed.';
+        removeButton.addEventListener('click', () => {
+            const removed = store.remove(photoKey);
+            showPhoto(null);
+            photoStatus.textContent = removed
+                ? 'Profile photo removed.'
+                : 'Could not remove the saved photo.';
         });
 
-        function closePopup() {
-            popup.classList.remove('is-open');
-            popup.setAttribute('aria-hidden', 'true');
-            logoutLink.focus();
-        }
+        // A damaged saved image falls back to the initial.
+        profilePhoto.addEventListener('error', () => {
+            store.remove(photoKey);
+            showPhoto(null);
+        });
+        showPhoto(store.get(photoKey));
+
+        // Keep other open tabs in sync.
+        window.addEventListener('storage', (event) => {
+            if (event.key === photoKey) showPhoto(event.newValue);
+        });
 
         logoutLink.addEventListener('click', (event) => {
+            if (typeof popup.showModal !== 'function') return; // old browser: just follow the link
             event.preventDefault();
-            popup.classList.add('is-open');
-            popup.setAttribute('aria-hidden', 'false');
-            cancelButton.focus();
+            popup.showModal(); // handles focus and Escape
         });
-
-        cancelButton.addEventListener('click', closePopup);
-        confirmButton.addEventListener('click', () => {
-            window.location.href = logoutLink.href;
+        $('cancel-logout').addEventListener('click', () => popup.close());
+        $('confirm-logout').addEventListener('click', () => {
+            window.location.assign(logoutLink.href);
         });
-
         popup.addEventListener('click', (event) => {
-            if (event.target === popup) closePopup();
+            if (event.target !== popup) return;
+            const box = popup.getBoundingClientRect();
+            const outside = event.clientX < box.left || event.clientX > box.right ||
+                event.clientY < box.top || event.clientY > box.bottom;
+            if (outside) popup.close();
         });
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && popup.classList.contains('is-open')) closePopup();
-        });
+    })();
     </script>
 </body>
 </html>

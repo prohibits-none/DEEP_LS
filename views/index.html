@@ -1,19 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3482492230570536"
      crossorigin="anonymous"></script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T3SC7S6D"></script>
     <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     </script>
-    <meta charset="UTF-8">
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T3SC7S6D"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Python Compiler · DeepLS</title>
+    <title>Profile · DeepLS</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
 
         body {
             min-height: 100vh;
@@ -50,31 +57,114 @@
             text-decoration: none;
         }
 
-        nav { display: flex; gap: 12px; }
+        nav {
+            display: flex;
+            gap: 12px;
+        }
 
         .button {
             display: inline-block;
             padding: 10px 18px;
             border: 1px solid #d4af37;
-            background: transparent;
             color: #f4e7c5;
-            font: inherit;
             text-decoration: none;
             letter-spacing: .08em;
-            cursor: pointer;
             transition: background .2s ease, color .2s ease;
         }
 
         .button:hover,
-        .button:focus-visible { background: #d4af37; color: #11131d; }
+        .button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
 
-        .button.primary { background: #d4af37; color: #11131d; font-weight: bold; }
+        .button.primary {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
+        }
 
         main {
             flex: 1;
-            width: min(1400px, 100%);
+            width: min(1180px, 100%);
             margin: 0 auto;
-            padding: 36px 20px;
+            padding: clamp(48px, 8vw, 90px) 20px;
+        }
+
+        .profile-card {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 24px;
+            padding: clamp(24px, 5vw, 42px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        }
+
+        .avatar-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar {
+            width: clamp(84px, 12vw, 112px);
+            aspect-ratio: 1;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid #d4af37;
+            border-radius: 50%;
+            background: radial-gradient(circle, #2c3042, #11131d 70%);
+            color: #d4af37;
+            font-size: clamp(2rem, 6vw, 3.2rem);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-controls {
+            display: grid;
+            gap: 8px;
+        }
+
+        .photo-button {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid #d4af37;
+            background: transparent;
+            color: #f4e7c5;
+            font: inherit;
+            font-size: .78rem;
+            letter-spacing: .08em;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .photo-button:hover,
+        .photo-button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .photo-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+        }
+
+        .photo-status {
+            max-width: 130px;
+            color: #cbc7bd;
+            font-size: .72rem;
+            line-height: 1.35;
         }
 
         .eyebrow {
@@ -85,162 +175,85 @@
             font-size: .82rem;
         }
 
-        h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: .04em; }
-
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-            margin: 24px 0;
+        h1 {
+            margin-bottom: 8px;
+            font-size: clamp(2.2rem, 7vw, 4rem);
+            line-height: 1;
+            letter-spacing: .04em;
         }
 
-        .toolbar label { color: #cbc7bd; cursor: pointer; }
-        input[type="checkbox"] { accent-color: #d4af37; }
-
-        .workspace {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 22px;
+        .profile-meta {
+            color: #cbc7bd;
+            line-height: 1.6;
         }
 
-        .panel {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
+        .status {
+            padding: 8px 12px;
             border: 1px solid rgba(212, 175, 55, .45);
-            background: rgba(9, 11, 18, .72);
-            box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
-        }
-
-        .panel-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 14px;
-            border-bottom: 1px solid rgba(212, 175, 55, .35);
             color: #d4af37;
-            font-size: .82rem;
-            letter-spacing: .16em;
+            font-size: .78rem;
+            letter-spacing: .14em;
             text-transform: uppercase;
         }
 
-        .tab {
-            padding: 6px 14px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: #cbc7bd;
-            font: inherit;
-            letter-spacing: .12em;
-            cursor: pointer;
+        .section-heading {
+            margin: 54px 0 22px;
+            color: #d4af37;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            font-size: .82rem;
         }
 
-        .tab[aria-pressed="true"] { border-color: #d4af37; color: #d4af37; }
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
 
-        .editor-wrap {
-            position: relative;
+        .action-card {
+            min-height: 290px;
             display: flex;
-            overflow: hidden;
-            background: #0b0d15;
-        }
-
-        #gutter {
-            flex: none;
-            width: 48px;
-            height: 540px;
-            overflow: hidden;
-            padding: 16px 10px 16px 0;
-            border-right: 1px solid rgba(212, 175, 55, .2);
-            color: #6f6b63;
-            font: 14px/22px Consolas, Monaco, monospace;
-            text-align: right;
-            white-space: pre;
-        }
-
-        #suggestions {
-            position: absolute;
-            z-index: 5;
-            display: none;
-            width: 270px;
-            max-height: 220px;
-            overflow: auto;
-            list-style: none;
-            border: 1px solid #d4af37;
-            background: #171827;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, .6);
-            font: 13px/1.4 Consolas, Monaco, monospace;
-        }
-
-        #suggestions li {
-            display: flex;
+            flex-direction: column;
             justify-content: space-between;
-            gap: 12px;
-            padding: 5px 10px;
-            cursor: pointer;
-        }
-
-        #suggestions li.selected { background: #d4af37; color: #11131d; }
-        #suggestions small { opacity: .7; }
-
-        .status-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 7px 14px;
-            border-top: 1px solid rgba(212, 175, 55, .35);
-            color: #8f8b83;
-            font-size: .8rem;
-        }
-
-        .help { margin-top: 22px; color: #cbc7bd; line-height: 1.8; }
-        .help summary { color: #d4af37; cursor: pointer; }
-        .help code { color: #f4e7c5; }
-
-        textarea {
-            display: none;
-            flex: 1;
-            min-width: 0;
-            height: 540px;
-            padding: 16px;
-            resize: none;
-            border: 0;
-            background: #0b0d15;
+            padding: clamp(26px, 5vw, 42px);
+            border: 1px solid rgba(212, 175, 55, .45);
+            background: rgba(9, 11, 18, .72);
             color: #f4e7c5;
-            font: 14px/22px Consolas, Monaco, monospace;
-            white-space: pre;
-            tab-size: 4;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
         }
 
-        textarea.is-active { display: block; }
-
-        textarea:focus-visible,
-        .tab:focus-visible { outline: 2px solid #d4af37; outline-offset: -2px; }
-
-        iframe { width: 100%; height: 360px; border: 0; background: #fff; }
-
-        .console-bar { border-top: 1px solid rgba(212, 175, 55, .35); }
-
-        #console {
-            height: 138px;
-            overflow: auto;
-            padding: 10px 14px;
-            background: #0b0d15;
-            font: 13px/1.6 Consolas, Monaco, monospace;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
+        .action-card:hover,
+        .action-card:focus-visible {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+            background: rgba(30, 32, 48, .92);
         }
 
-        #console .error { color: #ff8a80; }
-        #console .warn { color: #ffd166; }
+        .action-number {
+            color: #d4af37;
+            font-size: .82rem;
+            letter-spacing: .16em;
+        }
 
-        .clear {
-            border: 0;
-            background: none;
+        .action-card h2 {
+            margin: 28px 0 12px;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            line-height: 1;
+        }
+
+        .action-card p {
+            max-width: 440px;
             color: #cbc7bd;
-            font: inherit;
-            cursor: pointer;
+            line-height: 1.6;
+        }
+
+        .action-link {
+            margin-top: 32px;
+            color: #d4af37;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .88rem;
         }
 
         footer {
@@ -251,22 +264,103 @@
             font-size: .85rem;
         }
 
-        @media (max-width: 850px) {
-            .workspace { grid-template-columns: 1fr; }
-            textarea, #gutter { height: 380px; }
+        .popup {
+            width: min(460px, calc(100% - 40px));
+            margin: auto;
+            padding: clamp(26px, 6vw, 42px);
+            border: 1px solid #d4af37;
+            background: linear-gradient(145deg, #171827, #090b12);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .7);
+            color: #f4e7c5;
+            text-align: center;
+        }
+
+        .popup::backdrop {
+            background: rgba(4, 5, 9, .82);
+            backdrop-filter: blur(6px);
+        }
+
+        .popup h2 {
+            margin-bottom: 12px;
+            color: #d4af37;
+            font-size: clamp(1.8rem, 6vw, 2.6rem);
+            letter-spacing: .06em;
+        }
+
+        .popup p {
+            color: #cbc7bd;
+            line-height: 1.6;
+        }
+
+        .popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .popup-actions button {
+            padding: 11px 18px;
+            border: 1px solid #d4af37;
+            background: transparent;
+            color: #f4e7c5;
+            font: inherit;
+            letter-spacing: .08em;
+            cursor: pointer;
+        }
+
+        .popup-actions button:hover,
+        .popup-actions button:focus-visible {
+            background: #d4af37;
+            color: #11131d;
+        }
+
+        .popup-actions .confirm {
+            background: #d4af37;
+            color: #11131d;
+            font-weight: bold;
         }
 
         @media (max-width: 700px) {
-            header { flex-direction: column; gap: 18px; }
-            nav { width: 100%; }
-            nav .button { flex: 1; text-align: center; }
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav .button {
+                flex: 1;
+                text-align: center;
+            }
+
+            .profile-card {
+                grid-template-columns: auto 1fr;
+            }
+
+            .status {
+                grid-column: 1 / -1;
+                justify-self: start;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-        .panel textarea#code { display: block; }
-        #stdin { display: block; flex: none; height: 110px; border-top: 0; }
-        #console { height: 430px; }
-        #status { color: #cbc7bd; }
-        .button:disabled { opacity: .45; cursor: not-allowed; }
+        @media (max-width: 460px) {
+            .profile-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .avatar,
+            .status {
+                justify-self: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -275,478 +369,225 @@
             <a class="brand" href="/">DeepLS</a>
             <nav aria-label="Account navigation">
                 <a class="button primary" href="/profile">Profile</a>
-                <a class="button" href="/logout?logout" onclick="return confirm('Are you sure you want to log out?')">Log Out</a>
+                <a class="button" id="logout-link" href="/logout?logout">Log Out</a>
             </nav>
         </header>
 
         <main>
-            <p class="eyebrow">Creator tools</p>
-            <h1>Python Compiler</h1>
-
-            <div class="toolbar">
-                <a class="button" href="/compiler">← Compilers</a>
-                <button type="button" class="button primary" id="run" disabled>▶ Run</button>
-                <button type="button" class="button" id="stop" disabled>■ Stop</button>
-                <button type="button" class="button" id="download">Download .py</button>
-                <button type="button" class="button" id="reset">Reset</button>
-                <span id="status" role="status">Loading Python…</span>
-            </div>
-
-            <div class="workspace">
-                <section class="panel" aria-label="Code editor">
-                    <div class="panel-bar">main.py</div>
-                    <div class="editor-wrap" id="wrap">
-                        <div id="gutter" aria-hidden="true">1</div>
-                        <textarea id="code" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python code"></textarea>
-                        <ul id="suggestions" role="listbox" aria-label="Suggestions"></ul>
+            <section class="profile-card" aria-labelledby="profile-title">
+                <div class="avatar-area">
+                    <div class="avatar" aria-label="Profile photo">
+                        <img id="profile-photo" alt="" hidden>
+                        <span id="avatar-initial" aria-hidden="true">P</span>
                     </div>
-                    <div class="status-bar">
-                        <span id="position">Ln 1, Col 1</span>
-                        <span>Tab: accept · Ctrl+Space: suggest · Ctrl+Enter: run · Ctrl+/: comment</span>
+                    <div class="photo-controls">
+                        <label class="photo-button" for="profile-photo-input">Choose photo</label>
+                        <input class="photo-input" id="profile-photo-input" type="file" accept="image/*">
+                        <button class="photo-button" id="remove-photo" type="button" hidden>Remove photo</button>
+                        <span class="photo-status" id="photo-status" role="status" aria-live="polite"></span>
                     </div>
-                </section>
+                </div>
+                <div>
+                    <p class="eyebrow">Player profile</p>
+                    <h1 id="profile-title">Welcome, <span id="username">Player</span></h1>
+                    <p class="profile-meta">Choose where your next adventure begins.</p>
+                </div>
+                <span class="status">Online</span>
+            </section>
 
-                <section class="panel" aria-label="Program input and output">
-                    <div class="panel-bar">Input for input() · one value per line</div>
-                    <textarea id="stdin" class="is-active" spellcheck="false" aria-label="Program input"></textarea>
-                    <div class="panel-bar console-bar">
-                        Output
-                        <button type="button" class="clear" id="clear">Clear</button>
+            <p class="section-heading">Choose your path</p>
+
+            <section class="action-grid" aria-label="Profile actions">
+                <a class="action-card" href="/gamehub">
+                    <div>
+                        <span class="action-number">01 / PLAY</span>
+                        <h2>Play Game</h2>
+                        <p>Enter the arena, test your skills, and continue your journey through the DeepLS universe.</p>
                     </div>
-                    <div id="console" role="log"></div>
-                </section>
-            </div>
+                    <span class="action-link">Start playing →</span>
+                </a>
+
+                <a class="action-card" href="/toolshub">
+                    <div>
+                        <span class="action-number">02 / CREATE</span>
+                        <h2>Use Tools</h2>
+                        <p>Explore powerful utilities and creative tools designed to enhance your game and workflow.</p>
+                    </div>
+                    <span class="action-link">Open tools →</span>
+                </a>
+
+                <a class="action-card" href="/websitehub">
+                    <div>
+                        <span class="action-number">03 / EXPLORE</span>
+                        <h2>Website Hub</h2>
+                        <p>Visit the central website hub for the Games Hub and Tools Hub.</p>
+                    </div>
+                    <span class="action-link">Open website hub →</span>
+                </a>
+                <a class="action-card" href="/compiler">
+                    <div>
+                        <span class="action-number">04 / CODE</span>
+                        <h2>Code Compiler</h2>
+                        <p>Write HTML, CSS and JavaScript and see your results live.</p>
+                    </div>
+                    <span class="action-link">Open compiler →</span>
+                </a>
+            </section>
         </main>
 
         <footer>© 2026 Game Hub · Play beyond limits</footer>
     </div>
 
+    <dialog class="popup" id="logout-popup" aria-labelledby="logout-title">
+        <h2 id="logout-title">Leave the arena?</h2>
+        <p>Are you sure you want to log out of your DeepLS profile?</p>
+        <div class="popup-actions">
+            <button type="button" id="cancel-logout" autofocus>Stay</button>
+            <button type="button" class="confirm" id="confirm-logout">Log Out</button>
+        </div>
+    </dialog>
+
     <script>
-        const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.29.4/full/';
-        const byId = (id) => document.getElementById(id);
-        const editor = byId('code');
-        const stdin = byId('stdin');
-        const output = byId('console');
-        const list = byId('suggestions');
-        const gutter = byId('gutter');
-        const wrap = byId('wrap');
-        const runButton = byId('run');
-        const stopButton = byId('stop');
-        const status = byId('status');
-        const STORAGE_KEY = 'deepls-python';
-        const STARTER = 'name = input("Your name: ")\nprint(f"Hello, {name}!")\n\nfor i in range(1, 6):\n    print(i, "squared is", i ** 2)\n';
+    (() => {
+        'use strict';
 
-        // Python that runs your program with a fresh set of variables each time
-        const RUNNER = `
-import builtins, sys, traceback
+        const $ = (id) => document.getElementById(id);
+        const logoutLink = $('logout-link');
+        const popup = $('logout-popup');
+        const photoInput = $('profile-photo-input');
+        const profilePhoto = $('profile-photo');
+        const avatarInitial = $('avatar-initial');
+        const removeButton = $('remove-photo');
+        const photoStatus = $('photo-status');
 
-def run_program(code, text):
-    lines = iter(text.splitlines())
+        // Storage can throw (blocked, private mode, full), so every call is guarded.
+        const store = {
+            get(key) {
+                try { return localStorage.getItem(key); } catch { return null; }
+            },
+            set(key, value) {
+                try { localStorage.setItem(key, value); return true; } catch { return false; }
+            },
+            remove(key) {
+                try { localStorage.removeItem(key); return true; } catch { return false; }
+            }
+        };
 
-    def read_input(prompt=""):
-        print(prompt, end="")
-        try:
-            value = next(lines)
-        except StopIteration:
-            raise EOFError("No more input. Add one line in the Input box for each input() call.") from None
-        print(value)
-        return value
+        // Your login page should save this: localStorage.setItem('deepls-username', name)
+        const username = (store.get('deepls-username') || '').trim() || 'Player';
+        const photoKey = 'deepls-profile-photo-' + encodeURIComponent(username);
 
-    builtins.input = read_input
-    try:
-        exec(compile(code, "main.py", "exec"), {"__name__": "__main__"})
-    except SystemExit:
-        pass
-    except BaseException as error:
-        traceback.print_exception(type(error), error, error.__traceback__.tb_next, file=sys.stderr)
-    finally:
-        sys.stdout.flush()
-        sys.stderr.flush()
-`;
+        $('username').textContent = username;
+        avatarInitial.textContent = Array.from(username)[0].toUpperCase();
 
-        // Runs in a background worker, so Stop can end an endless loop
-        function workerMain(url, runner) {
-            const LIMIT = 100000;
-            let used = 0;
-            const writer = (type) => {
-                const decoder = new TextDecoder();
-                return {
-                    write(buffer) {
-                        if (used < LIMIT) {
-                            const text = decoder.decode(buffer, { stream: true });
-                            used += text.length;
-                            postMessage({ type, text });
-                            if (used >= LIMIT) postMessage({ type: 'error', text: '\n[Output limit reached. Press Stop if the program is still running.]\n' });
-                        }
-                        return buffer.length;
-                    }
+        function showPhoto(photo) {
+            const hasPhoto = Boolean(photo);
+            if (hasPhoto) profilePhoto.src = photo;
+            else profilePhoto.removeAttribute('src');
+            profilePhoto.hidden = !hasPhoto;
+            avatarInitial.hidden = hasPhoto;
+            removeButton.hidden = !hasPhoto;
+        }
+
+        function loadImage(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const image = new Image();
+                image.onload = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(image);
                 };
-            };
-
-            const ready = (async () => {
-                importScripts(url + 'pyodide.js');
-                const python = await loadPyodide({ indexURL: url });
-                python.setStdout(writer('out'));
-                python.setStderr(writer('error'));
-                python.runPython(runner);
-                postMessage({ type: 'ready' });
-                return python;
-            })();
-            ready.catch((error) => postMessage({ type: 'failed', text: String(error) }));
-
-            onmessage = async (event) => {
-                const python = await ready;
-                used = 0;
-                try {
-                    await python.loadPackagesFromImports(event.data.code);
-                    const run = python.globals.get('run_program');
-                    run(event.data.code, event.data.input);
-                    run.destroy();
-                } catch (error) {
-                    postMessage({ type: 'error', text: String(error) + '\n' });
-                }
-                postMessage({ type: 'done' });
-            };
-        }
-
-        let worker;
-        let ready = false;
-        let running = false;
-
-        function setState(text) {
-            status.textContent = text;
-            runButton.disabled = !ready || running;
-            stopButton.disabled = !running;
-        }
-
-        function print(text, type) {
-            const part = document.createElement('span');
-            part.className = type === 'error' ? 'error' : '';
-            part.textContent = text;
-            output.appendChild(part);
-            output.scrollTop = output.scrollHeight;
-        }
-
-        function startWorker() {
-            ready = false;
-            running = false;
-            setState('Loading Python…');
-            const source = '(' + workerMain + ')(' + JSON.stringify(PYODIDE_URL) + ',' + JSON.stringify(RUNNER) + ');';
-            worker = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })));
-            worker.onmessage = ({ data }) => {
-                if (data.type === 'ready') { ready = true; setState('Ready'); }
-                else if (data.type === 'done') { running = false; setState('Finished'); }
-                else if (data.type === 'failed') {
-                    setState('Python did not load');
-                    print('Could not load Python. Check your internet connection and refresh.\n' + data.text + '\n', 'error');
-                } else print(data.text, data.type);
-            };
-        }
-
-        function run() {
-            if (!ready || running) return;
-            hide();
-            output.textContent = '';
-            running = true;
-            setState('Running…');
-            worker.postMessage({ code: editor.value, input: stdin.value });
-        }
-
-        // ---------- Suggestions and snippets ----------
-        const WORDS = ('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield ' +
-            'abs all any bin bool chr dict dir divmod enumerate filter float format frozenset hex id input int isinstance iter len list map max min next object oct open ord pow print range repr reversed round set slice sorted str sum super tuple type zip ' +
-            'append capitalize clear copy count extend find index insert items join keys lower pop remove replace reverse sort split startswith strip title update upper values ' +
-            'Exception ValueError TypeError KeyError IndexError ZeroDivisionError math random datetime collections').split(' ');
-
-        const SNIPPETS = {
-            main: 'def main():\n    $0\n\n\nif __name__ == "__main__":\n    main()',
-            def: 'def name($0):\n    pass',
-            cls: 'class Name:\n    def __init__(self$0):\n        pass',
-            fori: 'for i in range($0):\n    pass',
-            ifelse: 'if $0:\n    pass\nelse:\n    pass',
-            wh: 'while $0:\n    pass',
-            tryx: 'try:\n    $0\nexcept Exception as error:\n    print(error)',
-            inp: 'value = int(input("$0"))'
-        };
-
-        let items = [];
-        let selected = 0;
-        let replaceStart = 0;
-        let accepting = false;
-
-        const lineBefore = () => {
-            const before = editor.value.slice(0, editor.selectionStart);
-            return before.slice(before.lastIndexOf('\n') + 1);
-        };
-
-        // Is the cursor in normal code, a string or a comment?
-        function stateAtCursor() {
-            const code = editor.value.slice(0, editor.selectionStart);
-            const pattern = /#[^\n]*|("""|'{3})(?:\\[\s\S]|(?!\1)[\s\S])*(\1)?|(["'])(?:\\.|(?!\3)[^\\\n])*(\3)?/g;
-            for (const match of code.matchAll(pattern)) {
-                if (match.index + match[0].length !== code.length) continue;
-                if (match[0][0] === '#') return 'comment';
-                if (!(match[1] ? match[2] : match[4])) return 'string';
-            }
-            return 'code';
-        }
-
-        function insertText(text) {
-            const ok = text ? document.execCommand('insertText', false, text) : document.execCommand('delete');
-            if (!ok) {
-                editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
-                editor.dispatchEvent(new Event('input'));
-            }
-        }
-
-        function insertSnippet(snippet, start) {
-            editor.setSelectionRange(start, editor.selectionStart);
-            const indent = lineBefore().match(/^\s*/)[0];
-            const text = snippet.replace(/\n/g, '\n' + indent);
-            const marker = text.indexOf('$0');
-            insertText(text.replace('$0', ''));
-            if (marker !== -1) editor.setSelectionRange(start + marker, start + marker);
-        }
-
-        function suggest(forced) {
-            const match = lineBefore().match(/[A-Za-z_]\w*$/);
-            const token = match ? match[0] : '';
-            if ((!token && !forced) || stateAtCursor() !== 'code') return hide();
-
-            const lower = token.toLowerCase();
-            const afterDot = lineBefore().slice(0, lineBefore().length - token.length).endsWith('.');
-            const rest = editor.value.slice(0, editor.selectionStart - token.length) + ' ' + editor.value.slice(editor.selectionStart);
-            const pool = [...new Set(WORDS.concat(rest.match(/[A-Za-z_]\w{2,}/g) || []))];
-
-            const snippets = afterDot ? [] : Object.keys(SNIPPETS)
-                .filter((name) => name.startsWith(lower))
-                .map((label) => ({ label, kind: 'snippet' }));
-            const words = pool
-                .filter((word) => word.toLowerCase().startsWith(lower))
-                .map((label) => ({ label, kind: 'word' }));
-
-            const rank = (item) => (item.label === token ? -1000 : 0) + item.label.length;
-            items = snippets.concat(words).sort((a, b) => rank(a) - rank(b)).slice(0, 60);
-            if (!items.length) return hide();
-            replaceStart = editor.selectionStart - token.length;
-            selected = 0;
-            render();
-        }
-
-        function render() {
-            list.textContent = '';
-            items.forEach((item, index) => {
-                const li = document.createElement('li');
-                li.setAttribute('role', 'option');
-                li.setAttribute('aria-selected', String(index === selected));
-                if (index === selected) li.className = 'selected';
-                const label = document.createElement('span');
-                label.textContent = item.label;
-                const kind = document.createElement('small');
-                kind.textContent = item.kind;
-                li.append(label, kind);
-                li.addEventListener('mousedown', (event) => {
-                    event.preventDefault();
-                    selected = index;
-                    accept();
-                });
-                list.appendChild(li);
+                image.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Please choose a valid image.'));
+                };
+                image.src = url;
             });
-            list.style.display = 'block';
-            place();
-            const active = list.children[selected];
-            if (active.offsetTop < list.scrollTop) list.scrollTop = active.offsetTop;
-            else if (active.offsetTop + active.offsetHeight > list.scrollTop + list.clientHeight) {
-                list.scrollTop = active.offsetTop + active.offsetHeight - list.clientHeight;
-            }
         }
 
-        const measure = document.createElement('canvas').getContext('2d');
-        function place() {
-            const row = editor.value.slice(0, editor.selectionStart).split('\n').length;
-            measure.font = '14px Consolas, Monaco, monospace';
-            const x = gutter.offsetWidth + 16 + measure.measureText(lineBefore()).width - editor.scrollLeft;
-            let y = 16 + row * 22 - editor.scrollTop;
-            if (y + list.offsetHeight > wrap.clientHeight) y = Math.max(0, y - 22 - list.offsetHeight);
-            list.style.left = Math.max(0, Math.min(x, wrap.clientWidth - list.offsetWidth)) + 'px';
-            list.style.top = y + 'px';
+        // Center-crop to a square (max 512px) so the saved photo stays small.
+        async function resizePhoto(file) {
+            const image = await loadImage(file);
+            const side = Math.min(image.naturalWidth, image.naturalHeight);
+            if (!side) throw new Error('Please choose a valid image.');
+
+            const size = Math.min(512, side);
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#11131d'; // transparent areas would turn black in JPEG
+            context.fillRect(0, 0, size, size);
+            context.drawImage(
+                image,
+                (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side,
+                0, 0, size, size
+            );
+            return canvas.toDataURL('image/jpeg', 0.85);
         }
 
-        function hide() {
-            items = [];
-            list.style.display = 'none';
-        }
+        photoInput.addEventListener('change', async () => {
+            const file = photoInput.files[0];
+            photoInput.value = ''; // lets the same file be picked again
+            if (!file) return;
 
-        function accept() {
-            const item = items[selected];
-            hide();
-            accepting = true;
-            if (item.kind === 'snippet') insertSnippet(SNIPPETS[item.label], replaceStart);
-            else {
-                editor.setSelectionRange(replaceStart, editor.selectionStart);
-                insertText(item.label);
+            if (!file.type.startsWith('image/')) {
+                photoStatus.textContent = 'Please choose an image file.';
+                return;
             }
-            accepting = false;
-        }
-
-        // ---------- Editor ----------
-        function updatePosition() {
-            const rows = editor.value.slice(0, editor.selectionStart).split('\n');
-            byId('position').textContent = 'Ln ' + rows.length + ', Col ' + (rows[rows.length - 1].length + 1);
-        }
-
-        function refresh() {
-            gutter.textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n');
-            gutter.scrollTop = editor.scrollTop;
-            updatePosition();
-        }
-
-        function save() {
-            try { localStorage.setItem(STORAGE_KEY, editor.value); } catch (e) {}
-        }
-
-        function replaceLines(change) {
-            const start = editor.value.lastIndexOf('\n', editor.selectionStart - 1) + 1;
-            let end = editor.value.indexOf('\n', editor.selectionEnd);
-            if (end === -1) end = editor.value.length;
-            const text = change(editor.value.slice(start, end));
-            editor.setSelectionRange(start, end);
-            insertText(text);
-            editor.setSelectionRange(start, start + text.length);
-        }
-
-        const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
-
-        editor.addEventListener('keydown', (event) => {
-            const key = event.key;
-            const mod = event.ctrlKey || event.metaKey;
-            const start = editor.selectionStart;
-            const end = editor.selectionEnd;
-            const next = editor.value[end] || '';
-            const previous = editor.value[start - 1] || '';
-            if (event.isComposing) return;
-
-            if (items.length) {
-                if (key === 'ArrowDown' || key === 'ArrowUp') {
-                    event.preventDefault();
-                    selected = (selected + (key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-                    return render();
-                }
-                // Enter on a word that is already complete just starts a new line
-                const done = items[selected].kind === 'word' && editor.value.slice(replaceStart, start) === items[selected].label;
-                if (key === 'Enter' && done) hide();
-                else if ((key === 'Enter' && !mod) || (key === 'Tab' && !event.shiftKey)) {
-                    event.preventDefault();
-                    return accept();
-                }
-                if (key === 'Escape') return hide();
-                if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) hide();
+            if (file.size > 5 * 1024 * 1024) {
+                photoStatus.textContent = 'Choose an image smaller than 5 MB.';
+                return;
             }
 
-            if (mod && key === 'Enter') { event.preventDefault(); return run(); }
-            if (mod && key === ' ') { event.preventDefault(); return suggest(true); }
-            if (mod && key.toLowerCase() === 's') { event.preventDefault(); return save(); }
-            if (mod && key === '/') {
-                event.preventDefault();
-                return replaceLines((text) => text.split('\n').map((line) =>
-                    /^\s*# ?/.test(line) ? line.replace(/# ?/, '') : line.replace(/^(\s*)(?=\S)/, '$1# ')).join('\n'));
-            }
-            if (mod) return;
-            if (key === 'Escape') return editor.blur();
-
-            if (key === 'Tab') {
-                event.preventDefault();
-                if (event.shiftKey) return replaceLines((text) => text.replace(/^ {1,4}/gm, ''));
-                if (editor.value.slice(start, end).includes('\n')) return replaceLines((text) => text.replace(/^/gm, '    '));
-                const word = lineBefore().trim();
-                if (Object.hasOwn(SNIPPETS, word) && stateAtCursor() === 'code') return insertSnippet(SNIPPETS[word], start - word.length);
-                return insertText('    ');
-            }
-
-            if (key === 'Enter') {
-                event.preventDefault();
-                const line = lineBefore();
-                let indent = line.match(/^\s*/)[0];
-                const opens = /[:([{]\s*(#.*)?$/.test(line);
-                if (opens) indent += '    ';
-                else if (/^\s*(return|pass|break|continue|raise)\b/.test(line)) indent = indent.slice(4);
-                insertText('\n' + indent);
-                if (/[([{]$/.test(line) && /^[)\]}]/.test(editor.value.slice(editor.selectionStart))) {
-                    const cursor = editor.selectionStart;
-                    insertText('\n' + indent.slice(4));
-                    editor.setSelectionRange(cursor, cursor);
-                }
-                return hide();
-            }
-
-            if (key === 'Backspace' && start === end && next && PAIRS[previous] === next) {
-                event.preventDefault();
-                editor.setSelectionRange(start - 1, start + 1);
-                return insertText('');
-            }
-
-            if (start === end && next === key && ')]}"\''.includes(key)) {
-                event.preventDefault();
-                return editor.setSelectionRange(start + 1, start + 1);
-            }
-
-            if (PAIRS[key]) {
-                const quote = PAIRS[key] === key;
-                if (start === end) {
-                    if (stateAtCursor() !== 'code' || /\w/.test(next)) return;
-                    // f"..." and r"..." still pair; a third quote is typed as is
-                    if (quote && (previous === key || /\w{2,}$/.test(lineBefore()))) return;
-                }
-                event.preventDefault();
-                const chosen = editor.value.slice(start, end);
-                insertText(key + chosen + PAIRS[key]);
-                editor.setSelectionRange(start + 1, start + 1 + chosen.length);
+            try {
+                const photo = await resizePhoto(file);
+                showPhoto(photo);
+                photoStatus.textContent = store.set(photoKey, photo)
+                    ? 'Profile photo saved.'
+                    : 'Photo shown, but your browser could not save it.';
+            } catch (error) {
+                photoStatus.textContent = error.message;
             }
         });
 
-        editor.addEventListener('input', (event) => {
-            save();
-            refresh();
-            const typed = event.inputType === 'insertText' && event.data && /^\w$/.test(event.data);
-            const erased = event.inputType === 'deleteContentBackward' && items.length;
-            if (!accepting && (typed || erased)) suggest(false);
-            else hide();
-        });
-        editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; if (items.length) place(); });
-        editor.addEventListener('click', () => { hide(); updatePosition(); });
-        editor.addEventListener('keyup', updatePosition);
-        editor.addEventListener('blur', hide);
-
-        runButton.addEventListener('click', run);
-        stopButton.addEventListener('click', () => {
-            worker.terminate();
-            print('\n[Program stopped]\n', 'error');
-            startWorker();
-        });
-        byId('clear').addEventListener('click', () => { output.textContent = ''; });
-        byId('reset').addEventListener('click', () => {
-            if (!confirm('Replace your code with the starter example?')) return;
-            editor.value = STARTER;
-            stdin.value = 'DeepLS';
-            save();
-            hide();
-            refresh();
-        });
-        byId('download').addEventListener('click', () => {
-            const url = URL.createObjectURL(new Blob([editor.value], { type: 'text/x-python' }));
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'main.py';
-            link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        removeButton.addEventListener('click', () => {
+            const removed = store.remove(photoKey);
+            showPhoto(null);
+            photoStatus.textContent = removed
+                ? 'Profile photo removed.'
+                : 'Could not remove the saved photo.';
         });
 
-        let saved = null;
-        try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-        editor.value = saved === null ? STARTER : saved;
-        stdin.value = 'DeepLS';
-        refresh();
-        startWorker();
+        // A damaged saved image falls back to the initial.
+        profilePhoto.addEventListener('error', () => {
+            store.remove(photoKey);
+            showPhoto(null);
+        });
+        showPhoto(store.get(photoKey));
+
+        // Keep other open tabs in sync.
+        window.addEventListener('storage', (event) => {
+            if (event.key === photoKey) showPhoto(event.newValue);
+        });
+
+        logoutLink.addEventListener('click', (event) => {
+            if (typeof popup.showModal !== 'function') return; // old browser: just follow the link
+            event.preventDefault();
+            popup.showModal(); // handles focus and Escape
+        });
+        $('cancel-logout').addEventListener('click', () => popup.close());
+        $('confirm-logout').addEventListener('click', () => {
+            window.location.assign(logoutLink.href);
+        });
+        popup.addEventListener('click', (event) => {
+            if (event.target !== popup) return;
+            const box = popup.getBoundingClientRect();
+            const outside = event.clientX < box.left || event.clientX > box.right ||
+                event.clientY < box.top || event.clientY > box.bottom;
+            if (outside) popup.close();
+        });
+    })();
     </script>
 </body>
 </html>
