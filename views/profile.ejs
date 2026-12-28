@@ -411,7 +411,7 @@
     <h3>Requests (<%= incoming.length %>)</h3>
     <% incoming.forEach(p => { %>
         <div class="friend-row">
-            <span><%= p.username %></span>
+            <span><%= p.username %></span><a class="photo-button" href="/chat/<%= p.id %>">Message</a>
             <form method="post" action="/friends/<%= p.id %>/accept"><button class="photo-button">Accept</button></form>
             <form method="post" action="/friends/<%= p.id %>/remove"><button class="photo-button">Decline</button></form>
         </div>
@@ -512,7 +512,7 @@
         };
 
         // Your login page should save this: localStorage.setItem('deepls-username', name)
-        const username = (store.get('deepls-username') || '').trim() || 'Player';
+        const username = $('username').textContent.trim() || 'Player';
         const photoKey = 'deepls-profile-photo-' + encodeURIComponent(username);
 
         $('username').textContent = username;

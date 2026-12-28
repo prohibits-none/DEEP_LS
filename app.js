@@ -7,6 +7,11 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const JWT_SECRET = process.env.JWT_SECRET 
 const JWT_MAX_AGE = 7 * 24 * 60 * 60 * 1000
+const http = require('http')
+const { Server } = require('socket.io')
+const chatRoutes = require('./routes/chat')
+const setupChat = require('./socket')
+const server = http.createServer(app)
 
 const { router: friendRoutes, getFriendData } = require('./routes/friends')
 
@@ -20,7 +25,7 @@ app.set('view engine','ejs')
 app.use(express.urlencoded({extended:true}))
 
 app.use('/friends', requireAuth, friendRoutes)
-
+app.use('/chat', requireAuth, chatRoutes)
 
 function getToken(req){
     const cookieHeader = req.headers.cookie
@@ -348,6 +353,8 @@ app.get('/compiler/python',(req,res)=>{
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, '0.0.0.0', () => {
+setupChat(new Server(server), verifyToken)
+
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`Server started on port ${PORT}`);
 });
