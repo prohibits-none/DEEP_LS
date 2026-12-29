@@ -103,6 +103,7 @@
         }
 
         .avatar-area {
+            position: relative;
             display: flex;
             align-items: center;
             gap: 14px;
@@ -361,6 +362,11 @@
                 justify-self: center;
             }
         }
+        .friends { padding: 26px; border: 1px solid rgba(212,175,55,.45); background: rgba(9,11,18,.72); }
+        .friends input { padding: 8px 12px; border: 1px solid #d4af37; background: #11131d; color: #f4e7c5; font: inherit; }
+        .friends h3 { margin: 22px 0 8px; color: #d4af37; }
+        .friend-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+        .friend-row span { flex: 1; }
     </style>
 </head>
 <body>
@@ -368,7 +374,7 @@
         <header>
             <a class="brand" href="/">DeepLS</a>
             <nav aria-label="Account navigation">
-                <a class="button primary" href="/profile">Profile</a>
+                <a class="button primary" href="/profile"><%= user.username %>'s Profile</a>
                 <a class="button" id="logout-link" href="/logout?logout">Log Out</a>
             </nav>
         </header>
@@ -389,12 +395,44 @@
                 </div>
                 <div>
                     <p class="eyebrow">Player profile</p>
-                    <h1 id="profile-title">Welcome, <span id="username">Player</span></h1>
+                    <h1 id="profile-title">Welcome, <span id="username"><%= user.username %></span></h1>
                     <p class="profile-meta">Choose where your next adventure begins.</p>
                 </div>
                 <span class="status">Online</span>
             </section>
+            <p class="section-heading">Friends</p>
+<section class="friends">
+    <form method="post" action="/friends/request">
+        <input name="username" placeholder="Friend's username" required>
+        <button class="photo-button">Add friend</button>
+    </form>
+    <p role="status"><%= message %></p>
 
+    <h3>Requests (<%= incoming.length %>)</h3>
+    <% incoming.forEach(p => { %>
+        <div class="friend-row">
+            <span><%= p.username %></span><a class="photo-button" href="/chat/<%= p.id %>">Message</a>
+            <form method="post" action="/friends/<%= p.id %>/accept"><button class="photo-button">Accept</button></form>
+            <form method="post" action="/friends/<%= p.id %>/remove"><button class="photo-button">Decline</button></form>
+        </div>
+    <% }) %>
+
+    <h3>Sent</h3>
+    <% outgoing.forEach(p => { %>
+        <div class="friend-row">
+            <span><%= p.username %></span>
+            <form method="post" action="/friends/<%= p.id %>/remove"><button class="photo-button">Cancel</button></form>
+        </div>
+    <% }) %>
+
+    <h3>My friends (<%= friends.length %>)</h3>
+    <% friends.forEach(p => { %>
+        <div class="friend-row">
+            <span><%= p.username %></span>
+            <form method="post" action="/friends/<%= p.id %>/remove"><button class="photo-button">Unfriend</button></form>
+        </div>
+    <% }) %>
+</section>
             <p class="section-heading">Choose your path</p>
 
             <section class="action-grid" aria-label="Profile actions">
@@ -474,7 +512,7 @@
         };
 
         // Your login page should save this: localStorage.setItem('deepls-username', name)
-        const username = (store.get('deepls-username') || '').trim() || 'Player';
+        const username = $('username').textContent.trim() || 'Player';
         const photoKey = 'deepls-profile-photo-' + encodeURIComponent(username);
 
         $('username').textContent = username;
